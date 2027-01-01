@@ -12,3 +12,23 @@
 - type: contrabandSeverity
   id: Class3PirateHighValue
   examineText: contraband-examine-text-Class3PirateHighValue
+
+- type: contrabandSeverity
+  id: FactionGearTSFMC
+  examineText: contraband-examine-text-FactionGearTSFMC
+
+- type: contrabandSeverity
+  id: FactionGearCaelestinus
+  examineText: contraband-examine-text-FactionGearCaelestinus
+
+- type: contrabandSeverity
+  id: FactionGearSDR
+  examineText: contraband-examine-text-FactionGearSDR
+
+- type: contrabandSeverity
+  id: FactionGearMieyo
+  examineText: contraband-examine-text-FactionGearMieyo
+
+- type: contrabandSeverity
+  id: FactionGearViper
+  examineText: contraband-examine-text-FactionGearViper

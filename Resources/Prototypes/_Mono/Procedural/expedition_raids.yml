@@ -1,0 +1,685 @@
+- type: entity
+  id: SharedDistrictRotation
+  parent: BaseGameRule
+  components:
+  - type: DistrictRotationRule
+    district: SharedDistrictRaid
+    raids: [ DistrictRaid, IndustrialRaid, EvacuationRaid, CordonRaid ]
+    biomes:
+    - template: DistrictLowlands
+    - template: DistrictWinter
+      winter: true
+      lawn: FloorPlanetSnowCrocus
+      tree: FloraTreeCrocusPineSnow
+      groundCover: [ Basalt1, Basalt3, Basalt5, Basalt7, Basalt9 ]
+    - template: DistrictCrocus
+      lawn: FloorPlanetRedGrassCrocus
+      tree: FloraTreeCrocusPineRed
+      groundCover: [ BushCrocusRed1, BushCrocusRed2, BushCrocusRed3, BushCrocusRed4, BushCrocusRed5, BushCrocusRed6 ]
+    prepareAhead: 60
+    retryDelay: 60
+    radiusPerParty: 10
+    mapLimit: 2
+
+- type: dungeonConfig
+  id: SharedDistrictRaid
+  reserveTiles: true
+  layers:
+  - !type:SharedDistrictDunGen
+    raid: DistrictRaid
+    cargo: DistrictFreightCargo
+    stock:
+      Rack: DistrictShelfStock
+      MonoIndustrialSteelRack: DistrictWorkshopStock
+      ClosetTool: DistrictToolStock
+      ClosetMaintenance: DistrictMaintenanceStock
+      ClosetFire: DistrictEmergencyStock
+      N14ClosetGrey1: DistrictPersonalEffects
+      N14CrateFootlocker: DistrictPersonalEffects
+      CivicNightstand: DistrictBedsideStock
+      N14ClosetCabinetWood: DistrictPantryStock
+      N14ClosetFridgeDirty: DistrictPantryStock
+      LockerFreezerBase: DistrictPantryStock
+      Dresser: DistrictWardrobeStock
+      TableWood: DistrictDeskStock
+      TableCounterWood: DistrictDeskStock
+      filingCabinet: DistrictOfficeStock
+      filingCabinetDrawer: DistrictOfficeStock
+      filingCabinetTall: DistrictOfficeStock
+      CrateGenericSteel: DistrictFreightStock
+      CratePlastic: DistrictFreightStock
+      CrateWood: DistrictFreightStock
+      N14CrateBreakWood: DistrictBreakableStock
+      N14CrateBreakPlain: DistrictBreakableStock
+      N14CrateBreakPlainDamaged: DistrictBreakableStock
+    levels:
+      stairs: MonoCEZLevelLadderRMCFullSoloCap
+      eaves: CEZLevelsLadderRoofRed
+      roofCorner: CEZLevelsLadderRoofRedCorner
+      shingles: CEFloorRoofRed
+      handrail: Railing
+      cornerRail: RailingCorner
+      sandbag: N14BarricadeSandbagSingle
+      stairSign: CMSemioticStairs
+      climate: CrocusClimate
+      tileBreakScale: 0.125
+      towers: 4
+      serviceStops: 3
+      serviceWings: 6
+      serviceRooms: 60
+      mattresses: [ N14BedMattressDirty1, N14BedMattressDirty2, N14BedMattressDirty5 ]
+      wrecks: [ N14JunkTV, N14JunkMicrowave, N14JunkMachine, N14JunkBed2, N14JunkJukebox ]
+      litter: [ N14DecorFloorGlass2, N14DecorFloorGlass5, N14DecorFloorPaper, N14DecorFloorPaper3, WarehouseScraps, WarehouseCardboard ]
+      wrappers: [ FoodTinBeansTrash, FoodPacketCupRamenTrash, FoodPacketChipsTrash ]
+      scrapPaper: PaperScrap
+      officeRug: N14RugBlue
+      brokenChair: N14ChairOfficeBlueBroken
+      wasteBin: N14Trashbin
+      lightSpacing: 9
+      catwalk: Catwalk
+      workshopShelf: MonoIndustrialSteelRack
+      concrete: [ FloorConcreteCrocus, FloorConcreteMonoCrocus, FloorConcreteSmoothCrocus ]
+      dirtChance: 0.18
+      bedrock: DistrictBedrock
+      caveFloor: FloorAsteroidSand
+      caveLinks: 2
+      chamberChance: 0.1
+    duration: 2700
+    musicLead: 120
+    countdownMusic:
+      collection: ExpeditionEnd
+      params:
+        volume: -5
+    shopInterval: 6
+    indoorWanderers: 3
+    indoorChance: 0.65
+    startup: 5.5
+    travel: 50
+    exitMargin: 90
+    clearance: 12
+    distressCooldown: 90
+    returnDistance: 1500
+    lanes: 12
+    reinforcements:
+    - SpawnDistrictJackals
+    - SpawnDistrictRooks
+    - SpawnDistrictHounds
+    - SpawnDistrictMagpies
+    - SpawnDistrictVultures
+    - SpawnDistrictOutcast
+    reinforcementSeconds: 300, 390
+    reinforcementRetry: 30
+    reinforcementClearance: 36
+    scavengerLimit: 27
+    researchManifest: DistrictLabRecords
+    surplusManifest: DistrictSalesLedger
+    freightManifest: DistrictFreightManifest
+    freightDelay: 900
+    dispatch:
+      sheet: DistrictWaybill
+      tag: DistrictClaimTag
+      crate: DistrictConsignment
+      items: 3
+      minDistance: 45
+    contractRewards:
+      Jammer: 90000
+      Override: 112500
+      Disarm: 135000
+      Lab: 150000
+      Surplus: 150000
+      Freight: 165000
+      Relay: 202500
+      Safe: 225000
+    risks:
+      counts: [ 0, 0, 1, 1, 1, 1, 2, 2, 2, 3 ]
+      bonuses:
+        Reinforced: 40
+        Blackout: 25
+        HotCargo: 60
+        Counterattack: 50
+        DeadMansSwitch: 75
+        Contaminated: 40
+        Fortified: 35
+        EliteDetail: 100
+      guards: SpawnDistrictGuards
+      elite: SpawnDistrictDetail
+      reserves: SpawnDistrictReserves
+      reserveDistance: 14
+      reserveInterval: 1
+      signalInterval: 30
+      charge: DistrictDemolitionCharge
+      barricade: N14BarricadeSandbagSingle
+      gas: DistrictGasTrap
+      gasRange: 5
+    thirdContractPopulation: 15
+    relay: DistrictRelay
+    override: DistrictDecoder
+    jammer: DistrictJammer
+    safe: DistrictLockbox
+    charge: DistrictScuttleCharge
+    triageRepairPost: DistrictTriageLightBroken
+    messRationLocker: DistrictMessRationLocker
+    foundryPress: DistrictPressBroken
+    foundryNote: DistrictPressNote
+    foundrySpares: [ Screwdriver, CableMVStack1, PowerCellSmall ]
+    compressionBed: DistrictCordonCompressionBed
+    cordonNote: DistrictCordonNote
+    musterBell: DistrictMusterBell
+    bunkDispatch: DistrictBunkDispatch
+    pantryDispatch: DistrictPantryDispatch
+    relayTime: 20
+    relayRange: 4
+    safeTime: 30
+    overrideDelay: 5
+    overrideWindow: 3
+
+- type: dungeonConfig
+  id: DistrictRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    weather: [ MonoLightRain, MonoRain, MonoRain, MonoStorm ]
+    drySeconds: 100, 240
+    rainSeconds: 70, 150
+    westPatrol: SpawnDistrictJackals
+    eastPatrol: SpawnDistrictRooks
+    northPatrol: SpawnDistrictHounds
+    southPatrol: SpawnDistrictMagpies
+    wanderers: &wanderers
+    - SpawnDistrictDrifter
+    - SpawnDistrictPoacher
+    - SpawnDistrictScrapper
+    - SpawnDistrictLooter
+    - SpawnDistrictStalker
+    - SpawnDistrictStray
+
+- type: dungeonConfig
+  id: IndustrialRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    layout: Industrial
+    specialtyLots: 6
+    supplies: SpawnDistrictRepairStock
+    weather: [ MonoRain, MonoStorm, MonoStorm ]
+    drySeconds: 80, 180
+    rainSeconds: 100, 160
+    westPatrol: SpawnDistrictHounds
+    eastPatrol: SpawnDistrictMagpies
+    northPatrol: SpawnDistrictRooks
+    southPatrol: SpawnDistrictJackals
+    wanderers: *wanderers
+
+- type: dungeonConfig
+  id: EvacuationRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    layout: Evacuation
+    specialtyLots: 7
+    supplies: SpawnDistrictEvacuationStock
+    weather: [ MonoLightRain, MonoLightRain, MonoRain ]
+    drySeconds: 160, 300
+    rainSeconds: 55, 105
+    westPatrol: SpawnDistrictRooks
+    eastPatrol: SpawnDistrictJackals
+    northPatrol: SpawnDistrictMagpies
+    southPatrol: SpawnDistrictHounds
+    wanderers: *wanderers
+
+- type: dungeonConfig
+  id: CordonRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    layout: Cordon
+    specialtyLots: 5
+    supplies: SpawnDistrictTriageStock
+    weather: [ MonoLightRain, MonoRain, MonoStorm ]
+    drySeconds: 90, 210
+    rainSeconds: 65, 130
+    westPatrol: SpawnDistrictMagpies
+    eastPatrol: SpawnDistrictHounds
+    northPatrol: SpawnDistrictJackals
+    southPatrol: SpawnDistrictRooks
+    wanderers: *wanderers
+
+- type: npcFaction
+  id: DistrictDrifter
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictPoacher
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictScrapper
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnExpeditionRoamingPatrol
+  id: SpawnDistrictDrifter
+  name: lone scavenger spawner
+  suffix: District, drifter
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman ]
+    faction: DistrictDrifter
+    keepAwake: true
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictPoacher
+  suffix: District, poacher
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidMarksman ]
+    faction: DistrictPoacher
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictScrapper
+  suffix: District, scrapper
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman ]
+    faction: DistrictScrapper
+
+- type: npcFaction
+  id: DistrictLooter
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictStalker
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictStray
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictOutcast
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictLooter
+  suffix: District, looter
+  components:
+  - type: ExpeditionSquadSpawner
+    faction: DistrictLooter
+
+- type: entity
+  parent: SpawnDistrictPoacher
+  id: SpawnDistrictStalker
+  suffix: District, stalker
+  components:
+  - type: ExpeditionSquadSpawner
+    faction: DistrictStalker
+
+- type: entity
+  parent: SpawnDistrictScrapper
+  id: SpawnDistrictStray
+  suffix: District, stray
+  components:
+  - type: ExpeditionSquadSpawner
+    faction: DistrictStray
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictOutcast
+  suffix: District, outcast
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidSuppressor ]
+    faction: DistrictOutcast
+
+- type: npcFaction
+  id: DistrictJackals
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictRooks
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictHounds
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictMagpies
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnExpeditionPatrol
+  id: SpawnDistrictJackals
+  name: jackal patrol spawner
+  suffix: District, west
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidSuppressor ]
+    discipline: Random
+    patrolRange: 4
+    faction: DistrictJackals
+    keepAwake: true
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictRooks
+  name: rook patrol spawner
+  suffix: District, east
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman, MobRaidPointman, MobRaidMarksman ]
+    faction: DistrictRooks
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictHounds
+  name: hound patrol spawner
+  suffix: District, north
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman, MobRaidSuppressor, MobRaidMarksman ]
+    faction: DistrictHounds
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictMagpies
+  name: magpie patrol spawner
+  suffix: District, south
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidRifleman ]
+    faction: DistrictMagpies
+
+- type: npcFaction
+  id: DistrictSecurity
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnExpeditionPatrol
+  id: SpawnDistrictGuards
+  name: contract guard spawner
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidMarksman ]
+    discipline: Standard
+    guardPost: true
+    faction: DistrictSecurity
+    keepAwake: true
+
+- type: entity
+  parent: SpawnDistrictGuards
+  id: SpawnDistrictReserves
+  name: contract reserve spawner
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman, MobRaidRifleman, MobRaidSuppressor ]
+    guardPost: false
+
+- type: entity
+  parent: SpawnDistrictGuards
+  id: SpawnDistrictDetail
+  name: security detail spawner
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobDistrictDetail, MobDistrictDetail, MobDistrictDetail ]
+    discipline: Open
+    languages: [ Tradeband, NovuNederic, Elyran ]
+
+- type: entity
+  parent: MobExpeditionSpecOpsBase
+  id: MobDistrictDetail
+  name: security contractor
+  components:
+  - type: NpcFactionMember
+    factions: [ DistrictSecurity ]
+  - type: Loadout
+    prototypes: [ DistrictDetailGear ]
+  - type: ExpeditionSoldier
+    headsetChance: 0
+    magazine: Magazine556x45mmFMJ
+    grenade:
+      item: GrenadeFlashBang
+      minRange: 7.5
+      clearance: 7.5
+      cornerMemory: 5
+      cornerRadius: 3
+      exposure: 0.6
+      readyTime: 0.55
+      interval: 12
+
+- type: startingGear
+  id: DistrictDetailGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    eyes: ClothingEyesNightVisionGoggles
+    mask: ClothingMaskGasMercenary
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEBasic
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalBlack
+  inhand:
+  - WeaponRifleIroh
+
+- type: entity
+  parent: DistrictScuttleCharge
+  id: DistrictDemolitionCharge
+  name: demolition charge
+  components:
+  - type: OnUseTimerTrigger
+    delay: 60
+    delayOptions: [60]
+
+- type: entity
+  parent: TearGasGrenade
+  id: DistrictGasTrap
+  name: tear gas canister
+  components:
+  - type: SmokeOnTrigger
+    duration: 30
+    spreadAmount: 36
+    solution:
+      reagents:
+      - ReagentId: TearGas
+        Quantity: 150
+
+- type: npcFaction
+  id: DistrictVultures
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictVultures
+  name: vulture patrol spawner
+  suffix: District, reinforcements
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobDistrictVulture, MobDistrictVultureGunner, MobDistrictVultureScout ]
+    discipline: Standard
+    faction: DistrictVultures
+
+- type: entity
+  abstract: true
+  id: BaseDistrictScavenger
+  components:
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    dressing: Gauze1
+    dressingCount: 3
+    mesh: Ointment1
+    meshCount: 2
+    pursue: false
+    withdrawDamage: 0.32
+    memoryLifetime: 10
+    readyAimTime: 0.4
+    training:
+    - discipline: Open
+      reactionDelay: 0.45
+      burstScale: 1.1
+      spreadLimit: 0.9
+      aimScale: 1.85
+      leadFraction: 0.3
+    - discipline: Standard
+      reactionDelay: 0.3
+      burstScale: 0.85
+      spreadLimit: 0.8
+      aimScale: 1.55
+      leadFraction: 0.45
+  - type: ExpeditionScavenger
+    cautious: true
+    spoilsCash: 10000
+    medicineReserve: 3
+    spareMagazines: 2
+    avoidChance: 0.6
+    avoidTime: 9
+    interval: 3
+    reach: 1.8
+    searchChance: 0.6
+    kits:
+      tags: [ Medkit, Toolbox ]
+    loot:
+      components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider, DistrictFiledClaim ]
+    outfit:
+      jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCasualGreen, ClothingUniformJumpsuitCasualBlue, ClothingUniformJumpsuitColorBrown, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitColorGrey, ClothingUniformJumpsuitCombatSuitMudland ]
+      outerClothing: [ ClothingOuterCoatBomber, ClothingOuterCoatJacketLeather, ClothingOuterCoatJacketBiker, ClothingOuterWinterColorBrown, ClothingOuterArmorBasicSlim, ClothingOuterArmorBPVestLight ]
+      shoes: [ ClothingShoesBootsWork, ClothingShoesBootsJack, ClothingShoesBootsSalvage ]
+      gloves: [ ClothingHandsGlovesFingerless, ClothingHandsGlovesColorBlack, ClothingHandsGlovesLeather, ClothingHandsGlovesColorBrown ]
+      head: [ ClothingHeadBandBrown, ClothingHeadBandGreen, ClothingHeadHatGreyFlatcap, ClothingHeadHatBrownFlatcap, ClothingHeadHatBlacksoft, ClothingHeadHelmetMercenary, ClothingHeadHatGreysoftFlipped ]
+      back: [ ClothingBackpackSatchelLeather, ClothingBackpack, ClothingBackpackMercenary, ClothingBackpackSatchelCargo, ClothingBackpackDuffel, ClothingBackpackSatchelMercenary ]
+      belt: [ ClothingBeltWebbingsBigBlack, ClothingBeltWebbingsBigOlive, ClothingBeltWebbingsBigTan, ClothingBeltWebbingsBigRangerGreen ]
+    supplies: [ FoodTinPeaches, FoodTinBeans, Gauze1, PowerCellHigh, Multitool, FlashlightLantern, HandheldGPSBasic ]
+
+- type: entity
+  parent: [ BaseDistrictScavenger, MobExpeditionRifleman ]
+  id: MobRaidRifleman
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ DistrictAKM, DistrictMalandro, DistrictKeyboard, DistrictKnallstock ]
+
+- type: entity
+  parent: [ BaseDistrictScavenger, MobExpeditionPointman ]
+  id: MobRaidPointman
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ DistrictMalandro, DistrictKnallstock, DistrictKeyboard ]
+
+- type: entity
+  parent: [ BaseDistrictScavenger, MobExpeditionSuppressor ]
+  id: MobRaidSuppressor
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ DistrictKeyboard, DistrictAKM, DistrictMalandro ]
+  - type: ExpeditionSoldier
+    suppressionRounds: 7
+    suppressionRange: 14
+    burstSize: 5
+
+- type: entity
+  parent: [ BaseDistrictScavenger, MobExpeditionMarksman ]
+  id: MobRaidMarksman
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ DistrictEnfield, DistrictAKM ]
+
+- type: entity
+  parent: MobRaidRifleman
+  id: MobDistrictVulture
+  suffix: District, vulture
+  components:
+  - type: Loadout
+    prototypes: [ DistrictPrometheus ]
+  - type: ExpeditionSoldier
+    dressing: BrutepackAdvanced1
+    dressingCount: 4
+    mesh: OintmentAdvanced1
+    meshCount: 3
+    withdrawDamage: 0.36
+    readyAimTime: 0.3
+    training:
+    - discipline: Standard
+      reactionDelay: 0.25
+      burstScale: 0.9
+      spreadLimit: 0.75
+      aimScale: 1.35
+      leadFraction: 0.55
+  - type: ExpeditionScavenger
+    cautious: false
+    searchChance: 0.8
+    loot:
+      components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider ]
+    avoidChance: 0.25
+    outfit:
+      jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitCombatSuitMudland ]
+      outerClothing: [ ClothingOuterArmorBPVestMedium, ClothingOuterArmorBPVestHeavy, ClothingOuterArmorBulletproof ]
+      shoes: [ ClothingShoesBootsWork, ClothingShoesBootsJack, ClothingShoesBootsSalvage ]
+      gloves: [ ClothingHandsGlovesFingerless, ClothingHandsGlovesLeather, ClothingHandsGlovesColorBlack ]
+      head: [ ClothingHeadHelmetMercenary, ClothingHeadHelmetMercenaryBlack ]
+      back: [ ClothingBackpackSatchelLeather, ClothingBackpackMercenary, ClothingBackpackDuffel, ClothingBackpackSatchelMercenary ]
+      belt: [ ClothingBeltWebbingsBigBlack, ClothingBeltWebbingsBigOlive, ClothingBeltWebbingsBigTan ]
+    supplies: [ PowerCellHigh, Multitool, HandheldGPSBasic, MedicatedSuture, RegenerativeMesh ]
+
+- type: entity
+  parent: MobDistrictVulture
+  id: MobDistrictVultureGunner
+  suffix: District, vulture gunner
+  components:
+  - type: Loadout
+    prototypes: [ DistrictRatel ]
+  - type: ExpeditionSoldier
+    suppressionRounds: 7
+    suppressionRange: 14
+    burstSize: 5
+
+- type: entity
+  parent: MobDistrictVulture
+  id: MobDistrictVultureScout
+  suffix: District, vulture scout
+  components:
+  - type: Loadout
+    prototypes: [ DistrictVulcan ]
+  - type: ExpeditionSoldier
+    burstSize: 1
+    holdRange: 9
+
+- type: startingGear
+  id: DistrictPrometheus
+  inhand: [ WeaponRiflePrometheus ]
+
+- type: startingGear
+  id: DistrictRatel
+  inhand: [ WeaponLMGRatel ]
+
+- type: startingGear
+  id: DistrictVulcan
+  inhand: [ WeaponRifleVulcan ]
+
+- type: startingGear
+  id: DistrictAKM
+  inhand: [ WeaponRifleAk ]
+
+- type: startingGear
+  id: DistrictMalandro
+  inhand: [ WeaponSubMachineGunMalandro ]
+
+- type: startingGear
+  id: DistrictKnallstock
+  inhand: [ WeaponSubMachineGunKnallstock ]
+
+- type: startingGear
+  id: DistrictKeyboard
+  inhand: [ WeaponSubMachineGunTypewriterPMC ]
+
+- type: startingGear
+  id: DistrictEnfield
+  inhand: [ WeaponRifleLeeEnfield ]

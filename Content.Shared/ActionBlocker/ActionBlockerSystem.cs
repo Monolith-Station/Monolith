@@ -65,7 +65,7 @@ namespace Content.Shared.ActionBlocker
         }
 
         /// <summary>
-        ///     Raises an event directed at both the user and the target entity to check whether a user is capable of
+        ///     Mono - Raises an event directed at both the user and the target entity to check whether a user is capable of
         ///     interacting with this entity.
         /// </summary>
         /// <remarks>
@@ -75,7 +75,10 @@ namespace Content.Shared.ActionBlocker
         ///     check other blockers like <see cref="CanPickup(EntityUid)"/>
         /// </remarks>
         /// <returns></returns>
-        public bool CanInteract(EntityUid user, EntityUid? target)
+        public bool CanInteract(EntityUid user, EntityUid? target) => CanInteract(user, target, null);
+
+        // Mono
+        public bool CanInteract(EntityUid user, EntityUid? target, EntityUid? used)
         {
             if (!CanConsciouslyPerformAction(user))
                 return false;
@@ -89,7 +92,7 @@ namespace Content.Shared.ActionBlocker
             if (target == null || target == user)
                 return true;
 
-            var targetEv = new GettingInteractedWithAttemptEvent(user, target);
+            var targetEv = new GettingInteractedWithAttemptEvent(user, target) { Used = used };
             RaiseLocalEvent(target.Value, ref targetEv);
 
             return !targetEv.Cancelled;

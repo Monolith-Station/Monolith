@@ -1,0 +1,110 @@
+- type: entity
+  id: ActionMMCHibiki
+  name: Discharge Pulse
+  description: Blast people and loose items back with the charge you've built up.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    temporary: true
+    checkCanAccess: false
+    range: 0
+    useDelay: 6
+    icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: booster }
+    itemIconStyle: NoItem
+    event: !type:KineticPulseEvent
+
+- type: entity
+  id: ActionMMCIwao
+  name: Engage Lock
+  description: Lock yourself in place to block most brute damage.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    checkCanInteract: false
+    checkConsciousness: true
+    icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: skeletal_bracing }
+    itemIconStyle: NoItem
+    event: !type:LockTraumaEvent
+
+- type: entity
+  id: ActionMMCYuyo
+  name: Engage Bypass Gate
+  description: Delay most incoming brute damage for 8s, then take it over the next 30s.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    useDelay: 75
+    icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: yuyo }
+    itemIconStyle: NoItem
+    event: !type:DeferTraumaEvent
+
+- type: entity
+  id: ActionMMCMusubi
+  name: Connect Circulatory Link
+  description: Run a line to someone within reach or disconnect it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    temporary: true
+    useDelay: 1
+    range: 1.5
+    canTargetSelf: false
+    interactOnMiss: false
+    whitelist:
+      components:
+      - Body
+    icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi }
+    itemIconStyle: NoItem
+    event: !type:CirculatoryLinkEvent
+
+- type: entity
+  id: ActionMMCMusubiMode
+  name: Configure Akaito
+  description: Pick whether you're giving blood, oxygen or chemicals.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi-mode }
+    itemIconStyle: NoItem
+    event: !type:CycleCirculatoryModeEvent
+
+- type: entity
+  id: ActionMMCShirase
+  name: Mark position
+  description: Mark a spot for other Shirase users on your channel.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    temporary: true
+    range: 16
+    checkCanAccess: false
+    useDelay: 0.4
+    icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: circuit }
+    itemIconStyle: NoItem
+    event: !type:TacticalPingEvent
+
+- type: entity
+  parent: ActionMMCShirase
+  id: ActionMMCShiraseHeadset
+  description: Send a marker over your headset's datalink channel.
+  components:
+  - type: WorldTargetAction
+    temporary: false
+    icon: { sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi, state: icon }
+    useDelay: 2
+
+- type: entity
+  id: ActionMMCShiraseSettings
+  name: Configure Shirase
+  description: Pick a marker and the channel or frequency to send it on.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    useDelay: 0.5
+    icon: { sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi, state: icon }
+    itemIconStyle: NoItem
+    event: !type:TacticalSettingsEvent

@@ -143,7 +143,7 @@
 
 - type: entity
   name: MMC F/87 "Myoko" LAW
-  parent: [ BaseItem ]
+  parent: [ BaseItem, BaseFactionGearMieyo ]
   id: WeaponLauncherMyoko
   description: A diposable light anti-tank launcher produced by MMC. Due to the (obvious) security concerns of having these available to employees, acquisition is limited to company kiosks for special use cases, and blueprints are not distributed.
   components:
@@ -257,6 +257,15 @@
   id: WeaponLauncherTSFAnubis
   description: A precision magfed grenade rifle with an inbuilt fire-control system, originally intended for use against fortifications & counterinsurgency. Fires 35mm grenades with high-velocity and precision.
   components:
+  - type: ThermalScope
+    size: 336, 336
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
+    sensorResolution: 384
+    reticle: Brackets
+    color: "#87FFAC"
+    whiteHot: true
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Launchers/mk6-tpgl.rsi
     layers:

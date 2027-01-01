@@ -262,11 +262,10 @@ public sealed partial class MobThresholdSystem : EntitySystem
             !TryComp<MobThresholdsComponent>(target2, out var threshold2))
             return false;
 
-        if (!TryGetThresholdForState(target1, MobState.Dead, out var ent1DeadThreshold, threshold1))
-            ent1DeadThreshold = 0;
-
-        if (!TryGetThresholdForState(target2, MobState.Dead, out var ent2DeadThreshold, threshold2))
-            ent2DeadThreshold = 0;
+        // Mono
+        if (!TryGetThresholdForState(target1, MobState.Dead, out var ent1DeadThreshold, threshold1) || ent1DeadThreshold <= 0 ||
+            !TryGetThresholdForState(target2, MobState.Dead, out var ent2DeadThreshold, threshold2) || ent2DeadThreshold <= 0)
+            return false;
 
         damage = (oldDamage.Damage / ent1DeadThreshold.Value) * ent2DeadThreshold.Value;
         return true;

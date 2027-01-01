@@ -6,5 +6,5 @@ namespace Content.Server._Mono.Gatherable;
 [RegisterComponent]
 public sealed partial class HitscanGatheringComponent : Component
 {
-
+    internal EntityUid? Weapon;
 }

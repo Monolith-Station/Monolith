@@ -81,6 +81,8 @@
   - type: Tag
     tags:
     - SecurityUplink
+  - type: Store
+    loadoutUplink: true
 
 - type: entity
   parent: BaseSecurityUplinkRadio

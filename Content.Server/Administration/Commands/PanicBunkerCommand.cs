@@ -187,6 +187,6 @@ public sealed partial class PanicBunkerMinOverallMinutesCommand : LocalizedComma
         }
 
         _cfg.SetCVar(CCVars.PanicBunkerMinOverallMinutes, minutes);
-        shell.WriteLine(Loc.GetString("panicbunker-command-overall-minutes-age-set", ("minutes", minutes)));
+        shell.WriteLine(Loc.GetString("panicbunker-command-min-overall-minutes-set", ("minutes", minutes))); // Mono
     }
 }

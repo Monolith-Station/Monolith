@@ -1,0 +1,52 @@
+light_mode unshaded;
+
+uniform highp int style;
+uniform highp vec4 footprint;
+uniform highp float turn;
+
+void fragment() {
+    highp vec3 tint = MODULATE.rgb;
+    highp float weight = MODULATE.a;
+    highp float d;
+    if (style == 1) {
+        highp vec2 size = footprint.xy;
+        highp vec2 span = size + vec2(0.36);
+        highp vec2 pixel = fwidth(UV2 * span);
+        highp float px = max(pixel.x, pixel.y);
+        highp vec2 dir = footprint.zw;
+        highp vec2 pos = (UV2 - vec2(0.5)) * span * dir + size * 0.5;
+        if (turn < 0.0) {
+            pos = pos.yx;
+            size = size.yx;
+        }
+        highp vec2 edge = max(-pos, pos - size);
+        highp float outline = max(edge.x, edge.y);
+        if (turn != 0.0)
+            outline = max(outline, min(size.x - 1.0 - pos.x, pos.y - 1.0));
+        highp float rim = abs(outline);
+        if (rim > 0.18 + px * 4.0) discard;
+        highp float along = abs(edge.x) < abs(edge.y) ? pos.y : pos.x;
+        highp float tick = abs(fract(along + 0.5) - 0.5);
+        highp float scale = length(vec2(tick, max(0.0, abs(outline - 0.045) - 0.065)));
+        d = min(rim, scale) / px;
+        highp float origin = 1.0 - smoothstep(0.21, 0.26, max(pos.x, pos.y));
+        tint = mix(tint, vec3(1.0, 0.60, 0.075), origin);
+    } else {
+        highp vec2 p = abs(UV2 - vec2(0.5));
+        highp vec2 pixel = fwidth(UV2);
+        highp float px = clamp(max(pixel.x, pixel.y), 0.006, 0.048);
+        highp float major = max(p.x, p.y);
+        highp float minor = min(p.x, p.y);
+        highp float arm = style == 2 ? 0.32 : 0.27;
+        highp float bracket = length(vec2(major - 0.39, max(0.0, arm - minor)));
+        highp float datum = length(vec2(minor, max(0.0, major - 0.054)));
+        d = (style == 2 ? bracket : min(bracket, datum)) / px;
+        if (major < 0.18) weight *= 0.70;
+    }
+    if (d > 8.0) discard;
+    highp float core = 1.0 - smoothstep(0.26, 1.25, d);
+    highp float halo = 0.38 * exp(-0.18 * d * d) + 0.11 * exp(-0.035 * d * d);
+    highp vec3 phosphor = mix(tint, vec3(1.0), 0.28 * core);
+    COLOR = vec4(phosphor, weight * min(1.0, 0.67 * core + halo));
+    MODULATE = vec4(1.0);
+}

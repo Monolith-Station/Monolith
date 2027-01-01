@@ -213,13 +213,13 @@
   - ExperimentalNaniteApplicator # Monolith
   - Fulton
   - FultonBeacon
-  - BorgModuleJetpack # Frontier
   #- NFBlueprintPowerDrill # Frontier
   #- NFBlueprintJawsOfLife # Frontier
   #- NFBlueprintWelderExperimental # Frontier
   # Mono edit start
   - RCD
   - RPD
+  - RPLD
   - RCDAmmo
   - ShipRepairDevice
   - ShipRepairDeviceAmmo
@@ -240,6 +240,7 @@
   - OreBagOfHolding
   - MiningDrillDiamond
   - ShipDrillMachineCircuitboard
+  - SalvageShipDrillMachineCircuitboard # Mono
   - AdvancedMineralScannerEmpty
   - NFBlueprintOreBagOfHolding # Frontier
   - NFBlueprintMiningDrillDiamond # Frontier

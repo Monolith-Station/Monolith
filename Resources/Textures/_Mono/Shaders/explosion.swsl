@@ -1,0 +1,117 @@
+light_mode unshaded;
+
+uniform highp float age;
+uniform highp float cooling;
+uniform highp float progress;
+uniform highp float radius;
+uniform highp float fire_strength;
+uniform highp vec4 tint;
+
+highp vec4 billow(highp vec4 field, highp vec2 p, highp vec2 center, highp float size, highp float fuel) {
+    highp vec2 d = (p - center) / size;
+    highp float h = (1.0 - dot(d, d)) * size;
+    highp float seam = min(abs(field.x - h), field.y + max(0.0, h - field.x));
+    highp float light = 0.5 + dot(d, vec2(-0.23, 0.44));
+    highp vec2 surface = mix(field.zw, vec2(light, fuel), smoothstep(-0.06, 0.06, h - field.x));
+    return vec4(max(field.x, h), seam, surface);
+}
+
+void fragment() {
+    highp vec2 blend = smoothstep(vec2(0.0), vec2(1.0), UV2);
+    highp vec2 rows = mix(MODULATE.rb, MODULATE.ga, blend.x);
+    highp float coverage = mix(rows.x, rows.y, blend.y);
+    MODULATE = vec4(1.0);
+
+    highp float large = smoothstep(4.0, 18.0, radius);
+    highp float expansion = min(age / mix(0.12, 0.22, large), 1.0);
+    highp float wave = min(progress + 0.06, expansion * (2.0 - expansion));
+    highp float grow = 0.16 + 0.84 * wave;
+    highp float resolution = max(14.0, 22.0 / radius);
+    highp vec2 meters = (floor(UV * resolution) + 0.5) / resolution;
+    highp vec2 p = meters / radius;
+    highp float t = cooling;
+    highp float lift = smoothstep(0.04, 0.82, t);
+    highp vec2 q = (p - vec2(0.035 * lift, 0.18 * lift)) / grow;
+    highp float roll = age * 3.8;
+    highp vec2 flow = q * (7.2 + 3.0 * large) / (1.0 + 0.28 * lift);
+    flow.y -= roll;
+    highp vec2 curl = sin(flow.yx + vec2(0.8, -1.4) + sin(flow * 1.3));
+    highp vec2 fold = sin(flow * 2.34 + curl * 2.1 + vec2(roll, -roll));
+    highp vec2 ridge = sin(flow.yx * 4.9 + fold * 1.7 + curl);
+    highp vec2 fray = sin(flow * 9.1 + ridge * 1.8 + fold * 2.0);
+    highp float detail = dot(fold, vec2(0.28, 0.21)) + dot(ridge, vec2(0.19, 0.18)) + dot(fray, vec2(0.085, 0.11));
+    q += curl * 0.033 + fold * 0.025 + ridge * 0.019 + fray * 0.012;
+
+    highp float broad = smoothstep(12.0, 42.0, radius);
+    highp vec2 footprint = fwidth(UV);
+    highp float fine = broad * (1.0 - smoothstep(0.12, 0.55, max(footprint.x, footprint.y)));
+    if (fine > 0.0) {
+        highp vec2 wind = meters * 1.8 - vec2(0.0, roll);
+        wind += sin(wind.yx * 0.31 + curl + sin(wind * 0.23)) * 1.7;
+        highp vec2 eddy = sin(wind + curl * 2.0 + ridge + sin(wind.yx * 0.71));
+        highp vec2 filament = sin(wind.yx * 2.8 + eddy * 2.1 + fold);
+        detail += fine * dot(eddy + filament * 0.55, vec2(0.16, 0.12));
+        q += fine * (eddy * 0.42 + filament * 0.15) / radius;
+    }
+
+    highp vec4 surface = vec4(-8.0, 8.0, 0.0, 0.0);
+    surface = billow(surface, q, vec2(0.0, 0.0), 0.53, 0.84);
+    surface = billow(surface, q, vec2(-0.31, 0.22 + 0.13 * lift), 0.36, 1.03);
+    surface = billow(surface, q, vec2(0.11, 0.35 + 0.08 * lift), 0.37, 1.09);
+    surface = billow(surface, q, vec2(0.39, 0.16), 0.32, 0.92);
+    surface = billow(surface, q, vec2(0.46, -0.14), 0.25, 0.73);
+    surface = billow(surface, q, vec2(-0.49, -0.04), 0.26, 0.81);
+    surface = billow(surface, q, vec2(-0.26, -0.27), 0.34, 0.59);
+    surface = billow(surface, q, vec2(0.17, -0.29), 0.35, 0.47);
+    surface = billow(surface, q, vec2(0.0, -0.49), 0.2, 0.34);
+
+    highp float depth = surface.x;
+    highp float seam = 1.0 - smoothstep(0.0, 0.13, surface.y);
+    highp float facing = clamp(surface.z + detail * 0.27, 0.0, 1.0);
+    highp float crust = smoothstep(0.04, 0.33, depth) * (0.58 + 0.42 * curl.y);
+    highp float burn = 1.0 - fire_strength;
+    highp float heat = surface.w + detail * 0.53 + 0.13 * curl.x + 0.11 * facing;
+    heat -= 0.115 * seam + crust * (0.16 + 0.41 * burn) + 0.89 * burn;
+    heat += 0.08 * (1.0 - wave) - 0.26 * (1.0 - smoothstep(0.0, 0.12, depth));
+    heat += burn * (0.25 * seam + 0.13 * ridge.x);
+    highp float glow = fire_strength * smoothstep(-0.22, 0.38, heat);
+    highp float flame = smoothstep(0.1, 0.49, heat) * smoothstep(0.0, 0.23, fire_strength);
+    highp float band = clamp(heat, 0.0, 1.2);
+    band = mix(floor(band * 15.0) / 15.0, band, broad);
+    highp vec3 fire = mix(vec3(0.34, 0.024, 0.002), vec3(1.0, 0.15, 0.005), smoothstep(0.16, 0.61, band));
+    fire = mix(fire, vec3(1.0, 0.58, 0.055), smoothstep(0.54, 0.94, band));
+    fire = mix(fire, vec3(1.0, 0.83, 0.39), smoothstep(0.89, 1.2, band));
+    highp float peak = max(tint.r, max(tint.g, tint.b));
+    highp float custom = smoothstep(0.0, 0.1, peak - min(tint.r, min(tint.g, tint.b)));
+    highp vec3 hue = tint.rgb / max(peak, 0.001);
+    highp vec3 accent = mix(hue, vec3(0.47), 0.38) + hue.gbr * 0.11;
+    fire = mix(fire, accent * (0.1 + 0.84 * band) + vec3(0.21 * smoothstep(0.72, 1.2, band)), custom);
+
+    highp float shade = clamp(facing * (1.0 - 0.34 * seam) + 0.13 * detail, 0.0, 1.0);
+    highp vec3 soot = mix(vec3(0.007, 0.005, 0.006), vec3(0.145, 0.112, 0.095), shade * shade);
+    highp vec3 ember = mix(vec3(0.67, 0.055, 0.006), accent, custom);
+    soot += ember * glow * (0.13 + 0.38 * seam + 0.16 * (1.0 - crust));
+    highp vec3 color = mix(soot, fire, flame);
+    highp float erosion = smoothstep(0.24, 0.97, t);
+    highp float density = depth - erosion * (0.43 + 0.34 * detail + 0.16 * curl.x);
+    highp float haze = smoothstep(-0.14, 0.22, density) * (0.75 + 0.17 * detail);
+    highp float alpha = mix(haze, smoothstep(-0.019, 0.06, density), flame) * (1.0 - erosion * 0.63);
+
+    highp vec2 ray = p + vec2(0.0, 0.07 + t * t * 0.27);
+    highp float distance = length(ray);
+    highp float angle = atan(ray.y, ray.x + 0.0001);
+    highp float sector = angle * 2.38732;
+    highp float lane = floor(sector);
+    highp float speed = 0.86 + 0.15 * sin(lane * 4.3);
+    highp float flight = min(1.0, age * 6.2);
+    highp float tip = speed * flight * (2.0 - flight);
+    highp float behind = tip - distance;
+    highp float width = abs(fract(sector) - 0.5 - 0.26 * sin(lane * 2.7)) * distance;
+    highp float trail = (1.0 - smoothstep(0.0, 0.045 + 0.14 * max(0.0, behind), width)) * smoothstep(0.0, 0.045, behind);
+    trail *= (1.0 - smoothstep(0.14, 0.39, behind)) * (1.0 - smoothstep(0.22, 0.64, t));
+    highp float fleck = (1.0 - smoothstep(0.0, 0.048, abs(behind) + width)) * fire_strength;
+    highp float ejecta = max(trail * 0.82, fleck);
+    color = mix(mix(vec3(0.03, 0.018, 0.015), ember, fleck), color, smoothstep(0.0, 0.48, alpha));
+    alpha = max(alpha, ejecta) * (1.0 - smoothstep(0.78, 1.0, t)) * (1.0 - large * (0.28 - 0.13 * flame));
+    COLOR = vec4(color, alpha * smoothstep(0.03, 0.64, coverage) * tint.a);
+}

@@ -1,4 +1,5 @@
 using Content.Server.NodeContainer.Nodes;
+using Content.Server.Power.EntitySystems; // Mono
 using Content.Shared.NodeContainer;
 using Robust.Shared.Map.Components;
 
@@ -19,6 +20,15 @@ namespace Content.Server.Power.Nodes
 
             var mapSystem = entMan.System<SharedMapSystem>();
             var gridIndex = mapSystem.TileIndicesFor(gridEnt, xform.Comp.Coordinates);
+
+            // Mono Start
+            var docks = entMan.System<DockCableSystem>();
+            if (docks.TryGetPort(gridEnt.Owner, gridIndex, out var port))
+            {
+                foreach (var node in docks.GetConnections(port, this))
+                    yield return node;
+            }
+            // Mono End
 
             // While we go over adjacent nodes, we build a list of blocked directions due to
             // incoming or outgoing wire terminals.
@@ -51,8 +61,7 @@ namespace Content.Server.Power.Nodes
                         if (terminalDir.GetOpposite() == dir)
                         {
                             // Target tile has a terminal towards us, block the direction.
-                            terminalDirs |= 1 << (int) dir;
-                            break;
+                            terminalDirs |= 1 << (int) dir; // Mono
                         }
                     }
                 }

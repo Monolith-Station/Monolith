@@ -3,7 +3,9 @@ using Content.Server.DeviceLinking.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Lua.AmmoLoader;
 using Content.Shared._Mono.AmmoLoader;
+using Content.Shared._Mono.Sandbox;
 using Content.Server._Mono.SpaceArtillery.Components;
+using Content.Shared.Containers;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceLinking.Events;
@@ -36,6 +38,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
         SubscribeLocalEvent<AmmoLoaderComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<AmmoLoaderComponent, AfterInteractUsingEvent>(OnAfterInteractUsing);
+        SubscribeLocalEvent<SandboxLoadComponent, ContainerGettingInsertedAttemptEvent>(OnSandboxInsert);
+        SubscribeLocalEvent<AmmoLoaderComponent, BeforeThrowInsertEvent>(OnThrowInsert);
         SubscribeLocalEvent<AmmoLoaderComponent, LinkAttemptEvent>(OnLinkAttempt);
     }
 
@@ -44,7 +48,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         if (args.Source != ent.Owner)
             return;
 
-        if (TryComp<DeviceLinkSourceComponent>(ent, out var sourceComponent) &&
+        if (HasComp<SandboxLauncherComponent>(args.Sink) ||
+            TryComp<DeviceLinkSourceComponent>(ent, out var sourceComponent) &&
             sourceComponent.LinkedPorts.Count > ent.Comp.MaxConnections)
         {
             args.Cancel();
@@ -58,10 +63,23 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         _deviceLink.EnsureSourcePorts(ent, ent.Comp.LoadPort);
     }
 
+    private void OnSandboxInsert(Entity<SandboxLoadComponent> ent, ref ContainerGettingInsertedAttemptEvent args)
+    {
+        if (args.Container.ID == AmmoLoaderComponent.ContainerId && HasComp<AmmoLoaderComponent>(args.Container.Owner))
+            args.Cancel();
+    }
+
     private void OnAfterInteractUsing(Entity<AmmoLoaderComponent> ent, ref AfterInteractUsingEvent args)
     {
         if (args.Handled || !args.CanReach)
             return;
+
+        if (HasComp<SandboxLoadComponent>(args.Used))
+        {
+            _popup.PopupEntity(Loc.GetString("ammo-loader-sandbox"), ent, args.User);
+            args.Handled = true;
+            return;
+        }
 
         if (AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, ent.Comp) +
             AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, args.Used) > ent.Comp.MaxCapacity)
@@ -79,6 +97,12 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("ammo-loader-insert-success"), ent, args.User);
             args.Handled = true;
         }
+    }
+
+    private void OnThrowInsert(Entity<AmmoLoaderComponent> ent, ref BeforeThrowInsertEvent args)
+    {
+        if (HasComp<SandboxLoadComponent>(args.ThrownEntity))
+            args.Cancelled = true;
     }
 
     private bool CanInsert(Entity<AmmoLoaderComponent> ent, AmmoLoaderComponent component, EntityUid entity)
@@ -151,7 +175,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
         foreach (var (linkedEntity, portLinks) in sourceComponent.LinkedPorts)
         {
-            if (!Exists(linkedEntity) || portLinks.Count == 0) continue;
+            if (!Exists(linkedEntity) || portLinks.Count == 0 || HasComp<SandboxLauncherComponent>(linkedEntity)) continue;
             var isArtillery = HasComp<SpaceArtilleryComponent>(linkedEntity) || (HasComp<GunComponent>(linkedEntity) && HasComp<DeviceLinkSinkComponent>(linkedEntity));
             if (!isArtillery) continue;
             if (!linkedArtillery.Contains(linkedEntity)) linkedArtillery.Add(linkedEntity);
@@ -284,7 +308,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
             return false;
         }
 
-        if (!TryUnloadTurretAmmoToLoader(loader, artillery, user))
+        if (!TryUnloadTurretAmmoToLoader(loader, artillery, user, allowPartial: true))
         {
             if (user != null)
                 _popup.PopupEntity(Loc.GetString("ammo-loader-unload-failed"), loader, user.Value);
@@ -338,7 +362,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
     private bool TryUnloadTurretAmmoToLoader(
         Entity<AmmoLoaderComponent> loader,
         EntityUid artillery,
-        EntityUid? user)
+        EntityUid? user,
+        bool allowPartial = false)
     {
         if (!_gun.TryGetGun(artillery, out var gunUid))
             return false;
@@ -370,28 +395,37 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         if (!TryComp<BallisticAmmoProviderComponent>(gunUid, out var artilleryAmmo))
             return false;
         var shots = artilleryAmmo.InfiniteUnspawned ? artilleryAmmo.Container.ContainedEntities.Count : artilleryAmmo.Count;
-        if (shots <= 0) return false;
+        var space = loader.Comp.MaxCapacity - AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, loader.Comp);
+        if (shots <= 0 || space <= 0 || !allowPartial && shots > space)
+            return false;
+
+        shots = Math.Min(shots, space);
         var taken = new List<(EntityUid? Entity, IShootable Shootable)>(shots);
         var takeEv = new TakeAmmoEvent(shots, taken, Transform(gunUid).Coordinates, user);
         RaiseLocalEvent(gunUid, takeEv);
 
-        var unloaded = false;
-        foreach (var (ent, _) in taken)
+        var unloaded = 0;
+        for (; unloaded < taken.Count; unloaded++)
         {
-            if (ent == null)
-                continue;
-
-            if (!TryInsertIntoLoader(loader, ent.Value, user))
-            {
-                _containers.Insert(ent.Value, artilleryAmmo.Container);
-                _gun.AddBallisticAmmo((gunUid, artilleryAmmo), ent.Value);
-                return unloaded;
-            }
-
-            unloaded = true;
+            if (taken[unloaded].Entity is not { } round || !TryInsertIntoLoader(loader, round, user))
+                break;
         }
 
-        return unloaded;
+        for (var i = taken.Count - 1; i >= unloaded; i--)
+        {
+            if (taken[i].Entity is not { } round || artilleryAmmo.Container.ContainedEntities.Contains(round))
+                continue;
+
+            if (_containers.Insert(round, artilleryAmmo.Container))
+                _gun.AddBallisticAmmo((gunUid, artilleryAmmo), round, restore: true);
+            else
+                PlaceOutsideLoader(loader, round, user);
+        }
+
+        if (unloaded < taken.Count)
+            _gun.UpdateBallisticAppearance(gunUid, artilleryAmmo);
+
+        return unloaded > 0 && (allowPartial || unloaded == shots);
     }
 
     private bool TryInsertIntoLoader(Entity<AmmoLoaderComponent> loader, EntityUid item, EntityUid? user)
@@ -531,7 +565,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
     public bool TryTransferAmmoTo(Entity<AmmoLoaderComponent> loader, EntityUid artillery)
     {
-        if (loader.Comp.Container.ContainedEntities.Count == 0)
+        if (loader.Comp.Container.ContainedEntities.Count == 0 || HasComp<SandboxLauncherComponent>(artillery))
             return false;
 
         var successCount = 0;

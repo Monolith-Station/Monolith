@@ -1,3 +1,7 @@
+// Mono Start
+using Content.Server._Mono.Plumbing;
+using Content.Shared._Mono.Plumbing;
+// Mono End
 using Content.Server.Chemistry.Components;
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Shared.Chemistry;
@@ -49,6 +53,10 @@ namespace Content.Server.Chemistry.EntitySystems
             SubscribeLocalEvent<ReagentDispenserComponent, EntInsertedIntoContainerMessage>(OnEntInserted); // Frontier: SubscribeUpdateUiState < OnEntInserted
             SubscribeLocalEvent<ReagentDispenserComponent, EntRemovedFromContainerMessage>(SubscribeUpdateUiState);
             SubscribeLocalEvent<ReagentDispenserComponent, BoundUIOpenedEvent>(SubscribeUpdateUiState);
+            // Mono Start
+            SubscribeLocalEvent<ReagentDispenserComponent, PlumbingBeakerChangedEvent>(SubscribeUpdateUiState);
+            Subs.BuiEvents<ReagentDispenserComponent>(ReagentDispenserUiKey.Key, subs => subs.Event<PlumbingToggleValveMessage>(OnToggleValve));
+            // Mono End
 
             SubscribeLocalEvent<ReagentDispenserComponent, GetVerbsEvent<AlternativeVerb>>(OnAlternateVerb); // Frontier
             SubscribeLocalEvent<ReagentDispenserComponent, ExaminedEvent>(OnExamined); // Frontier
@@ -60,6 +68,17 @@ namespace Content.Server.Chemistry.EntitySystems
             SubscribeLocalEvent<ReagentDispenserComponent, ReagentDispenserClearContainerSolutionMessage>(OnClearContainerSolutionMessage);
 
             SubscribeLocalEvent<ReagentDispenserComponent, MapInitEvent>(OnMapInit, before: new []{typeof(ItemSlotsSystem)});
+        }
+
+        // Mono
+        private void OnToggleValve(Entity<ReagentDispenserComponent> ent, ref PlumbingToggleValveMessage message)
+        {
+            if (!TryComp<PlumbingOutletComponent>(ent, out var outlet) || outlet.ContainerSlotId != SharedReagentDispenser.OutputSlotName)
+                return;
+
+            outlet.Enabled = !outlet.Enabled;
+            UpdateUiState(ent);
+            ClickSound(ent);
         }
 
         private void SubscribeUpdateUiState<T>(Entity<ReagentDispenserComponent> ent, ref T ev)
@@ -125,14 +144,20 @@ namespace Content.Server.Chemistry.EntitySystems
         }
         // End Frontier
 
+        // Mono
         private void UpdateUiState(Entity<ReagentDispenserComponent> reagentDispenser)
         {
+            if (!_userInterfaceSystem.IsUiOpen(reagentDispenser.Owner, ReagentDispenserUiKey.Key))
+                return;
             var outputContainer = _itemSlotsSystem.GetItemOrNull(reagentDispenser, SharedReagentDispenser.OutputSlotName);
             var outputContainerInfo = BuildOutputContainerInfo(outputContainer);
 
             var inventory = GetInventory(reagentDispenser);
 
-            var state = new ReagentDispenserBoundUserInterfaceState(outputContainerInfo, GetNetEntity(outputContainer), inventory, reagentDispenser.Comp.DispenseAmount);
+            var state = new ReagentDispenserBoundUserInterfaceState(outputContainerInfo, GetNetEntity(outputContainer), inventory, reagentDispenser.Comp.DispenseAmount)
+            {
+                ValveOpen = CompOrNull<PlumbingOutletComponent>(reagentDispenser)?.Enabled,
+            };
             _userInterfaceSystem.SetUiState(reagentDispenser.Owner, ReagentDispenserUiKey.Key, state);
         }
 

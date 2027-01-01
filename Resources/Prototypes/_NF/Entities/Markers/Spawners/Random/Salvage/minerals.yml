@@ -5,11 +5,11 @@
   table: !type:GroupSelector
     children:
     - id: WallRock
-      weight: 0.4
+      weight: 0.3
     - id: WallRockCoal
       weight: 0.1
     - id: WallRockTin
-      weight: 0.16
+      weight: 0.20
     - id: WallRockQuartz
       weight: 0.06
     - id: WallRockSalt
@@ -141,17 +141,17 @@
   table: !type:GroupSelector
     children:
     - id: WallRockSnow
-      weight: 0.5
+      weight: 0.4
     - id: WallRockSnowCoal
-      weight: 0.02
-    - id: WallRockSnowTin
-      weight: 0.04
-    - id: WallRockSnowQuartz
       weight: 0.01
+    - id: WallRockSnowTin
+      weight: 0.03
+    - id: WallRockSnowQuartz
+      weight: 0.05
     - id: WallRockSnowSalt
       weight: 0.01
     - id: WallRockSnowGold
-      weight: 0.02
+      weight: 0.03
     - id: WallRockSnowSilver
       weight: 0.02
     - id: WallRockSnowLithium # Mono
@@ -159,17 +159,17 @@
     - id: WallRockSnowCopper # Mono
       weight: 0.05
     - id: WallRockSnowPlasma
-      weight: 0.05
+      weight: 0.08
     - id: WallRockSnowUranium
       weight: 0.01
     - id: WallRockSnowBananium
       weight: 0.005
     - id: WallRockSnowArtifactFragment
-      weight: 0.04
+      weight: 0.06
     - id: WallRockSnowDiamond
       weight: 0.002
     - id: WallRockSnowBluespace
-      weight: 0.01
+      weight: 0.02
     - id: WallRockSnowArtifactAnomaly # Mono
       weight: 0.006
 
@@ -281,7 +281,7 @@
   table: !type:GroupSelector
     children:
     - id: WallRockAndesite
-      weight: 0.6
+      weight: 0.35
     - id: WallRockAndesiteCoal
       weight: 0.04
     - id: WallRockAndesiteTin
@@ -291,17 +291,17 @@
     - id: WallRockAndesiteSalt
       weight: 0.01
     - id: WallRockAndesiteGold
-      weight: 0.01
+      weight: 0.06
     - id: WallRockAndesiteSilver
-      weight: 0.01
+      weight: 0.10
     - id: WallRockAndesiteLithium # Mono
       weight: 0.06
     - id: WallRockAndesiteCopper # Mono
       weight: 0.02
     - id: WallRockAndesitePlasma
-      weight: 0.01
+      weight: 0.03
     - id: WallRockAndesiteUranium
-      weight: 0.01
+      weight: 0.05
     - id: WallRockAndesiteBananium
       weight: 0.005
     - id: WallRockAndesiteArtifactFragment
@@ -421,13 +421,13 @@
   table: !type:GroupSelector
     children:
     - id: WallRockBasalt
-      weight: 0.55
+      weight: 0.35
     - id: WallRockBasaltCoal
-      weight: 0.02
+      weight: 0.15
     - id: WallRockBasaltTin
       weight: 0.05
     - id: WallRockBasaltQuartz
-      weight: 0.01
+      weight: 0.15
     - id: WallRockBasaltSalt
       weight: 0.01
     - id: WallRockBasaltGold
@@ -439,7 +439,7 @@
     - id: WallRockBasaltCopper # Mono
       weight: 0.03
     - id: WallRockBasaltPlasma
-      weight: 0.1
+      weight: 0.17
     - id: WallRockBasaltUranium
       weight: 0.05
     - id: WallRockBasaltBananium
@@ -561,19 +561,19 @@
   table: !type:GroupSelector
     children:
     - id: WallRockSand
-      weight: 0.5
+      weight: 0.4
     - id: WallRockSandCoal
       weight: 0.01
     - id: WallRockSandTin
       weight: 0.015
     - id: WallRockSandQuartz
-      weight: 0.12
+      weight: 0.08
     - id: WallRockSandSalt
       weight: 0.01
     - id: WallRockSandSilver
       weight: 0.08
     - id: WallRockSandGold
-      weight: 0.07
+      weight: 0.15
     - id: WallRockSandLithium # Mono
       weight: 0.02
     - id: WallRockSandCopper # Mono
@@ -701,15 +701,15 @@
   table: !type:GroupSelector
     children:
     - id: WallRockChromite
-      weight: 0.5
+      weight: 0.35
     - id: WallRockChromiteCoal
       weight: 0.01
     - id: WallRockChromiteTin
-      weight: 0.03
+      weight: 0.07
     - id: WallRockChromiteQuartz
       weight: 0.01
     - id: WallRockChromiteSalt
-      weight: 0.04
+      weight: 0.02
     - id: WallRockChromiteGold
       weight: 0.01
     - id: WallRockChromiteSilver
@@ -719,9 +719,9 @@
     - id: WallRockChromiteCopper # Mono
       weight: 0.01
     - id: WallRockChromitePlasma
-      weight: 0.04
+      weight: 0.08
     - id: WallRockChromiteUranium
-      weight: 0.09
+      weight: 0.15
     - id: WallRockChromiteBananium
       weight: 0.015
     - id: WallRockChromiteArtifactFragment
@@ -841,7 +841,7 @@
   table: !type:GroupSelector
     children:
     - id: AsteroidRock
-      weight: 0.7
+      weight: 0.45
     - id: AsteroidRockCoal
       weight: 0.04
     - id: AsteroidRockTin
@@ -849,7 +849,7 @@
     - id: AsteroidRockQuartz
       weight: 0.1
     - id: AsteroidRockSalt
-      weight: 0.15
+      weight: 0.03
     - id: AsteroidRockGold
       weight: 0.06
     - id: AsteroidRockSilver
@@ -859,7 +859,7 @@
     - id: AsteroidRockCopper # Mono
       weight: 0.06
     - id: AsteroidRockPlasma
-      weight: 0.07
+      weight: 0.13
     - id: AsteroidRockUranium
       weight: 0.04
     - id: AsteroidRockBananium

@@ -8,8 +8,11 @@
   components:
   - type: Destructible
     thresholds: []
+  - type: ArmorThickness
+    predictedBreachDamage: 0
   - type: SoundOnGather
   - type: Gatherable
+    shipMiningHardness: 24
     toolWhitelist:
       components:
       - MiningGatheringHard

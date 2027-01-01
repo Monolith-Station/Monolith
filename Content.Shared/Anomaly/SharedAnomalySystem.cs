@@ -199,9 +199,11 @@ public abstract partial class SharedAnomalySystem : EntitySystem
         if (Terminating(uid) || _net.IsClient)
             return;
 
-        if (spawnCore)
+        // Mono Start
+        if (spawnCore && (supercritical ? component.CorePrototype : component.CoreInertPrototype) is { } prototype)
         {
-            var core = Spawn(supercritical ? component.CorePrototype : component.CoreInertPrototype, Transform(uid).Coordinates);
+            var core = Spawn(prototype, Transform(uid).Coordinates);
+            // Mono End
             _transform.PlaceNextTo(core, uid);
 
             // Frontier: set value to points retrieved

@@ -112,6 +112,6 @@ public sealed partial class NaniteOverlaySystem : EntitySystem
 
     private void OnGetVis(Entity<NaniteOverlayEyeComponent> ent, ref GetVisMaskEvent args)
     {
-        args.VisibilityMask |= (int)VisibilityFlags.Subfloor;
+        args.VisibilityMask |= (int)VisibilityFlags.AllSubfloor;
     }
 }

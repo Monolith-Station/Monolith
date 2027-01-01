@@ -10,3 +10,5 @@ silicon-law-ui-check-corrupted-tooltip = If the law identifier should be set as 
 silicon-law-ui-placeholder = Type here to change law text...
 
 silicon-laws-updated = Updated laws
+# Mono
+circuit-holder = law board

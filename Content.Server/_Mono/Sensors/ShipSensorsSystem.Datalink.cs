@@ -6,144 +6,66 @@ public sealed partial class ShipSensorsSystem
 {
     private void PropagateDatalinks()
     {
-        var now = _timing.CurTime;
-
-        foreach (var list in _datalinkByCode.Values)
-            list.Clear();
-
-        var q = EntityQueryEnumerator<GridSensorsComponent>();
-        while (q.MoveNext(out var uid, out var comp))
+        foreach (var members in _datalinkByCode.Values)
         {
-            foreach (var code in comp.DatalinkCodes)
+            members.Clear();
+            _linkLists.Push(members);
+        }
+        _datalinkByCode.Clear();
+
+        foreach (var (uid, sensors) in _observers)
+        {
+            foreach (var code in sensors.DatalinkCodes)
             {
                 if (string.IsNullOrWhiteSpace(code))
                     continue;
-
-                var key = NormalizeCode(code);
-                if (!_datalinkByCode.TryGetValue(key, out var list))
-                {
-                    list = new List<(EntityUid, GridSensorsComponent)>();
-                    _datalinkByCode[key] = list;
-                }
-
-                list.Add((uid, comp));
+                var key = (_gridMapId[uid], NormalizeCode(code));
+                if (!_datalinkByCode.TryGetValue(key, out var members))
+                    _datalinkByCode[key] = members = _linkLists.TryPop(out var pooled) ? pooled : new();
+                members.Add((uid, sensors));
             }
         }
 
-        const SensorContactFlags localSensorMask =
-            SensorContactFlags.ActiveRadar
-            | SensorContactFlags.PassiveRadar
-            | SensorContactFlags.Infrared
-            | SensorContactFlags.Visual;
-
-        foreach (var (_, members) in _datalinkByCode)
+        foreach (var members in _datalinkByCode.Values)
         {
             if (members.Count < 2)
                 continue;
 
             _datalinkUnion.Clear();
-
-            foreach (var (_, comp) in members)
+            foreach (var (_, sensors) in members)
             {
-                foreach (var net in comp.LocallySensed)
+                foreach (var net in sensors.LocallySensed)
                 {
-                    if (!comp.Contacts.TryGetValue(net, out var contact))
+                    var contact = sensors.Contacts[net];
+                    if ((contact.Flags & SensorContactFlags.Decoy) != 0)
                         continue;
-
-                    if ((contact.Flags & localSensorMask) == 0)
-                        continue;
-
-                    var export = contact with
-                    {
-                        Flags = contact.Flags & localSensorMask,
-                        LastSeen = now,
-                    };
-
-                    if (_datalinkUnion.TryGetValue(net, out var existing))
-                    {
-                        _datalinkUnion[net] = existing with
-                        {
-                            Level = BestLevel(existing.Level, export.Level),
-                            Flags = existing.Flags | export.Flags,
-                            LastSeen = now,
-                            WorldPosition = export.WorldPosition,
-                            Designation = export.Designation ?? existing.Designation,
-                            Range = export.Range,
-                        };
-                    }
-                    else
-                    {
-                        _datalinkUnion[net] = export;
-                    }
+                    if (_datalinkUnion.TryGetValue(net, out var other))
+                        contact.Level = BestLevel(other.Level, contact.Level);
+                    _datalinkUnion[net] = contact;
                 }
             }
 
-            foreach (var (uid, comp) in members)
+            foreach (var (uid, sensors) in members)
             {
-                var changed = false;
-                var selfNet = GetNetEntity(uid);
-                if (!_gridWorldPos.TryGetValue(uid, out var ourPos))
-                    ourPos = _xform.GetWorldPosition(uid);
-
+                var self = GetNetEntity(Transform(uid).GridUid ?? uid);
+                var position = _gridWorldPos[uid];
                 foreach (var (net, contact) in _datalinkUnion)
                 {
-                    if (net == selfNet)
+                    if (net == self || sensors.LocallySensed.Contains(net))
                         continue;
 
-                    if (comp.LocallySensed.Contains(net))
+                    var level = contact.Level;
+                    if (sensors.Contacts.TryGetValue(net, out var previous) && previous.Flags == SensorContactFlags.Datalink)
+                        level = BestLevel(level, previous.Level);
+
+                    sensors.Contacts[net] = contact with
                     {
-                        if (!comp.Contacts.TryGetValue(net, out var own))
-                            continue;
-
-                        var tagged = own with
-                        {
-                            Flags = (own.Flags & localSensorMask) | SensorContactFlags.Datalink,
-                        };
-                        if (tagged != own)
-                        {
-                            comp.Contacts[net] = tagged;
-                            changed = true;
-                        }
-                        continue;
-                    }
-
-                    var targetPos = contact.WorldPosition;
-                    var range = (targetPos - ourPos).Length();
-
-                    if (comp.Contacts.TryGetValue(net, out var existing))
-                    {
-                        var localBits = existing.Flags & localSensorMask;
-                        var merged = existing with
-                        {
-                            Level = BestLevel(existing.Level, contact.Level),
-                            Flags = localBits | SensorContactFlags.Datalink,
-                            LastSeen = now,
-                            WorldPosition = targetPos,
-                            Range = range,
-                            Designation = contact.Designation ?? existing.Designation,
-                        };
-
-                        if (merged != existing)
-                        {
-                            comp.Contacts[net] = merged;
-                            changed = true;
-                        }
-                    }
-                    else
-                    {
-                        comp.Contacts[net] = contact with
-                        {
-                            Flags = SensorContactFlags.Datalink,
-                            LastSeen = now,
-                            WorldPosition = targetPos,
-                            Range = range,
-                        };
-                        changed = true;
-                    }
+                        Level = level,
+                        Flags = SensorContactFlags.Datalink,
+                        Range = (contact.WorldPosition - position).Length(),
+                        LockStrength = 0,
+                    };
                 }
-
-                if (changed)
-                    Dirty(uid, comp);
             }
         }
     }

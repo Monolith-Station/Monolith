@@ -2,6 +2,10 @@
 device-frequency-prototype-name-atmos = Atmospheric Devices
 device-frequency-prototype-name-suit-sensors = Suit Sensors
 device-frequency-prototype-name-crew-monitor = Crew Monitor
+# Mono Start
+device-frequency-prototype-name-shuttle-timer = Shuttle Timer
+device-frequency-prototype-name-arrivals-shuttle-timer = Arrivals Shuttle Timer
+# Mono End
 device-frequency-prototype-name-lights = Smart Lights
 device-frequency-prototype-name-mailing-units = Mailing Units
 device-frequency-prototype-name-pdas = PDAs
@@ -15,6 +19,8 @@ device-frequency-prototype-name-turret = Sentry Turret
 device-frequency-prototype-name-turret-control = Sentry Turret Control
 
 ## camera frequencies
+# Mono
+device-frequency-prototype-name-surveillance-camera = Surveillance Cameras
 device-frequency-prototype-name-surveillance-camera-test = Subnet Test
 device-frequency-prototype-name-surveillance-camera-engineering = Engineering Cameras
 device-frequency-prototype-name-surveillance-camera-security = Security Cameras

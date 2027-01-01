@@ -1,0 +1,51 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+               Title="{Loc economy-admin-title}" MinSize="800 440">
+    <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="8">
+        <BoxContainer SeparationOverride="4">
+            <LineEdit Name="AccountSearch" HorizontalExpand="True" PlaceHolder="{Loc economy-admin-account-search}" />
+            <Button Name="LookupButton" Text="{Loc economy-admin-lookup}" />
+            <Button Name="RefreshButton" Text="{Loc economy-admin-refresh}" />
+        </BoxContainer>
+        <Label Name="AccountName" />
+        <TabContainer Name="AccountTabs" VerticalExpand="True">
+            <BoxContainer Orientation="Vertical" SeparationOverride="4">
+                <ItemList Name="BankList" VerticalExpand="True" />
+                <Label Name="BankEmpty" Text="{Loc economy-admin-no-profiles}" />
+                <BoxContainer Name="BankActions" SeparationOverride="4">
+                    <LineEdit Name="Amount" PlaceHolder="{Loc economy-admin-amount}" MinWidth="140" />
+                    <controls:ConfirmButton Name="Credit" Text="{Loc economy-admin-credit}" ConfirmationText="{Loc economy-admin-confirm-credit}" />
+                    <controls:ConfirmButton Name="Debit" Text="{Loc economy-admin-debit}" ConfirmationText="{Loc economy-admin-confirm-debit}" />
+                </BoxContainer>
+            </BoxContainer>
+            <BoxContainer SeparationOverride="8">
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True" MinWidth="365">
+                    <Label Text="{Loc economy-admin-boxes}" />
+                    <ItemList Name="BoxList" VerticalExpand="True" />
+                    <Label Name="BoxesEmpty" Text="{Loc economy-admin-no-boxes}" />
+                    <BoxContainer Name="BoxPaging" SeparationOverride="4">
+                        <Button Name="PrevBoxes" Text="{Loc economy-admin-prev}" />
+                        <Button Name="NextBoxes" Text="{Loc economy-admin-next}" />
+                    </BoxContainer>
+                </BoxContainer>
+                <BoxContainer Name="BoxDetails" Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True" MinWidth="365">
+                    <LineEdit Name="BoxId" Editable="False" />
+                    <Label Name="BoxIdentity" />
+                    <Label Name="BoxStatus" />
+                    <ItemList Name="ItemRows" VerticalExpand="True" />
+                    <Label Name="ItemsEmpty" Text="{Loc economy-admin-no-items}" />
+                    <BoxContainer Name="ItemPaging" SeparationOverride="4">
+                        <Button Name="PrevItems" Text="{Loc economy-admin-prev}" />
+                        <Button Name="NextItems" Text="{Loc economy-admin-next}" />
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="4">
+                        <controls:ConfirmButton Name="RemoveItem" Text="{Loc economy-admin-remove-item}" ConfirmationText="{Loc economy-admin-confirm-remove}" />
+                        <controls:ConfirmButton Name="ResetBox" Text="{Loc economy-admin-reset-box}" ConfirmationText="{Loc economy-admin-confirm-reset}" />
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+        </TabContainer>
+        <LineEdit Name="Reason" PlaceHolder="{Loc economy-admin-reason}" />
+        <Label Name="Feedback" />
+    </BoxContainer>
+</DefaultWindow>

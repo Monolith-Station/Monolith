@@ -42,6 +42,12 @@ public sealed partial class GravityWellComponent : Component
     #region Update Timing
 
     /// <summary>
+    /// Mono - Scheduled pulses left, including those skipped in containment. Null for unlimited wells.
+    /// </summary>
+    [DataField]
+    public int? PulsesRemaining;
+
+    /// <summary>
     /// The amount of time that should elapse between automated updates to this gravity well.
     /// </summary>
     [DataField("gravPulsePeriod")]

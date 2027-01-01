@@ -12,6 +12,7 @@
   - OreProcessorMachineCircuitboard
   - SalvageMagnetMachineCircuitboard
   - SmartArmoryCircuitboard # Mono
+  - VendingMachineCustomCircuitboard # Mono
 
 ## Dynamic
 
@@ -34,3 +35,4 @@
   - ShuttleGunKineticCircuitboard
   - WeaponTurretM25Circuitboard # Mono
   - ShipDrillMachineCircuitboard # Mono
+  - SalvageShipDrillMachineCircuitboard # Mono

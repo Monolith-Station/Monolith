@@ -35,7 +35,7 @@ public sealed partial class CEZLevelBlurOverlay : Overlay
         if (args.Viewport.Eye is not ScalingViewport.ZEye zeye)
             return false;
 
-        if (zeye.Depth >= 0)
+        if (zeye.IsCurrentMap || zeye.Depth >= 0) // Mono
             return false;
 
         if (args.MapId == MapId.Nullspace)

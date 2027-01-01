@@ -7,11 +7,12 @@
   - MMCEmployeeShoes
   - MMCEmployeeBelt
   - MMCEmployeeEars
-  - ContractorEncryptionKey
+  - MMCEmployeeNeck
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - MieyoEmployeePDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -32,14 +33,15 @@
   - MMCCorpSecShoes
   - MMCCorpSecBelt
   - MMCCorpSecEars
+  - MMCEmployeeNeck # do they really need a different one?
   - MMCCorpSecBalaclava
   - MMCHud
   - MMCRanksCorpSec
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - MieyoSecurityPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -61,13 +63,14 @@
   - MMCOuterClothing
   - MMCEmployeeShoes
   - MMCEmployeeBelt
+  - MMCEmployeeNeck
   - MMCCorpSecEars
   - MMCHud
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - MieyoLiasonPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun

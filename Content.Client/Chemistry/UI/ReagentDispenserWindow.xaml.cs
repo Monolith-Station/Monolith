@@ -20,6 +20,8 @@ namespace Content.Client.Chemistry.UI
         [Dependency] private IEntityManager _entityManager = default!;
         public event Action<string>? OnDispenseReagentButtonPressed;
         public event Action<string>? OnEjectJugButtonPressed;
+        // Mono
+        private List<ReagentInventoryItem>? _inventory;
 
         /// <summary>
         /// Create and initialize the dispenser UI client-side. Creates the basic layout,
@@ -40,9 +42,14 @@ namespace Content.Client.Chemistry.UI
             if (ReagentList == null)
                 return;
 
-            ReagentList.Children.Clear();
             //Sort inventory by reagentLabel
             inventory.Sort((x, y) => x.ReagentLabel.CompareTo(y.ReagentLabel));
+            // Mono Start
+            if (SameInventory(inventory))
+                return;
+            _inventory = inventory;
+            ReagentList.Children.Clear();
+            // Mono End
 
             foreach (var item in inventory)
             {
@@ -51,6 +58,23 @@ namespace Content.Client.Chemistry.UI
                 card.OnEjectButtonPressed += OnEjectJugButtonPressed;
                 ReagentList.Children.Add(card);
             }
+        }
+
+        // Mono
+        private bool SameInventory(List<ReagentInventoryItem> inventory)
+        {
+            if (_inventory == null || _inventory.Count != inventory.Count)
+                return false;
+
+            for (var i = 0; i < inventory.Count; i++)
+            {
+                var old = _inventory[i];
+                var next = inventory[i];
+                if (old.StorageSlotId != next.StorageSlotId || old.ReagentLabel != next.ReagentLabel ||
+                    old.Quantity != next.Quantity || old.ReagentColor != next.ReagentColor)
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>
@@ -67,10 +91,18 @@ namespace Content.Client.Chemistry.UI
             View.SetEntity(outputContainerEnt);
 
             // Disable the Clear & Eject button if no beaker
+            // Mono Start
+            ValveButton.Visible = castState.ValveOpen.HasValue;
+            ValveButton.Text = Loc.GetString(castState.ValveOpen == true ? "plumbing-valve-open" : "plumbing-valve-closed");
+            // Mono End
             ClearButton.Disabled = castState.OutputContainer is null;
             EjectButton.Disabled = castState.OutputContainer is null;
 
-            AmountGrid.Selected = ((int)castState.SelectedDispenseAmount).ToString();
+            // Mono Start
+            var amount = ((int)castState.SelectedDispenseAmount).ToString();
+            if (AmountGrid.Selected != amount)
+                AmountGrid.Selected = amount;
+            // Mono End
         }
 
         /// <summary>

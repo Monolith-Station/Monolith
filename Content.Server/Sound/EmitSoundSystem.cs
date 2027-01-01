@@ -62,11 +62,11 @@ public sealed partial class EmitSoundSystem : SharedEmitSoundSystem
         if (_net.IsClient)
             return;
 
+        // Mono Start
         entity.Comp.NextSound = _timing.CurTime + ((entity.Comp.MinInterval < entity.Comp.MaxInterval)
             ? Random.Next(entity.Comp.MinInterval, entity.Comp.MaxInterval)
             : entity.Comp.MaxInterval);
-
-        Dirty(entity);
+        // Mono End
     }
 
     public override void SetEnabled(Entity<SpamEmitSoundComponent?> entity, bool enabled)
@@ -81,5 +81,7 @@ public sealed partial class EmitSoundSystem : SharedEmitSoundSystem
 
         if (enabled)
             SpamEmitSoundReset((entity, entity.Comp));
+
+        Dirty(entity.Owner, entity.Comp); // Mono
     }
 }

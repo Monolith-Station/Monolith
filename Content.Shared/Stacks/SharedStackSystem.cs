@@ -106,6 +106,21 @@ namespace Content.Shared.Stacks
             _storage.PlayPickupAnimation(args.Used, popupPos, userCoords, localRotation, args.User);
         }
 
+        // Mono Start
+        [ByRefEvent]
+        public record struct StackMergeAttempt(EntityUid Source, EntityUid Target, int NewCount, bool Cancelled = false);
+
+        private bool CanMerge(EntityUid source, EntityUid target, int count)
+        {
+            if (!TryComp(target, out TransformComponent? transform) || !transform.ParentUid.IsValid())
+                return true;
+
+            var attempt = new StackMergeAttempt(source, target, count);
+            RaiseLocalEvent(transform.ParentUid, ref attempt);
+            return !attempt.Cancelled;
+        }
+        // Mono End
+
         private bool TryMergeStacks(
             EntityUid donor,
             EntityUid recipient,
@@ -123,7 +138,13 @@ namespace Content.Shared.Stacks
             if (string.IsNullOrEmpty(recipientStack.StackTypeId) || !recipientStack.StackTypeId.Equals(donorStack.StackTypeId))
                 return false;
 
-            transferred = Math.Min(donorStack.Count, GetAvailableSpace(recipientStack));
+            // Mono Start
+            var amount = Math.Min(donorStack.Count, GetAvailableSpace(recipientStack));
+            if (amount <= 0 || !CanMerge(donor, recipient, recipientStack.Count + amount))
+                return false;
+
+            transferred = amount;
+            // Mono End
             SetCount(donor, donorStack.Count - transferred, donorStack);
             SetCount(recipient, recipientStack.Count + transferred, recipientStack);
             return transferred > 0;
@@ -361,6 +382,10 @@ namespace Content.Shared.Stacks
                 return false;
 
             var change = Math.Min(available, count);
+            // Mono Start
+            if (!CanMerge(insertEnt, targetEnt, targetStack.Count + change))
+                return false;
+            // Mono End
 
             SetCount(targetEnt, targetStack.Count + change, targetStack);
             SetCount(insertEnt, insertStack.Count - change, insertStack);

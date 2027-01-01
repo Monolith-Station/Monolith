@@ -1,0 +1,132 @@
+- type: drydockLoadingOffer
+  id: DrydockIsotopes
+  product: AmeJar
+  targets: [AmeController, AmeControllerUnanchored]
+  kind: Ame
+  sources: [Stock]
+  unit: jar
+  unitsPerPack: 3
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockPlasmaSheet
+  product: SheetPlasma1
+  targets: [PortableGeneratorPacman, PortableGeneratorPacmanShuttle]
+  kind: Material
+  sources: [Stock]
+  stockVariants: [SheetPlasma, SheetPlasma10, FuelPlasma, FuelPlasma1]
+  unit: sheet
+  unitsPerPack: 50
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockUraniumSheet
+  product: SheetUranium1
+  targets: [PortableGeneratorSuperPacman, PortableGeneratorSuperPacmanShuttle]
+  kind: Material
+  sources: [Stock]
+  stockVariants: [SheetUranium, SheetUranium10, SheetUranium30, FuelUranium, FuelUranium1]
+  unit: sheet
+  unitsPerPack: 150
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockWeldingFuel
+  product: WeldingFuelTankFull
+  targets: [PortableGeneratorJrPacman, PortableGeneratorJrPacmanShuttle]
+  kind: Reagent
+  sources: [Purchase, Stock]
+  stockVariants: [WeldingFuelTank]
+  unit: reagent
+  unitsPerPack: 1500
+  cashCost: 1500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockAir
+  product: AirCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  stockVariants: [StorageCanister, WaterVaporCanister]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 1100
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockOxygen
+  product: OxygenCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 1100
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockNitrogen
+  product: NitrogenCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 1100
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockCarbonDioxide
+  product: CarbonDioxideCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 8000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockPlasmaGas
+  product: PlasmaCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 7000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockLiquidOxygen
+  product: LiquidOxygenCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 15000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockLiquidNitrogen
+  product: LiquidNitrogenCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 12500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockLiquidCarbonDioxide
+  product: LiquidCarbonDioxideCanister
+  targets: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
+  kind: Canister
+  sources: [Purchase, Stock]
+  unit: canister
+  unitsPerPack: 1
+  cashCost: 16000
+  loadingFee: 0

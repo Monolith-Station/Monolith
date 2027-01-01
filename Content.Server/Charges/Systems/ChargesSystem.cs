@@ -33,7 +33,7 @@ public sealed partial class ChargesSystem : SharedChargesSystem
         if (!args.IsInDetailsRange || comp.Charges == comp.MaxCharges || !TryComp<AutoRechargeComponent>(uid, out var recharge))
             return;
 
-        var timeRemaining = Math.Round((recharge.NextChargeTime - _timing.CurTime).TotalSeconds);
+        var timeRemaining = Math.Ceiling((recharge.NextChargeTime - _timing.CurTime).TotalSeconds); // Mono
         args.PushMarkup(Loc.GetString("limited-charges-recharging", ("seconds", timeRemaining)));
     }
 

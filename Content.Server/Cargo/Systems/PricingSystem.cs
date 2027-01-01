@@ -18,6 +18,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Server.Materials.Components; // Frontier
 using Content.Server._Mono.VendingMachine; // Mono
+using Content.Server._Mono.Cargo; // Mono
 using System.Linq;
 using Content.Shared.Research.Prototypes;
 
@@ -34,6 +35,7 @@ public sealed partial class PricingSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private VendingMachinePurchaseSystem _vendingPurchase = default!; // Mono
+    [Dependency] private SaleMarketSystem _saleMarket = default!; // Mono
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -248,29 +250,12 @@ public sealed partial class PricingSystem : EntitySystem
     /// </remarks>
     public double GetPrice(EntityUid uid, bool includeContents = true)
     {
-        var ev = new PriceCalculationEvent();
-        ev.Price = 0; // Structs doesnt initialize doubles when called by constructor.
-        RaiseLocalEvent(uid, ref ev);
-
-        if (ev.Handled)
-            return ev.Price;
-
-        var price = ev.Price;
+        // Mono Start
+        var price = GetOwnPrice(uid, null, out _, out var handled);
         //TODO: Add an OpaqueToAppraisal component or similar for blocking the recursive descent into containers, or preventing material pricing.
         // DO NOT FORGET TO UPDATE ESTIMATED PRICING
-        price += GetMaterialsPrice(uid);
-        price += GetSolutionsPrice(uid);
-
-        // Can't use static price with stackprice
-        var oldPrice = price;
-        price += GetStackPrice(uid);
-
-        if (oldPrice.Equals(price))
-        {
-            price += GetStaticPrice(uid);
-        }
-
-        if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        if (!handled && includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        // Mono End
         {
             foreach (var container in containers.Containers.Values)
             {
@@ -284,44 +269,53 @@ public sealed partial class PricingSystem : EntitySystem
         return price;
     }
 
+    // Mono Start
+    private double GetOwnPrice(EntityUid uid, EntityUid? vendingGrid, out double itemValue, out bool handled)
+    {
+        var ev = new PriceCalculationEvent();
+        ev.Price = 0; // Structs doesnt initialize doubles when called by constructor.
+        RaiseLocalEvent(uid, ref ev);
+        handled = ev.Handled;
+        itemValue = 0;
+        if (handled)
+            return ev.Price;
+
+        var materials = GetMaterialsPrice(uid);
+        var price = ev.Price + materials + GetSolutionsPrice(uid);
+        // Can't use static price with stackprice
+        var basePrice = GetStackPrice(uid);
+        if (basePrice == 0)
+        {
+            // Use the vending machine discount version of static price
+            basePrice = vendingGrid is { } grid ? GetStaticPriceWithVendingDiscount(uid, grid) : GetStaticPrice(uid);
+        }
+
+        price += basePrice;
+        itemValue = Math.Min(price, materials + basePrice);
+        return price;
+    }
+    // Mono End
+
     /// <summary>
-    /// Mono: Appraises an entity with vending machine discounts applied if applicable.
+    /// Mono - Appraises an entity with vending machine discounts and tracks the sale mix.
     /// This method should be used by cargo systems when selling items.
     /// </summary>
     /// <param name="uid">The entity to appraise</param>
     /// <param name="currentGrid">The grid where the entity is being sold</param>
-    /// <param name="includeContents">Whether to include contained entities</param>
     /// <returns>The price with vending machine discount applied if applicable</returns>
-    public double GetPriceWithVendingDiscount(EntityUid uid, EntityUid currentGrid, bool includeContents = true)
+    internal double GetPriceWithVendingDiscount(EntityUid uid, EntityUid currentGrid, ref SaleLoad load, double multiplier = 1)
     {
-        var ev = new PriceCalculationEvent();
-        ev.Price = 0;
-        RaiseLocalEvent(uid, ref ev);
-
-        if (ev.Handled)
-            return ev.Price;
-
-        var price = ev.Price;
-        price += GetMaterialsPrice(uid);
-        price += GetSolutionsPrice(uid);
-
-        // Can't use static price with stackprice
-        var oldPrice = price;
-        price += GetStackPrice(uid);
-
-        if (oldPrice.Equals(price))
-        {
-            // Use the vending machine discount version of static price
-            price += GetStaticPriceWithVendingDiscount(uid, currentGrid);
-        }
-
-        if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        // Mono Start
+        var price = GetOwnPrice(uid, currentGrid, out var itemValue, out var handled);
+        _saleMarket.Classify(ref load, uid, itemValue * multiplier);
+        if (!handled && TryComp<ContainerManagerComponent>(uid, out var containers))
+        // Mono End
         {
             foreach (var container in containers.Containers.Values)
             {
                 foreach (var ent in container.ContainedEntities)
                 {
-                    price += GetPriceWithVendingDiscount(ent, currentGrid);
+                    price += GetPriceWithVendingDiscount(ent, currentGrid, ref load, multiplier); // Mono
                 }
             }
         }
@@ -329,20 +323,36 @@ public sealed partial class PricingSystem : EntitySystem
         return price;
     }
 
+    // Mono Start
+    public double AppraiseForPlayer(EntityUid item, EntityUid user)
+    {
+        if (Transform(user).GridUid is not { Valid: true } grid)
+            return GetPrice(item);
+
+        var load = new SaleLoad();
+        var gross = GetPriceWithVendingDiscount(item, grid, ref load);
+        return _saleMarket.Appraise(grid, user, gross, load);
+    }
+    // Mono End
+
     // Begin Frontier - GetPrice variant that uses predicate
     /// <summary>
-    /// Appraises an entity, returning its price. Respects predicate - an entity that is excluded will be removed from the
+    /// Mono - Reports each item's own price before its contents. The predicate excludes entire subtrees.
     /// </summary>
     /// <param name="uid">The entity to appraise.</param>
     /// <param name="includeContents">Whether to examine its contents.</param>
     /// <param name="predicate">An optional predicate that controls whether or not the entity or its children are counted toward the total.</param>
     /// <returns>The price of the entity.</returns>
-    public double GetPriceConditional(EntityUid uid, bool includeContents = true, Func<EntityUid, bool>? predicate = null)
+    public double GetPriceConditional(EntityUid uid, bool includeContents = true, Func<EntityUid, bool>? predicate = null,
+        Action<EntityUid, double>? onItem = null)
     {
         if (predicate is not null && !predicate(uid))
             return 0.0;
 
-        var price = GetPrice(uid, false);
+        // Mono Start
+        var price = GetOwnPrice(uid, null, out var itemValue, out _);
+        onItem?.Invoke(uid, itemValue);
+        // Mono End
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
@@ -350,7 +360,7 @@ public sealed partial class PricingSystem : EntitySystem
             {
                 foreach (var ent in container.ContainedEntities)
                 {
-                    price += GetPriceConditional(ent, true, predicate);
+                    price += GetPriceConditional(ent, true, predicate, onItem); // Mono
                 }
             }
         }
@@ -521,13 +531,15 @@ public sealed partial class PricingSystem : EntitySystem
     // End of modified code
 
     /// <summary>
-    /// Appraises a grid, this is mainly meant to be used by yarrs.
+    /// Mono - Appraises a grid, optionally reporting individual item prices for resale.
+    /// This is mainly meant to be used by yarrs.
     /// </summary>
     /// <param name="grid">The grid to appraise.</param>
     /// <param name="predicate">An optional predicate that controls whether or not the entity is counted toward the total.</param>
     /// <param name="afterPredicate">An optional predicate to run after the price has been calculated. Useful for high scores or similar.</param>
     /// <returns>The total value of the grid.</returns>
-    public double AppraiseGrid(EntityUid grid, Func<EntityUid, bool>? predicate = null, Action<EntityUid, double>? afterPredicate = null)
+    public double AppraiseGrid(EntityUid grid, Func<EntityUid, bool>? predicate = null, Action<EntityUid, double>? afterPredicate = null,
+        Action<EntityUid, double>? onItem = null)
     {
         var xform = Transform(grid);
         var price = 0.0;
@@ -536,7 +548,7 @@ public sealed partial class PricingSystem : EntitySystem
         {
             if (predicate is null || predicate(child))
             {
-                var subPrice = GetPriceConditional(child, true, predicate); // Frontier: GetPrice<GetPriceConditional, add true, predicate
+                var subPrice = GetPriceConditional(child, true, predicate, onItem); // Frontier: GetPrice<GetPriceConditional, add true, predicate // Mono
                 price += subPrice;
                 afterPredicate?.Invoke(child, subPrice);
             }

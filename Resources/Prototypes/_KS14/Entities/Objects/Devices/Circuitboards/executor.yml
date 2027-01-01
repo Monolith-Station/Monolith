@@ -1,0 +1,10 @@
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: ComputerExecutorCircuitboard
+  name: executor console board
+  description: A computer printed circuit board for an executor console.
+  components:
+  - type: Sprite
+    state: cpu_science
+  - type: ComputerBoard
+    prototype: ComputerExecutor

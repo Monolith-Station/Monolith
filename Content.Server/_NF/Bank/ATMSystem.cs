@@ -3,7 +3,6 @@
  * Copyright (c) 2024 New Frontiers Contributors
  * See AGPLv3.txt for details.
  */
-using Content.Server._Mono.MonoCoins;
 using Content.Server.Popups;
 using Content.Server.Stack;
 using Content.Shared._NF.Bank.BUI;
@@ -16,11 +15,10 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Content.Server.Administration.Logs;
-using Content.Shared._Mono.CCVar; // Mono
 using Content.Shared.Database;
 using Robust.Shared.Audio.Systems;
-using Content.Shared._NF.Bank.BUI;
 using Robust.Shared.Configuration; // Mono
+using Robust.Shared.Player;
 
 namespace Content.Server._NF.Bank;
 
@@ -35,161 +33,182 @@ public sealed partial class BankSystem
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
 
+    private sealed record AtmView(EntityUid Uid, BankATMComponent Component, Enum Key, EntityUid Actor, ICommonSession Session);
+    private Dictionary<(EntityUid, EntityUid), AtmView> _atmViews = new();
+
     private void InitializeATM()
     {
         SubscribeLocalEvent<BankATMComponent, BankWithdrawMessage>(OnWithdraw);
         SubscribeLocalEvent<BankATMComponent, BankDepositMessage>(OnDeposit);
-        SubscribeLocalEvent<BankATMComponent, BoundUIOpenedEvent>(OnATMUIOpen);
+        SubscribeLocalEvent<BankATMComponent, BankATMStateRequest>(OnATMRequest);
+        SubscribeLocalEvent<BankATMComponent, BoundUIClosedEvent>(OnATMClosed);
         SubscribeLocalEvent<BankATMComponent, EntInsertedIntoContainerMessage>(OnCashSlotChanged);
         SubscribeLocalEvent<BankATMComponent, EntRemovedFromContainerMessage>(OnCashSlotChanged);
     }
 
-    private void OnWithdraw(EntityUid uid, BankATMComponent component, BankWithdrawMessage args)
+    private bool IsViewing(AtmView view)
     {
-        if (args.Actor is not { Valid : true } player)
+        return ReferenceEquals(_atmViews.GetValueOrDefault((view.Uid, view.Actor)), view) &&
+               TryComp<BankATMComponent>(view.Uid, out var current) && current == view.Component &&
+               _playerManager.TryGetSessionById(view.Session.UserId, out var session) && session == view.Session &&
+               session.AttachedEntity == view.Actor && _playerManager.TryGetSessionByEntity(view.Actor, out var owner) &&
+               owner == session && _uiSystem.IsUiOpen(view.Uid, view.Key, view.Actor);
+    }
+
+    private void OnATMRequest(EntityUid uid, BankATMComponent component, BankATMStateRequest args)
+    {
+        if (args.Actor is not { Valid: true } player || !_uiSystem.IsUiOpen(uid, args.UiKey, player) ||
+            !_playerManager.TryGetSessionByEntity(player, out var session) || session.AttachedEntity != player)
             return;
 
-        // to keep the window stateful
-        GetInsertedCashAmount(component, out var deposit);
+        var view = new AtmView(uid, component, args.UiKey, player, session);
+        _atmViews[(uid, player)] = view;
+        SendATMState(view);
+    }
 
-        var state = new BankATMMenuInterfaceState(0, 0, false, deposit);
+    private void OnATMClosed(EntityUid uid, BankATMComponent component, BoundUIClosedEvent args)
+    {
+        if (_atmViews.TryGetValue((uid, args.Actor), out var view) && view.Key.Equals(args.UiKey))
+            _atmViews.Remove((uid, args.Actor));
+    }
+
+    private void RefreshATMViews(ICommonSession session)
+    {
+        foreach (var view in _atmViews.Values)
+        {
+            if (view.Session == session && view.Actor == session.AttachedEntity)
+                SendATMState(view);
+        }
+    }
+
+    private void SendATMState(AtmView view)
+    {
+        if (!IsViewing(view))
+            return;
+
+        GetInsertedCashAmount(view.Component, out var deposit);
+        var state = TryComp<BankAccountComponent>(view.Actor, out var bank)
+            ? new BankATMMenuInterfaceState(bank.Balance, _coins.GetMonoCoinsBalance(view.Session.UserId) ?? 0,
+                true, GetNetDeposit(view.Component, deposit))
+            : new BankATMMenuInterfaceState(0, 0, false, 0);
+        _uiSystem.ServerSendUiMessage(view.Uid, view.Key, state, view.Actor);
+    }
+
+    private void DenyATM(AtmView view, string reason)
+    {
+        if (!IsViewing(view))
+            return;
+
+        ConsolePopup(view.Actor, Loc.GetString(reason));
+        PlayDenySound(view.Uid, view.Component);
+        SendATMState(view);
+    }
+
+    private async void OnWithdraw(EntityUid uid, BankATMComponent component, BankWithdrawMessage args)
+    {
+        var player = args.Actor;
+        if (!_atmViews.TryGetValue((uid, player), out var view) || !view.Key.Equals(args.UiKey) || !IsViewing(view))
+            return;
 
         // check for a bank account
         if (!TryComp<BankAccountComponent>(player, out var bank))
         {
-            _log.Info($"{player} has no bank account");
-            ConsolePopup(player, Loc.GetString("bank-atm-menu-no-bank"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-no-bank");
             return;
         }
-
-        state.Balance = bank.Balance;
-        state.Savings = GetEntSavings(player);
 
         // check for sufficient funds
         if (bank.Balance < args.Amount)
         {
-            ConsolePopup(args.Actor, Loc.GetString("bank-insufficient-funds"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-insufficient-funds");
             return;
         }
-
-        state.Enabled = true;
 
         // try to actually withdraw from the bank. Validation happens on the banking system but we still indicate error.
-        if (!TryBankWithdraw(player, args.Amount))
+        if (args.Amount <= 0 || !await TryPurchaseAsync(player, args.Amount, () => IsViewing(view)))
         {
-            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-transaction-denied"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-transaction-denied");
             return;
         }
-
-        state.Balance = bank.Balance;
-
-        ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-withdraw-successful"));
-        PlayConfirmSound(uid, component);
-        _adminLogger.Add(LogType.ATMUsage, LogImpact.Low, $"{ToPrettyString(player):actor} withdrew {args.Amount} from {ToPrettyString(component.Owner)}");
 
         //spawn the cash stack of whatever cash type the ATM is configured to.
         var stackPrototype = _prototypeManager.Index<StackPrototype>(component.CashType);
         _stackSystem.Spawn(args.Amount, stackPrototype, uid.ToCoordinates());
+        _adminLogger.Add(LogType.ATMUsage, LogImpact.Low, $"{ToPrettyString(player):actor} withdrew {args.Amount} from {ToPrettyString(uid)}");
 
-        _uiSystem.SetUiState(uid, args.UiKey, state);
+        if (!IsViewing(view))
+            return;
+        ConsolePopup(player, Loc.GetString("bank-atm-menu-withdraw-successful"));
+        PlayConfirmSound(uid, component);
+        SendATMState(view);
     }
 
-    private void OnDeposit(EntityUid uid, BankATMComponent component, BankDepositMessage args)
+    private async void OnDeposit(EntityUid uid, BankATMComponent component, BankDepositMessage args)
     {
-        if (args.Actor is not { Valid: true } player)
+        var player = args.Actor;
+        if (!_atmViews.TryGetValue((uid, player), out var view) || !view.Key.Equals(args.UiKey) || !IsViewing(view))
             return;
 
         // gets the money inside a cashslot of an ATM.
         // Dynamically knows what kind of cash to look for according to BankATMComponent
-        GetInsertedCashAmount(component, out var deposit);
-
-        var state = new BankATMMenuInterfaceState(0, 0, false, deposit);
+        GetInsertedCashAmount(component, out var originalDeposit);
 
         // make sure the user actually has a bank
-        if (!TryComp<BankAccountComponent>(player, out var bank))
+        if (!HasComp<BankAccountComponent>(player))
         {
-            _log.Info($"{player} has no bank account");
-            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-no-bank"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-no-bank");
             return;
         }
-
-        state.Balance = bank.Balance;
-        if (_playerManager.TryGetSessionByEntity(player, out var session))
-            state.Savings = _coins.GetMonoCoinsBalance(session.UserId) ?? 0;
 
         // validating the cash slot was setup correctly in the yaml
         if (component.CashSlot.ContainerSlot is not BaseContainer cashSlot)
         {
-            _log.Info($"ATM has no cash slot");
-            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-no-bank"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-no-bank");
             return;
         }
 
         // validate stack prototypes
-        if (!TryComp<StackComponent>(component.CashSlot.ContainerSlot.ContainedEntity, out var stackComponent) ||
-            stackComponent.StackTypeId.Id == null)
+        if (component.CashSlot.ContainerSlot.ContainedEntity is not { } cash ||
+            !TryComp<StackComponent>(cash, out var stackComponent) || stackComponent.StackTypeId.Id == null)
         {
-            _log.Info($"ATM cash slot contains bad stack prototype");
-            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-wrong-cash"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-wrong-cash");
             return;
         }
 
         // and then check them against the ATM's CashType
         if (_prototypeManager.Index<StackPrototype>(component.CashType) != _prototypeManager.Index<StackPrototype>(stackComponent.StackTypeId))
         {
-            _log.Info($"{stackComponent.StackTypeId} is not {component.CashType}");
-            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-wrong-cash"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-wrong-cash");
             return;
         }
 
-        var originalDeposit = deposit;
-        foreach (var (account, taxCoeff) in component.TaxAccounts)
-        {
-            if (!float.IsFinite(taxCoeff) || taxCoeff <= 0.0f)
-                continue;
-            var tax = (int)Math.Floor(originalDeposit * taxCoeff);
-            TrySectorDeposit(account, tax, LedgerEntryType.AtmTax); // Mono BlackMarketAtmTax->AtmTax
-            deposit -= tax; // Charge the user whether or not the deposit went through.
-        }
-
-        state.Enabled = true;
+        var deposit = GetNetDeposit(component, originalDeposit);
 
         // try to deposit the inserted cash into a player's bank acount. Validation happens on the banking system but we still indicate error.
-        if (!TryBankDeposit(player, deposit))
+        if (!await TryDepositAsync(player, deposit, () => IsViewing(view) &&
+                component.CashSlot.ContainerSlot == cashSlot && component.CashSlot.ContainerSlot?.ContainedEntity == cash &&
+                TryComp<StackComponent>(cash, out var inserted) && inserted == stackComponent &&
+                !EntityManager.IsQueuedForDeletion(cash) && stackComponent.StackTypeId == component.CashType &&
+                stackComponent.Count == originalDeposit && GetNetDeposit(component, originalDeposit) == deposit))
         {
-            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-transaction-denied"));
-            PlayDenySound(uid, component);
-            _uiSystem.SetUiState(uid, args.UiKey, state);
+            DenyATM(view, "bank-atm-menu-transaction-denied");
             return;
         }
-
-        ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-deposit-successful"));
-        PlayConfirmSound(uid, component);
-        _adminLogger.Add(LogType.ATMUsage, LogImpact.Low, $"{ToPrettyString(player):actor} deposited {deposit} into {ToPrettyString(component.Owner)}");
-
-        state.Deposit = 0;
-        state.Balance = bank.Balance;
-        if (session != null)
-            state.Savings = _coins.GetMonoCoinsBalance(session.UserId) ?? 0;
 
         // yeet and delete the stack in the cash slot after success
         _containerSystem.CleanContainer(cashSlot);
-        _uiSystem.SetUiState(uid, args.UiKey, state);
-        return;
+        foreach (var (account, taxCoeff) in component.TaxAccounts)
+        {
+            if (float.IsFinite(taxCoeff) && taxCoeff > 0.0f)
+                TrySectorDeposit(account, (int) Math.Floor(originalDeposit * taxCoeff), LedgerEntryType.AtmTax);
+        }
+
+        _adminLogger.Add(LogType.ATMUsage, LogImpact.Low, $"{ToPrettyString(player):actor} deposited {deposit} into {ToPrettyString(uid)}");
+        if (!IsViewing(view))
+            return;
+        ConsolePopup(player, Loc.GetString("bank-atm-menu-deposit-successful"));
+        PlayConfirmSound(uid, component);
+        SendATMState(view);
     }
 
     private void OnCashSlotChanged(EntityUid uid, BankATMComponent component, ContainerModifiedMessage args)
@@ -197,52 +216,31 @@ public sealed partial class BankSystem
         if (!TryComp<ActivatableUIComponent>(uid, out var uiComp) || uiComp.Key is null)
             return;
 
-        var uiUsers = _uiSystem.GetActors(uid, uiComp.Key);
-        GetInsertedCashAmount(component, out var deposit);
-
-        foreach (var user in uiUsers)
+        foreach (var actor in _uiSystem.GetActors(uid, uiComp.Key))
         {
-            if (user is not { Valid: true } player)
-                continue;
-
-            if (!TryComp<BankAccountComponent>(player, out var bank))
-                continue;
-
-            var state = new BankATMMenuInterfaceState(bank.Balance, 0, true, deposit);
-            state.Savings = GetEntSavings(player);
-
-            if (component.CashSlot.ContainerSlot?.ContainedEntity is not { Valid : true } cash)
-                state.Deposit = 0;
-            else
-                state.Deposit = deposit;
-
-            _uiSystem.SetUiState(uid, uiComp.Key, state);
+            if (_atmViews.TryGetValue((uid, actor), out var view))
+                SendATMState(view);
         }
     }
 
-    private void OnATMUIOpen(EntityUid uid, BankATMComponent component, BoundUIOpenedEvent args)
+    private static int GetNetDeposit(BankATMComponent component, int gross)
     {
-        var player = args.Actor;
+        if (gross <= 0)
+            return gross;
 
-        if (player == null)
-            return;
-
-        GetInsertedCashAmount(component, out var deposit);
-
-        var state = new BankATMMenuInterfaceState(0, 0, false, deposit);
-
-        if (!TryComp<BankAccountComponent>(player, out var bank))
+        var net = gross;
+        foreach (var taxCoeff in component.TaxAccounts.Values)
         {
-            _log.Info($"{player} has no bank account");
-            _uiSystem.SetUiState(uid, args.UiKey, state);
-            return;
+            if (!float.IsFinite(taxCoeff) || taxCoeff <= 0.0f)
+                continue;
+
+            var tax = Math.Floor(gross * taxCoeff);
+            if (tax >= net)
+                return 0;
+            net -= (int) tax;
         }
 
-        state.Balance = bank.Balance;
-        state.Savings = GetEntSavings(player);
-
-        state.Enabled = true;
-        _uiSystem.SetUiState(uid, args.UiKey, state);
+        return net;
     }
 
     private void GetInsertedCashAmount(BankATMComponent component, out int amount)
@@ -263,7 +261,6 @@ public sealed partial class BankSystem
 
         // Valid amount: output the stack's value.
         amount = cashStack.Count;
-        return;
     }
 
     private void PlayDenySound(EntityUid uid, BankATMComponent component)
@@ -280,12 +277,5 @@ public sealed partial class BankSystem
     {
         if (actor is { Valid: true } player)
             _popup.PopupEntity(text, player);
-    }
-
-    private long GetEntSavings(EntityUid uid)
-    {
-        if (_playerManager.TryGetSessionByEntity(uid, out var session))
-            return _coins.GetMonoCoinsBalance(session.UserId) ?? 0;
-        return 0;
     }
 }

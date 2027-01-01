@@ -83,7 +83,7 @@ namespace Content.IntegrationTests.Tests.Buckle
                     Assert.That(buckle.Buckled, Is.False);
                     Assert.That(actionBlocker.CanMove(human));
                     Assert.That(actionBlocker.CanChangeDirection(human));
-                //    Assert.That(standingState.Down(human));
+                    Assert.That(standingState.Down(human)); // Mono
                     Assert.That(standingState.Stand(human));
                 });
 
@@ -104,7 +104,7 @@ namespace Content.IntegrationTests.Tests.Buckle
 
                     Assert.That(actionBlocker.CanMove(human), Is.False);
                     Assert.That(actionBlocker.CanChangeDirection(human));
-//                    Assert.That(standingState.Down(human), Is.False);
+                    Assert.That(standingState.Down(human), Is.False); // Mono
                     Assert.That(
                         (xformSystem.GetWorldPosition(human) - xformSystem.GetWorldPosition(chair)).LengthSquared,
                         Is.LessThanOrEqualTo(0)
@@ -314,18 +314,21 @@ namespace Content.IntegrationTests.Tests.Buckle
 
             await server.WaitAssertion(() =>
             {
-                //Assert.That(buckle.Buckled); // goob edit
-                // he's not supposed to be buckled with the new falling down system
-                // do i just did this :trollface:
-
-                // Now with no item in any hand
+                // Mono Start
+                Assert.That(buckle.Buckled);
                 foreach (var hand in hands.Hands.Values)
                 {
-                    Assert.That(hand.HeldEntity, Is.Null);
+                    Assert.That(hand.HeldEntity, Is.Not.Null);
                 }
+                // Mono End
 
                 buckleSystem.Unbuckle(human, human);
                 Assert.That(buckle.Buckled, Is.False);
+                // Mono Start
+                Assert.That(entityManager.System<StandingStateSystem>().IsDown(human));
+                foreach (var hand in hands.Hands.Values)
+                    Assert.That(hand.HeldEntity, Is.Not.Null);
+                // Mono End
             });
 
             await pair.CleanReturnAsync();

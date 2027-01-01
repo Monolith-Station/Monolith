@@ -1,0 +1,17 @@
+- type: machineMaintenance
+  id: Standard
+  repairSeconds: 40
+  hitFraction: 0.18
+  minimumFill: 0.12
+  sweepSeconds: 1.7
+  startDelay: 0.35
+  hitDelay: 0.45
+  missDelay: 0.8
+  inputGrace: 0.2
+  maxInputAge: 0.35
+  refreshInterval: 0.2
+  startSound:
+    path: /Audio/_Goobstation/Items/handling/component_drop.ogg
+    params:
+      volume: -6
+      maxDistance: 4

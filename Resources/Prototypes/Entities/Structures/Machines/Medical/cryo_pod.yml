@@ -10,7 +10,7 @@
     noRot: true
     offset: 0, 0.5
     layers:
-      - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
         state: pipeHalf
         offset: 0, -0.5
         map: [ "enum.PipeVisualLayers.Pipe" ]
@@ -108,6 +108,10 @@
   - type: EmptyOnMachineDeconstruct
     containers:
       - scanner-body
+  # Mono Start
+  - type: PacketNetwork
+    frequency: MedicalFrequency
+  # Mono End
   - type: CryoPod
   - type: CryoPodAir
   - type: ContainerTemperatureDamageThresholds

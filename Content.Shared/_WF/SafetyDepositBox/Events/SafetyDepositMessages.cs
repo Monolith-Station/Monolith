@@ -18,11 +18,12 @@ public sealed class SafetyDepositPurchaseMessage : BoundUserInterfaceMessage
 }
 
 /// <summary>
-/// Message to deposit a box into the console.
+/// Mono - Message to deposit a box into the console.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class SafetyDepositDepositMessage : BoundUserInterfaceMessage
+public sealed class SafetyDepositDepositMessage(Guid boxId) : BoundUserInterfaceMessage
 {
+    public Guid BoxId = boxId;
 }
 
 /// <summary>
@@ -40,7 +41,7 @@ public sealed class SafetyDepositWithdrawMessage : BoundUserInterfaceMessage
 }
 
 /// <summary>
-/// Message to reclaim a lost box (delete old record and spawn new empty box).
+/// Message to reclaim a lost box.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class SafetyDepositReclaimMessage : BoundUserInterfaceMessage

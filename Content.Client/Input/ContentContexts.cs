@@ -1,3 +1,4 @@
+using Content.Client._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Shared.Input;
 using Robust.Shared.Input;
 
@@ -41,6 +42,7 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.ResetZoom);
             common.AddFunction(ContentKeyFunctions.InspectEntity);
             common.AddFunction(ContentKeyFunctions.ToggleRoundEndSummaryWindow);
+            common.AddFunction(ContentKeyFunctions.RotateShield); // Mono
 
             // Not in engine, because engine cannot check for sanbox/admin status before starting placement.
             common.AddFunction(ContentKeyFunctions.EditorCopyObject);
@@ -74,6 +76,10 @@ namespace Content.Client.Input
             human.AddFunction(ContentKeyFunctions.OpenCraftingMenu);
             human.AddFunction(ContentKeyFunctions.OpenInventoryMenu);
             human.AddFunction(ContentKeyFunctions.ToggleUnderbarrel);
+            // Mono Start
+            human.AddFunction(WeaponSwitchSystem.LightCommand);
+            human.AddFunction(WeaponSwitchSystem.LaserCommand);
+            // Mono End
             human.AddFunction(ContentKeyFunctions.SmartEquipBackpack);
             human.AddFunction(ContentKeyFunctions.SmartEquipBelt);
             human.AddFunction(ContentKeyFunctions.SmartEquipPocket1);

@@ -18,7 +18,7 @@
       - AnomalyGenerator
       - TegGenerator
       - TegCirculator
-      - Artifact
+      - XenoArtifact # Mono
     canTargetSelf: false
     interactOnMiss: false
     sound: !type:SoundPathSpecifier

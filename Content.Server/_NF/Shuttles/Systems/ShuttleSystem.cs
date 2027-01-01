@@ -14,9 +14,9 @@ namespace Content.Server.Shuttles.Systems;
 
 public sealed partial class ShuttleSystem
 {
-    private const float SpaceFrictionStrength = 0.0075f;
-    private const float DampenDampingStrength = 0.25f;
-    private const float AnchorDampingStrength = 2.5f;
+    public const float SpaceFrictionStrength = 0.0075f;
+    public const float DampenDampingStrength = 0.25f;
+    public const float AnchorDampingStrength = 2.5f;
 
     public readonly float CruiseModeLinearAccelerationMultiplier = 4f;
     public readonly float DriveModeThrusterMultiplier = 3.5f;

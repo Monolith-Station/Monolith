@@ -2434,3 +2434,38 @@
   # ES START
   flammability: 2
   # ES END
+
+- type: tile
+  id: FloorWhiteMarble
+  parent: FloorSteel
+  name: tiles-white-marble
+  sprite: /Textures/Tiles/white-marble.png
+  variants: 6
+  footstepSounds:
+    collection: FootstepTile
+  friction: 0.8
+  itemDrop: FloorTileItemWhiteMarble
+
+- type: tile
+  id: FloorWhiteMarbleMono
+  parent: FloorWhiteMarble
+  name: tiles-white-marble-mono
+  sprite: /Textures/Tiles/white-marble-mono.png
+  variants: 6
+  itemDrop: FloorTileItemWhiteMarbleMono
+
+- type: tile
+  id: FloorDarkMarble
+  parent: FloorWhiteMarble
+  name: tiles-dark-marble
+  sprite: /Textures/Tiles/dark-marble.png
+  variants: 6
+  itemDrop: FloorTileItemDarkMarble
+
+- type: tile
+  id: FloorDarkMarbleMono
+  parent: FloorWhiteMarble
+  name: tiles-dark-marble-mono
+  sprite: /Textures/Tiles/dark-marble-mono.png
+  variants: 6
+  itemDrop: FloorTileItemDarkMarbleMono

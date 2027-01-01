@@ -30,6 +30,12 @@ public sealed partial class PowerCellDrawComponent : Component
     #endregion
 
     /// <summary>
+    /// Mono - Publishes whether the device has enough charge to use.
+    /// </summary>
+    [DataField]
+    public bool ShowUsableCharge;
+
+    /// <summary>
     /// Whether drawing is enabled.
     /// Having no cell will still disable it.
     /// </summary>

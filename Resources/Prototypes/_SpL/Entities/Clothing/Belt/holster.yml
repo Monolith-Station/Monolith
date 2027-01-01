@@ -1,0 +1,19 @@
+- type: entity
+  id: BaseHolsterableStorage
+  parent: NFClothingBeltStorageBase # Mono
+  abstract: true
+  components:
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+      sidearm: !type:ContainerSlot {}
+  - type: ItemSlots
+    slots:
+      sidearm:
+        name: belt-sidearm-slot
+        insertVerbText: belt-insert-sidearm
+        ejectVerbText: belt-remove-sidearm
+        whitelist:
+          tags:
+            - Sidearm

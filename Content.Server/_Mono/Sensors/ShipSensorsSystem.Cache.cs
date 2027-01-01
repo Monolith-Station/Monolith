@@ -1,25 +1,35 @@
-using Content.Server._Mono.Radar;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
-using Robust.Shared.Map;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
+using Content.Shared._Mono.Ships.Components.Hullmods;
 
 namespace Content.Server._Mono.Sensors;
 
 public sealed partial class ShipSensorsSystem
 {
+    private Dictionary<EntityUid, string?> _designations = new();
+
     private void BuildSignatureCaches()
     {
+        _designations.Clear();
         _emissionsCache.Clear();
         _thermalCache.Clear();
         _diagonalCache.Clear();
+        _widthCache.Clear();
+        _heightCache.Clear();
         _gridWorldPos.Clear();
         _gridMapId.Clear();
         _gridWorldRot.Clear();
         _gridsByMap.Clear();
 
         foreach (var list in _hardwareByGrid.Values)
+        {
+            list.Clear();
+        }
+
+        foreach (var list in _installed.Values)
             list.Clear();
 
         var sensQ = EntityQueryEnumerator<ShipSensorComponent, TransformComponent>();
@@ -27,6 +37,10 @@ public sealed partial class ShipSensorsSystem
         {
             if (xform.GridUid is not { } grid)
                 continue;
+
+            if (!_installed.TryGetValue(grid, out var installed))
+                _installed[grid] = installed = new();
+            installed.Add(uid);
 
             if (!_hardwareByGrid.TryGetValue(grid, out var list))
             {
@@ -39,11 +53,13 @@ public sealed partial class ShipSensorsSystem
 
             list.Add((uid, sens, xform));
 
-            if (sens.ActiveMode && sens.SensorType == SensorType.ActiveRadar)
-            {
-                var watts = SensitivityToRadarWatts(sens.Sensitivity);
-                if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur)
-                    _emissionsCache[grid] = watts;
+            if (sens is not { ActiveMode: true, SensorType: SensorType.ActiveRadar })
+                continue;
+            var watts = SensitivityToRadarWatts(sens.Sensitivity);
+            if(TryComp<ShipRadarEmissionReductionGridComponent>(grid, out var emcon))
+                watts *= emcon.ReductionCoefficient;
+            if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur){
+                _emissionsCache[grid] = watts;
             }
         }
 
@@ -55,7 +71,15 @@ public sealed partial class ShipSensorsSystem
         while (gridQ.MoveNext(out var gridUid, out var grid, out var xform))
         {
             var aabb = grid.LocalAABB;
-            var diagonal = MathF.Sqrt(aabb.Width * aabb.Width + aabb.Height * aabb.Height);
+            var w = aabb.Width;
+            var h = aabb.Height;
+            var diagonal = MathF.Sqrt(w * w + h * h);
+            if(TryComp<ShipRadarCrossSectionReducedGridComponent>(gridUid, out var coating)){
+                w *= coating.ReductionCoefficient;
+                h *= coating.ReductionCoefficient;
+            }
+            _widthCache[gridUid] = w;
+            _heightCache[gridUid] = h;
             _diagonalCache[gridUid] = diagonal;
             if (diagonal > globalMaxDiagonal)
                 globalMaxDiagonal = diagonal;
@@ -70,21 +94,22 @@ public sealed partial class ShipSensorsSystem
                 _gridsByMap[xform.MapID] = mapList;
             }
             mapList.Add(gridUid);
+            if (!TryComp<IFFComponent>(gridUid, out var iff))
+                _designations[gridUid] = MetaData(gridUid).EntityName;
+            else if ((iff.Flags & IFFFlags.Hide) == 0)
+                _designations[gridUid] = (iff.Flags & (IFFFlags.HideLabel | IFFFlags.HideLabelAlways)) == 0 ? iff.Address : null;
 
             var thermal = 0f;
             if (TryComp<ThermalSignatureComponent>(gridUid, out var heat))
                 thermal = MathF.Max(heat.TotalHeat, 0f);
+            if(TryComp<ShipThermalSignatureReductionGridComponent>(gridUid, out var insulation))
+                thermal *= insulation.ReductionCoefficient;
             _thermalCache[gridUid] = thermal;
             if (thermal > globalMaxThermal)
                 globalMaxThermal = thermal;
 
-            if (!_emissionsCache.ContainsKey(gridUid))
-                _emissionsCache[gridUid] = 0f;
-            else if (_emissionsCache[gridUid] > globalMaxEmissions)
-                globalMaxEmissions = _emissionsCache[gridUid];
-
-            if (!_hardwareByGrid.ContainsKey(gridUid))
-                _hardwareByGrid[gridUid] = new List<(EntityUid, ShipSensorComponent, TransformComponent)>();
+            if (_emissionsCache.TryGetValue(gridUid, out var emissions))
+                globalMaxEmissions = MathF.Max(globalMaxEmissions, emissions);
         }
 
         _globalMaxDiagonal = globalMaxDiagonal;
@@ -95,14 +120,16 @@ public sealed partial class ShipSensorsSystem
     private void BuildIlluminationCache()
     {
         _illuminationPairs.Clear();
+        _liveIllumination.Clear();
+        _illuminatingRadars.Clear();
 
         var q = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();
         while (q.MoveNext(out _, out var console, out var xform))
         {
-            if (console.LockedTarget is not { } locked)
+            if (console.LockedTarget is not { } locked || !Exists(locked))
                 continue;
 
-            if (xform.GridUid is not { } illuminatorGrid)
+            if (xform.GridUid is not { } illuminatorGrid || !_designations.ContainsKey(illuminatorGrid))
                 continue;
 
             var lockedGrid = Transform(locked).GridUid ?? locked;

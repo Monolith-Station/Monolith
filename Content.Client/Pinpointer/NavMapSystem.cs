@@ -13,6 +13,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         SubscribeLocalEvent<NavMapComponent, ComponentHandleState>(OnHandleState);
     }
 
+    // Mono
     private void OnHandleState(EntityUid uid, NavMapComponent component, ref ComponentHandleState args)
     {
         Dictionary<Vector2i, int[]> modifiedChunks;
@@ -30,7 +31,10 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
                 foreach (var index in component.Chunks.Keys)
                 {
                     if (!delta.AllChunks!.Contains(index))
+                    {
                         component.Chunks.Remove(index);
+                        QueueAffectedRegions(index);
+                    }
                 }
 
                 break;
@@ -44,7 +48,10 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
                 foreach (var index in component.Chunks.Keys)
                 {
                     if (!state.Chunks.ContainsKey(index))
+                    {
                         component.Chunks.Remove(index);
+                        QueueAffectedRegions(index);
+                    }
                 }
 
                 break;
@@ -57,17 +64,17 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         var prevRegionOwners = component.RegionProperties.Keys.ToList();
         var validRegionOwners = new List<NetEntity>();
 
-        component.RegionProperties.Clear();
-
         foreach (var (regionOwner, regionData) in regions)
         {
             if (!regionData.Seeds.Any())
                 continue;
 
+            var unchanged = component.RegionProperties.TryGetValue(regionOwner, out var previous)
+                && previous.Seeds.SetEquals(regionData.Seeds);
             component.RegionProperties[regionOwner] = regionData;
             validRegionOwners.Add(regionOwner);
 
-            if (component.RegionOverlays.ContainsKey(regionOwner))
+            if (unchanged && component.RegionOverlays.ContainsKey(regionOwner))
                 continue;
 
             if (component.QueuedRegionsToFlood.Contains(regionOwner))
@@ -90,14 +97,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
             component.Chunks[origin] = newChunk;
 
             // If the affected chunk intersects one or more regions, re-flood them
-            if (!component.ChunkToRegionOwnerTable.TryGetValue(origin, out var affectedOwners))
-                continue;
-
-            foreach (var affectedOwner in affectedOwners)
-            {
-                if (!component.QueuedRegionsToFlood.Contains(affectedOwner))
-                    component.QueuedRegionsToFlood.Enqueue(affectedOwner);
-            }
+            QueueAffectedRegions(origin);
         }
 
         // Refresh beacons
@@ -105,6 +105,18 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         foreach (var (nuid, beacon) in beacons)
         {
             component.Beacons[nuid] = beacon;
+        }
+
+        void QueueAffectedRegions(Vector2i origin)
+        {
+            if (!component.ChunkToRegionOwnerTable.TryGetValue(origin, out var affectedOwners))
+                return;
+
+            foreach (var affectedOwner in affectedOwners)
+            {
+                if (!component.QueuedRegionsToFlood.Contains(affectedOwner))
+                    component.QueuedRegionsToFlood.Enqueue(affectedOwner);
+            }
         }
     }
 }

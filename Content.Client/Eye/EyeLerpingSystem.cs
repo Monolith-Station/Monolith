@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Mono.ArmoredVehicle; // Mono
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using JetBrains.Annotations;
@@ -59,7 +60,9 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         var lerpInfo = EnsureComp<LerpingEyeComponent>(uid);
         lerpInfo.TargetRotation = GetRotation(uid);
         lerpInfo.LastRotation = lerpInfo.TargetRotation;
-        lerpInfo.ManuallyAdded |= !automatic;
+        // Mono
+        if (!automatic)
+            lerpInfo.ManualUsers++;
 
         lerpInfo.TargetZoom = component.Zoom;
         lerpInfo.LastZoom = lerpInfo.TargetZoom;
@@ -76,11 +79,14 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         if (!TryComp(uid, out LerpingEyeComponent? lerp))
             return;
 
+        // Mono Start
+        if (lerp.ManualUsers > 0 && --lerp.ManualUsers > 0)
+            return;
+
         // If this is the currently controlled entity, we keep the component.
-        if (_playerManager.LocalEntity == uid)
-            lerp.ManuallyAdded = false;
-        else
+        if (_playerManager.LocalEntity != uid)
             RemComp(uid, lerp);
+        // Mono End
     }
 
     private void HandleMapChange(EntityUid uid, LerpingEyeComponent component, ref EntParentChangedMessage args)
@@ -192,6 +198,16 @@ public sealed partial class EyeLerpingSystem : EntitySystem
             }
 
             // Handle Rotation
+            // Mono Start
+            if (eye.Target is { } target && HasComp<ArmoredHullComponent>(target) &&
+                TryComp(target, out TransformComponent? hull))
+            {
+                var grid = hull.GridUid ?? hull.MapUid;
+                _eye.SetRotation(entity, grid is { } parent ? -_transform.GetWorldRotation(parent) : Angle.Zero, eye);
+                continue;
+            }
+            // Mono End
+
             TryComp<InputMoverComponent>(entity, out var mover);
 
             // This needs to be recomputed every frame, as if this is simply the grid rotation, then we need to account for grid angle lerping.

@@ -1,0 +1,9 @@
+- type: loadout
+  id: ATUJumpsuit
+  equipment:
+    jumpsuit: ClothingUniformATUJumpsuit
+
+- type: loadout
+  id: TAFJumpskirt
+  equipment:
+    jumpsuit: ClothingUniformJumpskirtTAF

@@ -11,6 +11,7 @@
   - ClothingEyesNightVisionGoggles
   - MotionDetectorTSF
   - CrowbarPocketTSF
+  - SecBreachingHammerTSF
   technologyPrerequisites:
   - UniversalMaterialResearchT1
   position: 2, -11
@@ -23,7 +24,9 @@
   tier: 2
   cost: 30000
   recipeUnlocks:
+  - EnergySwordTSF
   - EnergyShieldTSF
+  - HoloprojectorFieldTSF
   technologyPrerequisites:
   - UniversalMaterialResearchT2
   position: 2, -21

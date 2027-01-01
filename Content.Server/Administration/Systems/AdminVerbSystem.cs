@@ -10,8 +10,10 @@ using Content.Server.Mind;
 using Content.Server.Prayer;
 using Content.Server.Silicons.Laws;
 using Content.Server.Station.Systems;
-using Content.Server.Xenoarchaeology.XenoArtifacts;
-using Content.Server.Xenoarchaeology.XenoArtifacts.Triggers.Components;
+// Mono Start
+using Content.Server.Xenoarchaeology.Artifact;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
+// Mono End
 using Content.Shared.Administration;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
@@ -64,7 +66,10 @@ namespace Content.Server.Administration.Systems
         [Dependency] private EuiManager _euiManager = default!;
         [Dependency] private GameTicker _ticker = default!;
         [Dependency] private GhostRoleSystem _ghostRoleSystem = default!;
-        [Dependency] private ArtifactSystem _artifactSystem = default!;
+        // Mono Start
+        [Dependency] private XenoArtifactSystem _artifactSystem = default!;
+        [Dependency] private IAdminLogManager _adminLog = default!;
+        // Mono End
         [Dependency] private UserInterfaceSystem _uiSystem = default!;
         [Dependency] private PrayerSystem _prayerSystem = default!;
         [Dependency] private MindSystem _mindSystem = default!;
@@ -493,24 +498,19 @@ namespace Content.Server.Administration.Systems
             }
 
             // XenoArcheology
-            if (_adminManager.IsAdmin(player) && TryComp<ArtifactComponent>(args.Target, out var artifact))
+            // Mono
+            if (_adminManager.IsAdmin(player) && TryComp<XenoArtifactComponent>(args.Target, out var artifact))
             {
-                // make artifact always active (by adding timer trigger)
-                args.Verbs.Add(new Verb()
-                {
-                    Text = Loc.GetString("artifact-verb-make-always-active"),
-                    Category = VerbCategory.Debug,
-                    Act = () => EntityManager.AddComponent<ArtifactTimerTriggerComponent>(args.Target),
-                    Disabled = EntityManager.HasComponent<ArtifactTimerTriggerComponent>(args.Target),
-                    Impact = LogImpact.High
-                });
-
-                // force to activate artifact ignoring timeout
                 args.Verbs.Add(new Verb()
                 {
                     Text = Loc.GetString("artifact-verb-activate"),
                     Category = VerbCategory.Debug,
-                    Act = () => _artifactSystem.ForceActivateArtifact(args.Target, component: artifact),
+                    Act = () =>
+                    {
+                        var activated = _artifactSystem.TryActivateXenoArtifact((args.Target, artifact), args.User, null, Transform(args.Target).Coordinates, false);
+                        _adminLog.Add(LogType.ArtifactNode, LogImpact.High,
+                            $"{player:actor} debug activation of {ToPrettyString(args.Target)}: {(activated ? "activated" : "blocked")}");
+                    },
                     Impact = LogImpact.High
                 });
             }
@@ -603,8 +603,7 @@ namespace Content.Server.Administration.Systems
                 Verb verb = new();
                 verb.Text = Loc.GetString("make-ghost-role-verb-get-data-text");
                 verb.Category = VerbCategory.Debug;
-                // TODO VERB ICON add ghost icon
-                // Where is the national park service icon for haunted forests?
+                verb.Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Mobs/Ghosts/ghost_human.rsi"), "icon"); // Mono
                 verb.Act = () => _ghostRoleSystem.OpenMakeGhostRoleEui(player, args.Target);
                 verb.Impact = LogImpact.Medium;
                 args.Verbs.Add(verb);

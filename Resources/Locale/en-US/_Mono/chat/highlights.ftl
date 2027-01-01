@@ -5,23 +5,25 @@
 # highlights-pilot =
 # highlights-mercenary =
 
-highlights-overseer = "Overseer", "CC", "Colossus"
-highlights-station-traffic-controller = "STC", "Traffic", "CC", "Colossus"
-highlights-judge = "Judge", "CC", "Colossus", "Contraband"
-#highlights-service-worker = "Service", "Worker", "CC", "Colossus"
-highlights-janitor = "Jani", "Janitor", "CC", "Colossus"
+highlights-cst-overseer = "Overseer", "CC", "Caelestinus", "CST"
+highlights-station-traffic-controller = "STC", "Traffic", "CC", "Caelestinus", "CST"
+highlights-cst-judge = "Judge", "CC", "Caelestinus", "CST"
+highlights-cst-minuteman = "Minuteman", "CC", "Caelestinus", "CST"
+highlights-cst-steward = "Steward", "CC", "Caelestinus", "CST"
+#highlights-service-worker = "Service", "Worker", "CC", "Caelestinus", "CST", "Minuteman", "Steward"
+highlights-janitor = "Jani", "Janitor", "CC", "Caelestinus", "CST"
 highlights-mail-carrier = "Mail man", "Mail carrier", "Mail"
 highlights-cyborg = "borg", "cyborg", "robot", "CC"
 
-highlights-pdv-grand-vizier = "Grand", "Vizier", "GD", Jupiter, Helios, PDV
-highlights-pdv-asvaran = Asvaran, Jupiter, Helios, PDV
-highlights-pdv-denasvar = Denasvar, Jupiter, Helios, PDV
-highlights-pdv-spasaka = Spasaka, Jupiter, Helios, PDV
-highlights-pdv-rahkshan = Rahkshan, Jupiter, Helios, PDV
-highlights-pdv-cyborg = "borg", "cyborg", "robot"," Jupiter, Helios, PDV
+highlights-pdv-grand-vizier = "Grand", "Vizier", "GD", "GV", Jupiter, Helios, Nuravar, PDV, Sultan
+highlights-pdv-asvaran = Asvaran, Jupiter, Helios, Nuravar, PDV, Sultan
+highlights-pdv-denasvar = Denasvar, Jupiter, Helios, Nuravar, PDV, Sultan
+highlights-pdv-spasaka = Spasaka, Jupiter, Helios, Nuravar, PDV, Sultan
+highlights-pdv-rahkshan = Rahkshan, Jupiter, Helios, Nuravar, PDV, Sultan
+highlights-pdv-cyborg = "borg", "cyborg", "robot"," Jupiter, Helios, Nuravar, PDV
 
-highlights-director-of-care = "DoC", "Director", "Rescue", "MD"
-highlights-emergency-responder = "EMT", "Emergency", "Responder", "Medic", "Doc", "Doctor", "Rescue", "MD"
+highlights-cst-director-of-care = "DoC", "Director", "Rescue", "MD", "CST", "Caelestinus"
+highlights-cst-medic = "EMT", "Emergency", "Responder", "Medic", "Doc", "Doctor", "Rescue", "MD", "CST", "Caelestinus"
 
 highlights-tsfmc-colonel = Colonel, Halcyon, TSF, TSFMC
 highlights-tsfmc-captain = Captain, "Cap", Halcyon, TSF, TSFMC

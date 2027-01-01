@@ -5,8 +5,48 @@
 
 - type: latheRecipe
   parent: BaseGoldCircuitboardRecipe
+  id: ComputerExecutorCircuitboard
+  result: ComputerExecutorCircuitboard
+  materials:
+    Steel: 100
+    Glass: 500
+    Gold: 100
+    Diamond: 100
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: SlotMachineComputerCircuitboard
+  result: SlotMachineComputerCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: CasinoConsoleComputerCircuitboard
+  result: CasinoConsoleComputerCircuitboard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
   id: GunneryControlComputerCircuitboard
   result: GunneryControlComputerCircuitboard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: ShuttleGunneryConsoleCircuitboard
+  result: ShuttleGunneryConsoleCircuitboard
+
+- type: latheRecipe
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardTSFN
+  result: ShuttleGunneryConsoleCircuitboardTSFN
+
+- type: latheRecipe
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardKPV63RWR
+  result: ShuttleGunneryConsoleCircuitboardKPV63RWR
+
+- type: latheRecipe
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardANALR67RWR
+  result: ShuttleGunneryConsoleCircuitboardANALR67RWR
 
 # - type: latheRecipe
 #   parent: BaseGoldCircuitboardRecipe
@@ -69,6 +109,16 @@
   result: MachineShieldMS500Circuitboard
 
 - type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MachineShieldDS50Circuitboard
+  result: MachineShieldDS50Circuitboard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MachineShieldDS150Circuitboard
+  result: MachineShieldDS150Circuitboard
+
+- type: latheRecipe
   parent: BaseCircuitboardRecipe
   id: CarpCallerMachineCircuitboard
   result: CarpCallerMachineCircuitboard
@@ -90,8 +140,18 @@
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe
+  id: VendingMachineCustomCircuitboard
+  result: VendingMachineCustomCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
   id: ShipDrillMachineCircuitboard
   result: ShipDrillMachineCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: SalvageShipDrillMachineCircuitboard
+  result: SalvageShipDrillMachineCircuitboard
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe

@@ -68,7 +68,7 @@ public sealed partial class AppraisalCartridgeSystem : EntitySystem
 
         // All of the pop up display stuff is being handled by the PriceGunComponent addded to the PDA,
         // all we're doing in here is getting the price and recording it to the PDA interface bit.
-        price = _pricingSystem.GetPrice(target.Value);
+        price = _pricingSystem.AppraiseForPlayer(target.Value, who);
 
         //Limit the amount of saved probe results to 9
         //This is hardcoded because the UI doesn't support a dynamic number of results

@@ -177,6 +177,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 100
     acceleration: 60
     detectionRange: 100
     scanArc: 5

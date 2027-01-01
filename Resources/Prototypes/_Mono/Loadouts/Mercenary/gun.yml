@@ -12,8 +12,10 @@
   - MercenaryKnallstockLoadout
   - MercenaryKeyboardLoadout
   - MercenaryPrometheusLoadout
-  - MercenaryLeeEnfieldLoadout
   - MercenaryVulcanCLoadout
+  - MercenaryLeeEnfieldLoadout
+  - MercenaryGarandLoadout
+  - MercenaryPebbleLoadout
   - MercenaryMosinLoadout
   - MercenarySvsLoadout
   - MercenaryKammererLoadout
@@ -39,6 +41,7 @@
   - MercenaryKukriKnifeLoadout
   - MercenaryThrowingKnifeLoadout
   - MercenaryMacheteLoadout
+  - VagrantAnacondaLoadout
   fallbacks:
   - MercenaryPollockLoadout
 

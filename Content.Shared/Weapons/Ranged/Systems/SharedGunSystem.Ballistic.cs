@@ -2,6 +2,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Timing;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -9,6 +10,8 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
+using Robust.Shared.Spawners; // Mono
+using Content.Shared._Mono.Weapons.UseDelay;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -54,8 +57,15 @@ public abstract partial class SharedGunSystem
         if (GetBallisticShots(component) >= component.Capacity)
             return;
 
+        // Mono Start
+        if (!Containers.Insert(args.Used, component.Container))
+            return;
+
+        if (TryComp<CartridgeAmmoComponent>(args.Used, out var cartridge) && cartridge.Spent)
+            RemComp<TimedDespawnComponent>(args.Used);
+
         component.Entities.Add(args.Used);
-        Containers.Insert(args.Used, component.Container);
+        // Mono End
         // Not predicted so
         Audio.PlayPredicted(component.SoundInsert, uid, args.User);
         args.Handled = true;
@@ -234,6 +244,14 @@ public abstract partial class SharedGunSystem
         if (!component.Cycleable)
             return;
 
+        // Monolith: PING
+        if (component.Count == 1)
+            Audio.PlayPredicted(component.SoundEmpty, uid, user);
+
+        // Monolith: Prevent cycling via the verb when delayed
+        if (TryComp<UseDelayComponent>(uid, out var delay) && _useDelay.IsDelayed((uid, delay)))
+            return;
+
         // Reset shotting for cycling
         if (Resolve(uid, ref gunComp, false) &&
             gunComp is { FireRateModified: > 0f } &&
@@ -247,6 +265,10 @@ public abstract partial class SharedGunSystem
 
         var shots = GetBallisticShots(component);
         Cycle(uid, component, coordinates);
+
+        // Monolith: Enforce delay on cycle
+        if (HasComp<UseDelayOnCycleComponent>(uid) && delay != null)
+            _useDelay.TryResetDelay((uid, delay));
 
         var text = Loc.GetString(shots == 0 ? "gun-ballistic-cycled-empty" : "gun-ballistic-cycled");
 
@@ -282,6 +304,31 @@ public abstract partial class SharedGunSystem
         return component.Entities.Count + (component.InfiniteUnspawned ? 0 : component.UnspawnedCount); // Mono
     }
 
+    // Mono Start
+    protected bool TryTakeBallisticRound(Entity<BallisticAmmoProviderComponent> provider, bool remove, out EntityUid round)
+    {
+        round = default;
+        var rounds = provider.Comp.Entities;
+        if (rounds.Count == 0)
+            return false;
+
+        var index = provider.Comp.FireInLoadOrder ? 0 : rounds.Count - 1;
+        round = rounds[index];
+        var valid = !TerminatingOrDeleted(round);
+        if (valid)
+        {
+            if (!remove)
+                return true;
+            if (!Containers.Remove(round, provider.Comp.Container))
+                return false;
+        }
+
+        rounds.RemoveAt(index);
+        DirtyField(provider, provider.Comp, nameof(BallisticAmmoProviderComponent.Entities));
+        return valid;
+    }
+    // Mono End
+
     private void OnBallisticTakeAmmo(EntityUid uid, BallisticAmmoProviderComponent component, TakeAmmoEvent args)
     {
         for (var i = 0; i < args.Shots; i++)
@@ -290,17 +337,15 @@ public abstract partial class SharedGunSystem
 
             if (component.Entities.Count > 0)
             {
-                var index = component.FireInLoadOrder ? 0 : component.Entities.Count - 1;
-                entity = component.Entities[index];
+                // Mono Start
+                if (!TryTakeBallisticRound((uid, component), component.AutoCycle, out entity))
+                    break;
+                // Mono End
 
                 args.Ammo.Add((entity, EnsureShootable(entity)));
 
                 if (!component.AutoCycle) //  Goobstation - do not remove spent ammo from the gun it doesn't autocycle
                     break;
-
-                component.Entities.RemoveAt(index);
-                DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
-                Containers.Remove(entity, component.Container);
             }
             else if (component.UnspawnedCount > 0
                 || component.InfiniteUnspawned) // Mono
@@ -316,9 +361,19 @@ public abstract partial class SharedGunSystem
                 // Goobstation - put spent ammo back in the gun if it doesn't autocycle
                 if (!component.AutoCycle)
                 {
-                    component.Entities.Add(entity);
-                    Containers.Insert(entity, component.Container);
-                    DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
+                    // Mono Start
+                    if (Containers.Insert(entity, component.Container))
+                    {
+                        component.Entities.Add(entity);
+                        DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
+                    }
+                    break;
+                    // Mono End
+                }
+                else
+                {
+                    if (component.Count <= 0) // Monolith: PING
+                        Audio.PlayPredicted(component.SoundEmpty, uid, args.User);
                 }
                 // Goobstation - end
             }
@@ -334,7 +389,8 @@ public abstract partial class SharedGunSystem
         {
             var index = ent.Comp.FireInLoadOrder ? 0 : ent.Comp.Entities.Count - 1;
             var ammo = ent.Comp.Entities[index];
-            args.ShootPrototype = MetaData(ammo).EntityPrototype;
+            if (TryComp(ammo, out MetaDataComponent? meta))
+                args.ShootPrototype = meta.EntityPrototype;
         }
         else if (ent.Comp.UnspawnedCount > 0 || ent.Comp.InfiniteUnspawned)
         {

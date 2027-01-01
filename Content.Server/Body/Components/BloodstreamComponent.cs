@@ -1,4 +1,5 @@
 using Content.Server.Body.Systems;
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Chemistry.EntitySystems;
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
@@ -32,7 +33,7 @@ namespace Content.Server.Body.Components
         public TimeSpan UpdateInterval = TimeSpan.FromSeconds(3);
 
         /// <summary>
-        ///     How much is this entity currently bleeding?
+        /// Mono - How much is this entity currently bleeding?
         ///     Higher numbers mean more blood lost every tick.
         ///
         ///     Goes down slowly over time, and items like bandages
@@ -41,8 +42,13 @@ namespace Content.Server.Body.Components
         /// <remarks>
         ///     This generally corresponds to an amount of damage and can't go above 100.
         /// </remarks>
-        [ViewVariables(VVAccess.ReadWrite)]
+        [DataField, ViewVariables(VVAccess.ReadWrite)]
         public float BleedAmount;
+
+        // Mono Start
+        public ShotBleed NextShotBleed;
+        public ShotBleed BufferedShotBleed;
+        // Mono End
 
         /// <summary>
         ///     How much should bleeding be reduced every update interval?
@@ -175,9 +181,9 @@ namespace Content.Server.Body.Components
         public Entity<SolutionComponent>? TemporarySolution;
 
         /// <summary>
-        /// Variable that stores the amount of status time added by having a low blood level.
+        /// Mono - Variable that stores the amount of status time added by having a low blood level.
         /// </summary>
-        [ViewVariables(VVAccess.ReadWrite)]
+        [DataField, ViewVariables(VVAccess.ReadWrite)]
         public TimeSpan StatusTime;
 
         [DataField]

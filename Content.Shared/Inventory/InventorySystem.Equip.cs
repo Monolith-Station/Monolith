@@ -261,11 +261,7 @@ public abstract partial class InventorySystem
             }
         }
 
-        var fittingInPocket = slotDefinition.SlotFlags.HasFlag(SlotFlags.POCKET) &&
-                              item != null &&
-                              _item.GetSizePrototype(item.Size) <= _item.GetSizePrototype(PocketableItemSize);
-        if (clothing == null && !fittingInPocket
-            || clothing != null && !clothing.Slots.HasFlag(slotDefinition.SlotFlags) && !fittingInPocket)
+        if (!FitsSlot(slotDefinition, clothing, item)) // Mono
         {
             reason = "inventory-component-can-equip-does-not-fit";
             return false;
@@ -320,6 +316,14 @@ public abstract partial class InventorySystem
             return false;
         }
         return true;
+    }
+
+    // Mono
+    public bool FitsSlot(SlotDefinition slot, ClothingComponent? clothing, ItemComponent? item)
+    {
+        return clothing != null && clothing.Slots.HasFlag(slot.SlotFlags) ||
+               slot.SlotFlags.HasFlag(SlotFlags.POCKET) && item != null &&
+               _item.GetSizePrototype(item.Size) <= _item.GetSizePrototype(PocketableItemSize);
     }
 
     // Mono: Clothing whitelists

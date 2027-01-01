@@ -1,0 +1,16 @@
+strategic-mat-title = Material Storage
+strategic-mat-capacity-label = Capacity:
+strategic-mat-capacity-value = {$used} / {$max}
+strategic-mat-upkeep-label = Upkeep:
+strategic-mat-balance-label = Balance:
+strategic-mat-deposit-hint = Click the terminal with material sheets to deposit.
+strategic-mat-withdraw = Withdraw
+strategic-mat-deposited = Deposited {$amount}.
+strategic-mat-withdrew = Withdrew {$amount} {$material}.
+strategic-mat-full = Storage is full.
+strategic-mat-not-allowed = That material isn't accepted here.
+strategic-mat-insufficient = Not enough of that material.
+strategic-mat-no-stack = No stack prototype for that material, you really shouldn't see this.
+strategic-mat-no-grid = This terminal is not on a grid.
+strategic-mat-no-storage = This outpost has no material storage component.
+strategic-mat-not-material = That item has no storable materials.

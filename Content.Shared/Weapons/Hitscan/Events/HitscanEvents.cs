@@ -35,6 +35,15 @@ public record struct HitscanTraceEvent
     /// Target that was being aimed at (Not necessarily hit).
     /// </summary>
     public EntityUid? Target;
+
+    // Mono Start
+    public MapCoordinates? ZDestination;
+    public bool PredictedVisuals;
+
+    internal float SegmentLength(Vector2 start, float range) => ZDestination is { } destination
+        ? MathF.Min(range, Vector2.Distance(start, destination.Position))
+        : range;
+    // Mono End
 }
 
 /// <summary>
@@ -73,6 +82,13 @@ public record struct HitscanRaycastFiredEvent
     /// How far the hitscan tried to go to intersect with a target.
     /// </summary>
     public float DistanceTried;
+
+    // Mono Start
+    public MapCoordinates? OtherSide;
+    public bool PredictedVisuals;
+    public bool FromOpening;
+    public bool ToOpening => !FromOpening && OtherSide != null;
+    // Mono End
 
     /// <summary>
     /// Set to true the hitscan is cancelled (e.g. due to reflection).

@@ -1,4 +1,5 @@
-﻿<DefaultWindow Title="{Loc Make Ghost Role}"
+﻿<!-- Mono -->
+<DefaultWindow Title="{Loc make-ghost-role-verb-get-data-text}"
             xmlns="https://spacestation14.io">
 
     <BoxContainer Orientation="Vertical">

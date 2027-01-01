@@ -8,6 +8,12 @@ namespace Content.Shared._Mono.CCVar;
 [CVarDefs]
 public sealed partial class MonoCVars
 {
+    public static readonly CVarDef<bool> NativeHangarContacts =
+        CVarDef.Create("mono.hangar_native_contacts", true, CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> SectorCharacterStorage =
+        CVarDef.Create("mono.sector.character_storage", true, CVar.SERVERONLY);
+
     #region Cleanup
 
     /// <summary>
@@ -204,6 +210,9 @@ public sealed partial class MonoCVars
 
     public static readonly CVarDef<bool> CompanyWhitelist =
         CVarDef.Create("mono.company_whitelist", true, CVar.ARCHIVE | CVar.REPLICATED);
+
+    public static readonly CVarDef<bool> AutobalanceEnabled =
+        CVarDef.Create("mono.autobalance_enabled", false, CVar.SERVERONLY);
 
     #endregion
 

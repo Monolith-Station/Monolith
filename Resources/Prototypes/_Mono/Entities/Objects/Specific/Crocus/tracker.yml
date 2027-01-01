@@ -1,10 +1,11 @@
 - type: entity
   id: PinpointerSyndicateCrocusBeacon
   parent: PinpointerSyndicateNuclear
-  name: radio-uplink beacon pinpointer
-  description: Points to the nearest radio uplink beacon for TSF/PDV objectives. Only works on the current level of the user, so you might be missing some under/above you.
+  name: field relay pinpointer
+  description: Only works on the active relay's floor.
   suffix: Crocus Beacons
   components:
+  - type: CrocusRelayTracker
   - type: Pinpointer
-    component: SyndicateFOB # I'm not making another nothingburger component for this. LPB & uplink beacons are mutually exclusive anyways.
-    targetName: radio uplink beacon
+    component: null
+    targetName: field relay

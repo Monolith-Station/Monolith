@@ -5,6 +5,8 @@ comp-space-heater-ui-status-disabled = Off
 comp-space-heater-ui-status-enabled = On
 comp-space-heater-ui-increase-temperature-range = +
 comp-space-heater-ui-decrease-temperature-range = -
+# Mono
+comp-space-heater-ui-temperature = {TOSTRING($temp, "0.##")}°C
 
 comp-space-heater-mode-Auto = Auto
 comp-space-heater-mode-Heat = Heat

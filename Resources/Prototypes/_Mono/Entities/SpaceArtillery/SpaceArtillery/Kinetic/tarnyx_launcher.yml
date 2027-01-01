@@ -2,8 +2,10 @@
 
 - type: entity
   id: WeaponTurretTarnyx
+  categories: [ UnitReferencePreset ]
   name: ADBX-31 TARNYX 90mm EMP Cannon
   parent:
+  - GunHullAudioHeavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier3HP
   suffix: Station, Recharging Ammo, EMP
@@ -64,7 +66,9 @@
 - type: entity
   id: WeaponTurretTarnyxReload
   name: ADBX-31 TARNYX 90mm EMP Cannon
-  parent: BallisticArtilleryCartridge
+  parent:
+  - GunHullAudioHeavy
+  - BallisticArtilleryCartridge
   suffix: Medium, T2 - Infinite EMP
   description: A heavy EMP cannon made by Aetherion Dynamics, designed to disable large sections of enemy ships with a single, powerful shot. Effective in asymmetric combat. Can be remotely activated or linked up to a GCS.
   components:

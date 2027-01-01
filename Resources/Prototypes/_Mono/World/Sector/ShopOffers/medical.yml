@@ -1,0 +1,95 @@
+- type: strategicShopOffer
+  id: StrategicMedicatedSutures
+  product: MedicatedSuture
+  cashCost: 25000
+  resourceCost: { Parts: 5 }
+
+- type: strategicShopOffer
+  id: StrategicRegenerativeMesh
+  product: RegenerativeMesh
+  cashCost: 25000
+  resourceCost: { Parts: 5 }
+
+- type: strategicShopOffer
+  id: StrategicPuncturase
+  product: PunctAutoInjector
+  cashCost: 12500
+  resourceCost: { Parts: 2, Fuel: 1 }
+
+- type: strategicShopOffer
+  id: StrategicPyrazine
+  product: PyraAutoInjector
+  cashCost: 12500
+  resourceCost: { Parts: 2, Fuel: 1 }
+
+- type: strategicShopOffer
+  id: StrategicRadiationInjector
+  product: RadAutoInjector
+  cashCost: 12500
+  resourceCost: { Parts: 2, Fuel: 1 }
+
+- type: strategicShopOffer
+  id: StrategicCrisisInjector
+  product: CrisisAutoInjector
+  cashCost: 15000
+  resourceCost: { Parts: 3, Fuel: 1 }
+
+- type: strategicShopOffer
+  id: StrategicPolyInjector
+  product: PolyAutoInjector
+  cashCost: 20000
+  resourceCost: { Parts: 3, Fuel: 2 }
+
+- type: strategicShopOffer
+  id: StrategicCombatMedipen
+  product: CombatMedipen
+  cashCost: 35000
+  resourceCost: { Parts: 5, Fuel: 2 }
+
+- type: strategicShopOffer
+  id: StrategicStimpack
+  product: Stimpack
+  cashCost: 75000
+  resourceCost: { Parts: 8, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: ZvezdaSurgery
+  product: ClothingBackpackDuffelSurgeryAdvancedFilled
+  cashCost: 200000
+  resourceCost: { Parts: 30, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: ZvezdaMedicalAssemblerBoard
+  product: MedicalAssemblerMachineCircuitboard
+  cashCost: 225000
+  resourceCost: { Parts: 35, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: ZvezdaGeneticDatabaseBoard
+  product: GeneticDatabaseMachineCircuitboard
+  cashCost: 350000
+  resourceCost: { Parts: 45, Fuel: 20 }
+
+- type: strategicShopOffer
+  id: ZvezdaBodyScannerBoard
+  product: BodyScannerComputerCircuitboard
+  cashCost: 175000
+  resourceCost: { Parts: 25, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: ZvezdaMedicalScannerBoard
+  product: MedicalScannerMachineCircuitboard
+  cashCost: 200000
+  resourceCost: { Parts: 30, Fuel: 12 }
+
+- type: strategicShopOffer
+  id: ZvezdaCloningConsoleBoard
+  product: CloningConsoleComputerCircuitboard
+  cashCost: 250000
+  resourceCost: { Parts: 35, Fuel: 15 }
+
+- type: strategicShopOffer
+  id: ZvezdaCloningPodBoard
+  product: CloningPodMachineCircuitboard
+  cashCost: 750000
+  resourceCost: { Parts: 90, Fuel: 45 }

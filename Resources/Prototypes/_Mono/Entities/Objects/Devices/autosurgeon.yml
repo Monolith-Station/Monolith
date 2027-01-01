@@ -88,17 +88,8 @@
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
-    componentsToUser:
-    - type: DamageProtectionBuff
-      modifiers:
-        dermal:
-          id: DermalArmorCybernetics
-          coefficients:
-            Shock: 1.25
-            Heat: 1.1
-            Piercing: 0.85
-            Blunt: 0.9
-            Slash: 0.9
+    targetOrgan: subdermal
+    newPartProto: OrganDermalArmorPDV
 
 - type: entity
   parent: BaseNFFlatpack
@@ -185,9 +176,8 @@
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
-    componentsToUser:
-    - type: DashAction
-      actionProto: ActionDashMuscleFibersImplant
+    targetOrgan: musculoskeletal
+    newPartProto: OrganMuscleFibersMieyo
 
 - type: entity
   parent: BaseNFFlatpack
@@ -214,9 +204,8 @@
   - type: AutoSurgeon
     targetBodyPart: Arm
     targetBodyPartSymmetry: Right
-    componentsToPart:
-    - type: MantisBladeArm
-      actionProto: ActionToggleRightMantisBlade
+    targetOrgan: forearm
+    newPartProto: OrganRightMantisBlade
 
 - type: entity
   parent: BaseNFFlatpack
@@ -243,9 +232,8 @@
   - type: AutoSurgeon
     targetBodyPart: Arm
     targetBodyPartSymmetry: Left
-    componentsToPart:
-    - type: MantisBladeArm
-      actionProto: ActionToggleLeftMantisBlade
+    targetOrgan: forearm
+    newPartProto: OrganLeftMantisBlade
 
 - type: entity
   parent: BaseNFFlatpack

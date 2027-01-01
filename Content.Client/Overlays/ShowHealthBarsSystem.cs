@@ -1,8 +1,6 @@
 using Content.Shared.Inventory.Events;
 using Content.Shared.Overlays;
 using Robust.Client.Graphics;
-using System.Linq;
-using Robust.Client.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Overlays;
@@ -35,6 +33,10 @@ public sealed partial class ShowHealthBarsSystem : EquipmentHudSystem<ShowHealth
     {
         base.UpdateInternal(component);
 
+        // Mono Start
+        _overlay.DamageContainers.Clear();
+        _overlay.StatusIcon = null;
+        // Mono End
         foreach (var comp in component.Components)
         {
             foreach (var damageContainerId in comp.DamageContainers)

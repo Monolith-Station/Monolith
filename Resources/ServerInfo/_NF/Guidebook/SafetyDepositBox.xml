@@ -84,17 +84,18 @@ The safety deposit system preserves:
   - [bold]Box nicknames[/bold] - Custom labels on the boxes themselves
 
 [italic][color=gold]The following items are explicitly blacklisted (not an extensive list!):[/color][/italic]
-  - [bold]ID Cards[/bold]
+  - [bold]ID cards and door remotes[/bold]
   - [bold]LPCs[/bold]
   - [bold]Uplinks[/bold]
   - [bold]Currency[/bold]
-  - [bold]Encryption Keys[/bold]
-  - [bold]Implanters[/bold]
-  - [bold]Anything with storage[/bold]
+  - [bold]Encryption keys and radio implants[/bold]
+  - [bold]Storage and uplink implants[/bold]
+  - [bold]Bags, storage boxes and other storage grids[/bold]
   - [bold]Overwatch Consoles[/bold]
   - [bold]Ghostrole spawners (such as reinforcement radios)[/bold]
-  - [bold]Anything with secret storage (such as plushies)[/bold]
-  - [bold]Reagent storages (such as beakers)[/bold]
+  - [bold]High-value contraband, kit selectors and faction leader gear[/bold]
+  - [bold]Machine boards and flatpacks[/bold]
+  - [bold]Valuable chemicals[/bold]
   - [bold]Iridite[/bold] <!--NOTE - I don't mind if someone adds a way to store Iridite, perhaps in a compressed form w/ much lower stack size?-->
   - [bold]Monolithic Crystals[/bold]
 </Document>

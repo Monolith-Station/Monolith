@@ -112,3 +112,29 @@
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsGodfather ]
+
+# Caelestinus
+
+- type: entity
+  parent: AirlockGlass
+  id: AirlockCaelestinusGlass
+  suffix: Caelestinus
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/caelestinus.rsi
+    
+# Indestructible (anti spawncamp)
+
+- type: entity
+  parent: AirlockGlass
+  name: glass airlock
+  id: AirlockGlassIndestructible
+  description: It opens, it closes and hopefully never breaks.
+  suffix: Indestructible
+  components:
+  - type: Destructible
+    thresholds: []
+  - type: RCDDeconstructable
+    deconstructable: false
+  - type: DisableToolUse
+    prying: true

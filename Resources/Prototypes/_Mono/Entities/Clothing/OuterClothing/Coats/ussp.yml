@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingOuterStorageBase
+  parent: ClothingOuterCoatNfsdBomber # For armour
   id: ClothingOuterCoatUSSP
   name: USSP officer coat
   description: A comfy coat used by the officers of the USSP.
@@ -11,10 +11,6 @@
   - type: TemperatureProtection
     heatingCoefficient: 0.1
     coolingCoefficient: 0.1
-  - type: Armor
-    modifiers:
-      coefficients:
-        Slash: 0.95
   - type: Food
     requiresSpecialDigestion: true
   - type: SolutionContainerManager

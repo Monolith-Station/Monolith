@@ -1,0 +1,42 @@
+- type: entity
+  parent: N14CrateFootlocker
+  id: DistrictEvacuationFootlocker
+  suffix: Evacuation cache
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: DistrictEvacuationCacheStock
+
+- type: entity
+  parent: N14ClosetCabinetWood
+  id: DistrictEvacuationCabinet
+  suffix: Evacuation cache
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: DistrictEvacuationCacheStock
+
+- type: entityTable
+  id: DistrictEvacuationCacheStock
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 88
+      children:
+      - id: FoodSnackNutribrickMRE
+      - id: FoodSnackEnergyMRE
+      - id: Gauze
+      - id: Brutepack
+      - id: Ointment
+      - id: FlashlightLantern
+      - id: PowerCellHigh
+    - !type:GroupSelector
+      weight: 12
+      children:
+      - id: HandheldGPSBasic
+      - id: InflatableWallStack
+      - id: EmergencyMedipen
+      - id: MedkitFilled
+      - id: SpaceCash5000

@@ -29,7 +29,8 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
             if(TryComp<ShipShieldComponent>(hitEntity, out var shield)){ //Mono start - separate shield damage logic
                 if (shield.Source is { } source)
                 {
-                    var ev = new ShieldDeflectedHitscanEvent(dmg);
+                    var spawned = CompOrNull<HitscanSpawnEntityComponent>(ent.Owner)?.SpawnedEntity; // Mono
+                    var ev = new ShieldDeflectedHitscanEvent(dmg, args.FromCoordinates, args.ShotDirection * args.DistanceTried, spawned); // Mono
                     RaiseLocalEvent(source, ref ev); // raise on emitter, not shield itself cause our damage logic is there
                     continue;
                 }
@@ -39,6 +40,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
                 dmg,
                 origin: args.Gun,
                 tool: ent.Owner, // Mono - we need this
+                impactDirection: args.ShotDirection, // Mono
                 armorPenetration: ent.Comp.ArmorPenetration,
                 ignoreResistances: ent.Comp.IgnoreResistances); // Mono - AP
 

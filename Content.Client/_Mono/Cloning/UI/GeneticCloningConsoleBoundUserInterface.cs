@@ -19,8 +19,8 @@ public sealed class GeneticCloningConsoleBoundUserInterface : BoundUserInterface
         _window = this.CreateWindow<GeneticCloningConsoleWindow>();
         _window.Title = Loc.GetString("cloning-console-window-title");
 
-        _window.OnCloneRecord += id => SendMessage(new GeneticCloningConsoleCloneRecordMessage(id));
-        _window.OnDeleteRecord += id => SendMessage(new GeneticCloningConsoleDeleteRecordMessage(id));
+        _window.OnCloneRecord += (db, id) => SendMessage(new GeneticCloningConsoleCloneRecordMessage(db, id));
+        _window.OnDeleteRecord += (db, id) => SendMessage(new GeneticCloningConsoleDeleteRecordMessage(db, id));
         _window.DatabaseButton.OnPressed += _ => SendMessage(new GeneticDatabaseOpenSelectMessage());
     }
 

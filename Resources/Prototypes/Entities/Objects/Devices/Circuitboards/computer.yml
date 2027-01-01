@@ -572,7 +572,7 @@
 - type: entity
   parent: BaseComputerCircuitboard # Mono: From C3Syndicate
   id: RogueCommsComputerCircuitboard
-  name: imperial vanguard communications computer board
+  name: phaethon dynasty vanguard communications computer board
   description: A computer printed circuit board for a pdv console.
   components:
     - type: Sprite

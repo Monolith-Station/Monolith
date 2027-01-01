@@ -2,7 +2,7 @@ using System.Text.Json.Serialization.Metadata;
 using Content.Shared.CCVar;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Events;
+using Content.Shared.Standing; // Mono
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
 
@@ -21,6 +21,9 @@ namespace Content.Shared.Movement.Systems
         {
             base.Initialize();
             SubscribeLocalEvent<MovementSpeedModifierComponent, MapInitEvent>(OnModMapInit);
+            // Mono
+            SubscribeLocalEvent<MovementSpeedModifierComponent, DownedEvent>(OnPostureChanged);
+            SubscribeLocalEvent<MovementSpeedModifierComponent, StoodEvent>(OnPostureChanged);
 
             Subs.CVar(_configManager, CCVars.TileFrictionModifier, value => _frictionModifier = value, true);
             Subs.CVar(_configManager, CCVars.AirFriction, value => _airDamping = value, true);
@@ -41,6 +44,13 @@ namespace Content.Shared.Movement.Systems
             Dirty(ent);
         }
 
+        // Mono
+        private void OnPostureChanged(EntityUid uid, MovementSpeedModifierComponent component, EntityEventArgs args)
+        {
+            RefreshMovementSpeedModifiers(uid, component, alsoFriction: true);
+        }
+
+        // Mono
         public void RefreshWeightlessModifiers(EntityUid uid, MovementSpeedModifierComponent? move = null)
         {
             if (!Resolve(uid, ref move, false))
@@ -54,6 +64,7 @@ namespace Content.Shared.Movement.Systems
                 WeightlessAcceleration = move.BaseWeightlessAcceleration,
                 WeightlessAccelerationMod = 1.0f,
                 WeightlessModifier = move.BaseWeightlessModifier,
+                WeightlessModifierMod = 1.0f,
                 WeightlessFriction = move.BaseWeightlessFriction,
                 WeightlessFrictionMod = 1.0f,
                 WeightlessFrictionNoInput = move.BaseWeightlessFriction,
@@ -62,6 +73,10 @@ namespace Content.Shared.Movement.Systems
 
             RaiseLocalEvent(uid, ref ev);
 
+            ev.WeightlessAcceleration *= ev.WeightlessAccelerationMod;
+            ev.WeightlessModifier *= ev.WeightlessModifierMod;
+            ev.WeightlessFriction *= _airDamping * ev.WeightlessFrictionMod;
+            ev.WeightlessFrictionNoInput *= _airDamping * ev.WeightlessFrictionNoInputMod;
             if (MathHelper.CloseTo(ev.WeightlessAcceleration, move.WeightlessAcceleration) &&
                 MathHelper.CloseTo(ev.WeightlessModifier, move.WeightlessModifier) &&
                 MathHelper.CloseTo(ev.WeightlessFriction, move.WeightlessFriction) &&
@@ -70,10 +85,10 @@ namespace Content.Shared.Movement.Systems
                 return;
             }
 
-            move.WeightlessAcceleration = ev.WeightlessAcceleration * ev.WeightlessAccelerationMod;
+            move.WeightlessAcceleration = ev.WeightlessAcceleration;
             move.WeightlessModifier = ev.WeightlessModifier;
-            move.WeightlessFriction = _airDamping * ev.WeightlessFriction * ev.WeightlessFrictionMod;
-            move.WeightlessFrictionNoInput = _airDamping * ev.WeightlessFrictionNoInput * ev.WeightlessFrictionNoInputMod;
+            move.WeightlessFriction = ev.WeightlessFriction;
+            move.WeightlessFrictionNoInput = ev.WeightlessFrictionNoInput;
             Dirty(uid, move);
         }
 
@@ -112,10 +127,17 @@ namespace Content.Shared.Movement.Systems
 
             move.BaseWalkSpeed = baseWalkSpeed;
             move.BaseSprintSpeed = baseSprintSpeed;
-            move.Acceleration = acceleration;
+            // Mono
+            if (!MathHelper.CloseTo(move.BaseAcceleration, acceleration))
+            {
+                move.BaseAcceleration = acceleration;
+                RefreshFrictionModifiers(uid, move);
+            }
+
             Dirty(uid, move);
         }
 
+        // Mono
         public void RefreshFrictionModifiers(EntityUid uid, MovementSpeedModifierComponent? move = null)
         {
             if (!Resolve(uid, ref move, false))
@@ -132,13 +154,15 @@ namespace Content.Shared.Movement.Systems
             };
             RaiseLocalEvent(uid, ref ev);
 
+            ev.Friction *= _frictionModifier;
+            ev.FrictionNoInput *= _frictionModifier;
             if (MathHelper.CloseTo(ev.Friction, move.Friction)
                 && MathHelper.CloseTo(ev.FrictionNoInput, move.FrictionNoInput)
                 && MathHelper.CloseTo(ev.Acceleration, move.Acceleration))
                 return;
 
-            move.Friction = _frictionModifier * ev.Friction;
-            move.FrictionNoInput = _frictionModifier * ev.FrictionNoInput;
+            move.Friction = ev.Friction;
+            move.FrictionNoInput = ev.FrictionNoInput;
             move.Acceleration = ev.Acceleration;
 
             Dirty(uid, move);
@@ -187,6 +211,7 @@ namespace Content.Shared.Movement.Systems
         public float WeightlessAccelerationMod;
 
         public float WeightlessModifier;
+        public float WeightlessModifierMod;
 
         public float WeightlessFriction;
         public float WeightlessFrictionMod;
@@ -197,7 +222,7 @@ namespace Content.Shared.Movement.Systems
         public void ModifyFriction(float friction, float noInput)
         {
             WeightlessFrictionMod *= friction;
-            WeightlessFrictionNoInput *= noInput;
+            WeightlessFrictionNoInputMod *= noInput;
         }
 
         public void ModifyFriction(float friction)
@@ -207,8 +232,8 @@ namespace Content.Shared.Movement.Systems
 
         public void ModifyAcceleration(float acceleration, float modifier)
         {
-            WeightlessAcceleration *= acceleration;
-            WeightlessModifier *= modifier;
+            WeightlessAccelerationMod *= acceleration;
+            WeightlessModifierMod *= modifier;
         }
 
         public void ModifyAcceleration(float modifier)

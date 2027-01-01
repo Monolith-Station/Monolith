@@ -102,6 +102,7 @@
   cost: 2
   speciesBlacklist:
   - Felinid
+  - Rodentia
   components:
   - type: Thieving
     stealthy: false
@@ -463,3 +464,17 @@
       turnInValues:
         Doubloon: 250
     - type: Heretic
+
+- type: trait
+  id: MobilityEnhancements
+  name: trait-mobility-training-name
+  description: trait-mobility-training-desc
+  category: Physical
+  cost: 4
+  components:
+    - type: ClimbDoAfterMultiplier
+      climbMultiplier: 0.66
+    - type: LayingDownModifier
+      standUpMultiplier: 0.66
+      speedModMultiplier: 1.25
+      handsPenaltyMinSpeed: 0.1

@@ -1,8 +1,9 @@
-﻿- type: entity
+# Mono: WizDen #33370
+- type: entity
   parent: BaseItem
   id: NodeScanner
   name: node scanner
-  description: The archeologist's friend, able to identify the node of an artifact with only a single scan.
+  description: Tracks an artifact's state and the nodes triggered during an unlock attempt.
   components:
     - type: Sprite
       sprite: Objects/Specific/Xenoarchaeology/node_scanner.rsi
@@ -11,8 +12,14 @@
       sprite: Objects/Specific/Xenoarchaeology/node_scanner.rsi
     - type: NodeScanner
     - type: UseDelay
-      delay: 3
+      delay: 1
     - type: GuideHelp
       guides:
-      - ArtifactReports
-
+      - XenoarchaeologyUnlockingNodes
+    - type: ActivatableUI
+      key: enum.NodeScannerUiKey.Key
+      singleUser: true
+    - type: UserInterface #needs to be here for certain effects
+      interfaces:
+        enum.NodeScannerUiKey.Key:
+          type: NodeScannerBoundUserInterface

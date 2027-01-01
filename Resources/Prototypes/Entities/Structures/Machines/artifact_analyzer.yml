@@ -50,12 +50,18 @@
   - type: ApcPowerReceiver
     powerLoad: 12000
     needsPower: true # Frontier: false<true - changes power draw when idle
+  # Mono
   - type: ArtifactAnalyzer
-  - type: TraversalDistorter
+    idleLoad: 1
+    loadPerCapacitorTier: 0.75
+    hintsPerManipulatorTier: 1
   - type: ItemPlacer
     whitelist:
       components:
-      - Artifact
+      - XenoArtifact # Mono
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: DeviceNetwork
     deviceNetId: Wired
     receiveFrequencyId: BasicDevice
@@ -87,10 +93,13 @@
   name: artifact crusher
   description: Best not to let your fingers get stuck...
   components:
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ArtifactCrusher
     crushingWhitelist:
       components:
-      - Artifact
+      - XenoArtifact # Mono
     crushingDamage:
       types:
         Blunt: 10
@@ -127,7 +136,7 @@
     capacity: 1
     whitelist:
       components:
-      - Artifact
+      - XenoArtifact # Mono
   - type: Appearance
   - type: GenericVisualizer
     visuals:

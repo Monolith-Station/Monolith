@@ -26,7 +26,6 @@
   - PDV
   - GrandVizier
   - PDVCommand
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -63,5 +62,6 @@
     pocket2: RadioHandheldNF
     belt: ClothingBeltWebbingsPDVTarkhan
     neck: ClothingNeckIFFOrange
+    misc2: ClothingNeckWearableCameraPDV
   inhand:
   - UndeterminedPDVTarkhanKit

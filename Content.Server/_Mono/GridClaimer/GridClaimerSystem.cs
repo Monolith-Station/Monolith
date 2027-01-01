@@ -1,5 +1,5 @@
 using Content.Server.Popups;
-using Content.Server.Worldgen.Components.Debris;
+using Content.Server.Worldgen.Systems.GC;
 using Content.Shared.Verbs;
 
 namespace Content.Server._Mono.GridClaimer;
@@ -16,6 +16,12 @@ public sealed partial class GridClaimerSystem : EntitySystem
         SubscribeLocalEvent<GridClaimerComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<GridClaimerComponent, EntParentChangedMessage>(OnParentChanged);
         SubscribeLocalEvent<GridClaimerComponent, ComponentRemove>(OnRemoved);
+        SubscribeLocalEvent<ClaimableGridComponent, TryCancelGC>(OnTryCancelGC);
+    }
+
+    private void OnTryCancelGC(Entity<ClaimableGridComponent> ent, ref TryCancelGC args)
+    {
+        args.Cancelled |= ent.Comp.Claimed;
     }
 
     private void OnGetVerbs(Entity<GridClaimerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -77,9 +83,8 @@ public sealed partial class GridClaimerSystem : EntitySystem
         if (popup)
             _popup.PopupEntity(Loc.GetString(claimable.Claimed ? "grid-claimer-claim-already" : "grid-claimer-claim"), with);
 
-        claimable.ClaimedBy.Add(with);
-        if (!claimable.Claimed)
-            with.Comp.WasDebris = RemComp<OwnedDebrisComponent>(gridUid);
+        if (claimable.ClaimedBy.Add(with) && claimable.ClaimedBy.Count == 1 && !claimable.DeedRecovered)
+            RaiseLocalEvent(gridUid, new GridClaimChangedEvent());
     }
 
     public void UnclaimGrid(Entity<GridClaimerComponent> from, bool popup = false)
@@ -91,9 +96,8 @@ public sealed partial class GridClaimerSystem : EntitySystem
         from.Comp.ClaimingGrid = null;
         if (TryComp<ClaimableGridComponent>(gridUid, out var claimable))
         {
-            claimable.ClaimedBy.Remove(from);
-            if (!claimable.Claimed && from.Comp.WasDebris)
-                EnsureComp<OwnedDebrisComponent>(gridUid);
+            if (claimable.ClaimedBy.Remove(from) && !claimable.Claimed)
+                RaiseLocalEvent(gridUid, new GridClaimChangedEvent());
 
             if (popup)
                 _popup.PopupEntity(Loc.GetString(claimable.Claimed ? "grid-claimer-unclaim-fail" : "grid-claimer-unclaim"), from);
@@ -105,3 +109,5 @@ public sealed partial class GridClaimerSystem : EntitySystem
         return HasComp<ClaimableGridComponent>(gridUid);
     }
 }
+
+public sealed class GridClaimChangedEvent : EntityEventArgs;

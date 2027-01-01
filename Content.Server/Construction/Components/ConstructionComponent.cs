@@ -20,6 +20,10 @@ namespace Content.Server.Construction.Components
         [DataField("step")]
         public int StepIndex { get; set; } = 0;
 
+        // Mono
+        [DataField]
+        public bool HideExamineSteps;
+
         [DataField("containers")]
         public HashSet<string> Containers { get; set; } = new();
 

@@ -11,6 +11,7 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Graphics;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing; // Mono
 
 namespace Content.Client.SurveillanceCamera.UI;
 
@@ -26,6 +27,8 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
     public event Action? SubnetRefresh;
     public event Action? CameraSwitchTimer;
     public event Action? CameraDisconnect;
+    // Mono
+    internal Func<bool>? RetryCamera { get; set; }
 
     private string _currentAddress = string.Empty;
     private bool _isSwitching;
@@ -77,6 +80,7 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
 
     // The UI class should get the eye from the entity, and then
     // pass it here so that the UI can change its view.
+    // Mono
     public void UpdateState(IEye? eye, HashSet<string> subnets, string activeAddress, string activeSubnet, Dictionary<string, string> cameras)
     {
         _currentAddress = activeAddress;
@@ -84,6 +88,9 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
 
         if (subnets.Count == 0)
         {
+            SubnetList.Clear();
+            _subnetMap.Clear();
+            SubnetSelector.Clear();
             SubnetSelector.AddItem(Loc.GetString("surveillance-camera-monitor-ui-no-subnets"));
             SubnetSelector.Disabled = true;
             return;
@@ -96,15 +103,16 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         }
 
         // That way, we have *a* subnet selected if this is ever opened.
-        if (string.IsNullOrEmpty(activeSubnet))
+        if (!subnets.Contains(activeSubnet))
         {
+            SubnetList.Clear();
             SubnetOpened!(subnets.First());
             return;
         }
 
         // if the subnet count is unequal, that means
         // we have to rebuild the subnet selector
-        if (SubnetSelector.ItemCount != subnets.Count)
+        if (SubnetSelector.ItemCount != subnets.Count || !subnets.SetEquals(_subnetMap.Keys))
         {
             SubnetSelector.Clear();
             _subnetMap.Clear();
@@ -124,6 +132,13 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         PopulateCameraList(cameras);
     }
 
+    // Mono
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        RetryCamera?.Invoke();
+    }
+
     private void PopulateCameraList(Dictionary<string, string> cameras)
     {
         SubnetList.Clear();
@@ -140,8 +155,10 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
     {
         var eyeChanged = eye != CameraView.Eye || CameraView.Eye == null;
         CameraView.Eye = eye ?? _defaultEye;
-        CameraView.Visible = !eyeChanged && !_isSwitching;
-        CameraDisconnectButton.Disabled = eye == null;
+        // Mono Start
+        CameraView.Visible = eye != null && !eyeChanged && !_isSwitching;
+        CameraDisconnectButton.Disabled = string.IsNullOrEmpty(_currentAddress);
+        // Mono End
 
         if (eye != null)
         {

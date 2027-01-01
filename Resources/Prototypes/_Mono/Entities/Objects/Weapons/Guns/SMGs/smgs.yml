@@ -249,6 +249,70 @@
           tags:
           - MonoOptic8x
 
+# Borg merc guns
+
+- type: entity
+  name: LWC Vector (9x19mm)
+  parent: BaseWeaponSubMachineGun
+  id: WeaponBorgSubMachineGunVector9x19mm
+  description: An excellent fully automatic SMG. Uses 9x19mm ammo. An Erebus railmount is present on the top of the reciever and the bottom of the handguard for optics and grips.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/SMGs/vector.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+    - map: ["gripAttachment"]
+    - map: ["opticAttachment"]
+  - type: Clothing
+    sprite: _Mono/Objects/Weapons/Guns/SMGs/vector.rsi
+  - type: Gun
+    minAngle: 16
+    maxAngle: 27
+    fireRate: 7.5
+    damageModifier: 0.8
+    selectedMode: Burst
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/atreides.ogg
+    availableModes:
+    - Burst
+    - SemiAuto
+    - FullAuto
+    burstCooldown: 0.5
+    burstFireRate: 14
+    shotsPerBurst: 3
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine9x19mmSubMachineGunFMJ
+        insertSound: /Audio/Weapons/Guns/MagIn/smg_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - Magazine9x19mmSubMachineGunFMJ
+      gun_chamber:
+        name: Chamber
+        startingItem: Cartridge9x19mmFMJ
+        priority: 1
+        whitelist:
+          tags:
+          - Cartridge9x19mmFMJ
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+      attachment_grip: !type:ContainerSlot
+      attachment_optic: !type:ContainerSlot
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+
 # merc guns
 
 - type: entity

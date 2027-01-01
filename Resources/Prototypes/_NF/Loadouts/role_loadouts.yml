@@ -21,7 +21,8 @@
   id: JobContractor
   groups:
   - MercenaryHead
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -35,7 +36,7 @@
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -43,8 +44,9 @@
   - ContractorBureaucracy
   - NFSpeciesSpecific
   - MercenaryBalaclava # Mono
-  - ContractorFirearm # Mono
-  - ContractorMag # Mono
+  - MercenaryFirearm # Mono
+  - MercenaryPistol # Mono
+  - MercenaryMag # Mono
   - CivGunCaseSpecial # Mono
 
 # Pilot
@@ -66,7 +68,7 @@
   - ContractorBoxSurvival
   - PilotPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -82,7 +84,8 @@
   id: JobMercenary
   groups:
   - MercenaryHead
-  - ContractorNeck
+  - ContractorMisc # Monolith: Misc slot
+  - ContractorNeck # Monolith: Misc slot
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -100,7 +103,7 @@
   - ContractorBoxSurvival
   - MercenaryPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -113,6 +116,8 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
+  - SecurityGuardNeck # Monolith: Misc slot
+  - CaelestinusBodyCam # Monolith
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono
@@ -127,16 +132,16 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - SecurityGuardFirearm # Mono
+  - CaelestinusFirearm # Mono
   - SecurityGuardPistol # Mono
-  - SecurityGuardAmmo # Mono
+  - CaelestinusAmmo # Mono
 
 - type: roleLoadout
   id: JobNFJanitor
@@ -152,7 +157,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -164,7 +169,8 @@
 - type: roleLoadout
   id: JobMailCarrier
   groups:
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MailCarrierJumpsuit
   - ContractorGloves
   - MailCarrierBackpack
@@ -175,7 +181,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - MailCarrierWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -189,7 +195,7 @@
   id: JobStationTrafficController
   groups:
   - StcHead
-  - ContractorNeck
+  - ContractorMisc # Monolith: Misc slot
   - StcJumpsuit
   - ContractorGloves
   - ContractorBackpack
@@ -201,7 +207,7 @@
   - StcEars
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -237,7 +243,7 @@
   - ContractorBoxSurvival
   - StationRepPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
  # - ContractorFun # Mono - no fun allowed
@@ -249,9 +255,11 @@
   id: JobSecurityGuard
   groups:
   # Mono Start
+  - SecurityGuardNeck # Monolith: Misc slot
   - MonoSecurityGuardOuterClothing
   - MercenaryBelt # Mono
   - MonoSecurityGuardGaiter
+  - CaelestinusBodyCam
   - MonoSecurityGuardHud
   - MonoSecurityGuardShoes
   - MonoSecurityGuardJumpsuit
@@ -266,10 +274,10 @@
   - NfsdBoxSurvival
   - SecurityGuardPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -280,7 +288,9 @@
   id: JobDirectorOfCare
   groups:
   - DocHead
-  - DocNeck
+  - DocNeck # Monolith: Misc slot
+  - DocMisc # Monolith: Misc slot
+  - CaelestinusBodyCam
   - DocJumpsuit
   - DocGloves
   - MdMedicBackpack
@@ -293,10 +303,10 @@
   - ContractorBoxSurvival
   - DocPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -325,9 +335,9 @@
   - NfsdBoxSurvival
   - NFDetectivePDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -348,9 +358,9 @@
   - NfsdBoxSurvival
   - PalPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NFSpeciesSpecific # Explicitly civilian variant

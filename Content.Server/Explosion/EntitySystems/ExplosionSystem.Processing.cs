@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Grid; // Mono
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.Components;
 using Content.Shared.CCVar;
@@ -341,9 +342,8 @@ public sealed partial class ExplosionSystem
         lookup.Comp.SundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
         lookup.Comp.StaticSundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
 
-        foreach (var (uid, xform) in state.Item1)
+        foreach (var (uid, xform) in list) // Mono - WizDen #46774
         {
-            processed.Add(uid);
             ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
         }
 
@@ -374,16 +374,26 @@ public sealed partial class ExplosionSystem
         if (xform.ParentUid == state.LookupOwner)
         {
             // parented directly to the map, use local position
+            // Mono Start - WizDen #46774
             if (state.GridBox.Contains(Vector2.Transform(xform.LocalPosition, state.InvSpaceMatrix)))
+            {
+                state.Processed.Add(uid);
                 state.List.Add((uid, xform));
+            }
+            // Mono End
 
             return true;
         }
 
         // finally check if it intersects our tile
         var wpos = state.System.GetWorldPosition(xform);
+        // Mono Start - WizDen #46774
         if (state.GridBox.Contains(Vector2.Transform(wpos, state.InvSpaceMatrix)))
+        {
+            state.Processed.Add(uid);
             state.List.Add((uid, xform));
+        }
+        // Mono End
 
         return true;
     }
@@ -479,9 +489,15 @@ public sealed partial class ExplosionSystem
                 }
 
                 // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
-                _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true, ignoreGlobalModifiers: true,
+                // Mono Start
+                var origin = _activeExplosion?.Instigator;
+                if (origin != null && (!TryComp<Content.Server.Salvage.DistrictTargetComponent>(entity, out var target) ||
+                    target.Order != Content.Shared.Salvage.Expeditions.DistrictOrders.Jammer))
+                    origin = null;
+                _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true, ignoreGlobalModifiers: true, origin: origin,
                 // Mono: Explosion flag for plate protection
-                originFlag: DamageableSystem.DamageOriginFlag.Explosion);
+                    originFlag: DamageableSystem.DamageOriginFlag.Explosion);
+                // Mono End
 
             }
         }
@@ -599,6 +615,8 @@ sealed class Explosion
         ///     The actual grid that this corresponds to. If null, this implies space.
         /// </summary>
         public Entity<MapGridComponent>? MapGrid;
+
+        public float TileBreakScale; // Mono
     }
 
     private readonly List<ExplosionData> _explosionData = new();
@@ -652,6 +670,7 @@ sealed class Explosion
     private Entity<BroadphaseComponent> _currentLookup = default!;
     private Entity<MapGridComponent>? _currentGrid;
     private float _currentIntensity;
+    private float _currentFloorIntensity; // Mono
     private float _currentThrowForce;
     private List<Vector2i>.Enumerator _currentEnumerator;
     private int _currentDataIndex;
@@ -697,6 +716,7 @@ sealed class Explosion
     public readonly EntityUid VisualEnt;
 
     public readonly EntityUid? Cause;
+    public EntityUid? Instigator; // Mono
 
     /// <summary>
     ///     Initialize a new instance for processing
@@ -761,6 +781,11 @@ sealed class Explosion
                 TileLists = grid.TileLists,
                 Lookup = (grid.Grid, entMan.GetComponent<BroadphaseComponent>(grid.Grid)),
                 MapGrid = grid.Grid,
+                // Mono Start
+                TileBreakScale = entMan.TryGetComponent<GridExplosionResistanceComponent>(grid.Grid.Owner, out var resistance)
+                    ? resistance.TileBreakScale
+                    : 1f,
+                // Mono End
             });
         }
 
@@ -809,6 +834,7 @@ sealed class Explosion
                 _currentEnumerator = tileList.GetEnumerator();
                 _currentLookup = _explosionData[_currentDataIndex].Lookup;
                 _currentGrid = _explosionData[_currentDataIndex].MapGrid;
+                _currentFloorIntensity = _currentIntensity * _tileBreakScale * _explosionData[_currentDataIndex].TileBreakScale; // Mono
                 _currentDataIndex++;
 
                 // sanity checks, in case something changed while the explosion was being processed over several ticks.
@@ -894,7 +920,7 @@ sealed class Explosion
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
-                    _system.DamageFloorTile(tileRef, _currentIntensity * _tileBreakScale, _maxTileBreak, _canCreateVacuum, tileUpdateList, ExplosionType);
+                    _system.DamageFloorTile(tileRef, _currentFloorIntensity, _maxTileBreak, _canCreateVacuum, tileUpdateList, ExplosionType); // Mono
             }
             else
             {
@@ -952,4 +978,5 @@ public sealed class QueuedExplosion
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public EntityUid? Instigator; // Mono
 }

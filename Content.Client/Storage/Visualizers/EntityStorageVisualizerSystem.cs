@@ -1,9 +1,11 @@
 using Content.Shared.Storage;
+using Content.Shared.SprayPainter; // Mono
 using Robust.Client.GameObjects;
 
 namespace Content.Client.Storage.Visualizers;
 
-public sealed class EntityStorageVisualizerSystem : VisualizerSystem<EntityStorageVisualsComponent>
+// Mono
+public sealed partial class EntityStorageVisualizerSystem : VisualizerSystem<EntityStorageVisualsComponent>
 {
     public override void Initialize()
     {
@@ -23,53 +25,32 @@ public sealed class EntityStorageVisualizerSystem : VisualizerSystem<EntityStora
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;
 
-        sprite.LayerSetState(StorageVisualLayers.Base, comp.StateBaseClosed);
+        SpriteSystem.LayerSetRsiState((uid, sprite), StorageVisualLayers.Base, comp.StateBaseClosed);
     }
 
     protected override void OnAppearanceChange(EntityUid uid, EntityStorageVisualsComponent comp, ref AppearanceChangeEvent args)
     {
         if (args.Sprite == null
-        || !AppearanceSystem.TryGetData<bool>(uid, StorageVisuals.Open, out var open, args.Component))
+            || !AppearanceSystem.TryGetData<bool>(uid, StorageVisuals.Open, out var open, args.Component)
+            || !SpriteSystem.LayerMapTryGet((uid, args.Sprite), StorageVisualLayers.Door, out var door, false))
             return;
 
+        var visuals = AppearanceSystem.TryGetData<string>(uid, SprayPaintVisuals.Style, out var style, args.Component)
+            ? ApplyPaint((uid, args.Sprite), comp, style)
+            : comp;
+
         // Open/Closed state for the storage entity.
-        if (args.Sprite.LayerMapTryGet(StorageVisualLayers.Door, out _))
-        {
-            if (open)
-            {
-                if (comp.OpenDrawDepth != null)
-                    args.Sprite.DrawDepth = comp.OpenDrawDepth.Value;
+        if ((open ? comp.OpenDrawDepth : comp.ClosedDrawDepth) is { } depth)
+            SpriteSystem.SetDrawDepth((uid, args.Sprite), depth);
 
-                if (comp.StateDoorOpen != null)
-                {
-                    args.Sprite.LayerSetState(StorageVisualLayers.Door, comp.StateDoorOpen);
-                    args.Sprite.LayerSetVisible(StorageVisualLayers.Door, true);
-                }
-                else
-                {
-                    args.Sprite.LayerSetVisible(StorageVisualLayers.Door, false);
-                }
+        var doorState = open ? visuals.StateDoorOpen : visuals.StateDoorClosed;
+        if (doorState != null)
+            SpriteSystem.LayerSetRsiState((uid, args.Sprite), door, doorState);
+        SpriteSystem.LayerSetVisible((uid, args.Sprite), door, doorState != null);
 
-                if (comp.StateBaseOpen != null)
-                    args.Sprite.LayerSetState(StorageVisualLayers.Base, comp.StateBaseOpen);
-            }
-            else
-            {
-                if (comp.ClosedDrawDepth != null)
-                    args.Sprite.DrawDepth = comp.ClosedDrawDepth.Value;
-
-                if (comp.StateDoorClosed != null)
-                {
-                    args.Sprite.LayerSetState(StorageVisualLayers.Door, comp.StateDoorClosed);
-                    args.Sprite.LayerSetVisible(StorageVisualLayers.Door, true);
-                }
-                else
-                    args.Sprite.LayerSetVisible(StorageVisualLayers.Door, false);
-
-                if (comp.StateBaseClosed != null)
-                    args.Sprite.LayerSetState(StorageVisualLayers.Base, comp.StateBaseClosed);
-            }
-        }
+        var baseState = open ? visuals.StateBaseOpen ?? visuals.StateBaseClosed : visuals.StateBaseClosed;
+        if (baseState != null)
+            SpriteSystem.LayerSetRsiState((uid, args.Sprite), StorageVisualLayers.Base, baseState);
     }
 }
 

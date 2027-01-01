@@ -2,9 +2,10 @@
                       xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       Title="Join Game"
-                      SetSize="800 600">
+                      SetSize="800 900">
 
     <BoxContainer Orientation="Vertical">
+        <Button Name="ForfeitButton" Visible="False" Margin="6 4" />
         <PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="6 6 6 6">
             <PanelContainer.PanelOverride>
                 <graphics:StyleBoxFlat BorderThickness="3" BorderColor="#35434d" BackgroundColor="#141414"/>

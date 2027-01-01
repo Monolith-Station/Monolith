@@ -42,12 +42,16 @@ public sealed class GiveBlipsEvent : EntityEventArgs
     /// </summary>
     public readonly List<HitscanNetData> HitscanLines;
 
+    public List<RadarHullHit> HullHits;
+
     public GiveBlipsEvent(
         List<BlipConfig> configPalette,
         List<BlipNetData> blips,
         List<MissileVectorNetData> missiles,
-        List<HitscanNetData> hitscans)
+        List<HitscanNetData> hitscans,
+        List<RadarHullHit> hullHits)
     {
+        HullHits = hullHits;
         ConfigPalette = configPalette;
         Blips = blips;
         Missiles = missiles;
@@ -66,15 +70,16 @@ public sealed class RequestBlipsEvent : EntityEventArgs
 }
 
 [Serializable, NetSerializable]
-public sealed class BlipRemovalEvent : EntityEventArgs
-{
-    public NetEntity NetBlipUid { get; set; }
+public record struct RemovedBlip(NetEntity Uid, bool Destroyed);
 
-    public BlipRemovalEvent(NetEntity netBlipUid)
-    {
-        NetBlipUid = netBlipUid;
-    }
+[Serializable, NetSerializable]
+public sealed class BlipRemovalEvent(RemovedBlip[] removals) : EntityEventArgs
+{
+    public RemovedBlip[] Removals = removals;
 }
+
+[Serializable, NetSerializable]
+public record struct RadarHullHit(NetEntity Grid, Vector2 Position, TimeSpan Time, byte Strength, byte? PenetrationAngle);
 
 [Serializable, NetSerializable]
 public record struct BlipNetData

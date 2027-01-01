@@ -1,3 +1,4 @@
+using Content.Server._Mono.GridClaimer;
 using Content.Server.Cargo.Systems;
 using Content.Server.Power.Components;
 using Content.Shared._Mono.CCVar;
@@ -61,6 +62,7 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
         if (HasComp<MapComponent>(uid) // if we're a planetmap ignore
             || HasComp<MapGridComponent>(parent) // do not delete anything on planetmaps either
             || _immuneQuery.HasComp(uid)
+            || TryComp<ClaimableGridComponent>(uid, out var claim) && claim.Claimed
             || !state.IgnoreIFF && TryComp<IFFComponent>(uid, out var iff) && (iff.Flags & IFFFlags.HideLabel) == 0 // delete only if IFF off
             || _cleanup.HasNearbyPlayers(xform.Coordinates, state.DistanceOverride ?? _maxDistance * scale * scale) // square it
             || !state.IgnorePowered && HasPoweredAPC((uid, xform)) // don't delete if it has powered APCs

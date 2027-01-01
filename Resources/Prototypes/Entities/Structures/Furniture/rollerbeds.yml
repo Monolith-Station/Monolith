@@ -4,6 +4,9 @@
   name: rollerbed
   description: Used to carry patients around without damaging them.
   components:
+    - type: Tag #Mono
+      tags:
+      - RollerBedTag
     - type: Transform
       noRot: true
     - type: Item

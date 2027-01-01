@@ -319,7 +319,7 @@
   - type: SuitSensor
     controlsLocked: true
     randomMode: false
-    mode: SensorCords
+    mode: SensorCoordinates # Monolith: Typo fix
   - type: Tag
     tags:
     - ClothMade

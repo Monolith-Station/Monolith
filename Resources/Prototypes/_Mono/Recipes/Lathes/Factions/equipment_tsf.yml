@@ -43,3 +43,15 @@
   id: ClothingOuterHardsuitM92XTsf
   parent: MonoHardsuitT3TsfRecipe
   result: ClothingOuterHardsuitNfsdExperimental
+
+- type: latheRecipe
+  id: HoloprojectorFieldTSF
+  result: HoloprojectorFieldTSF
+  completeTime: 10
+  categories:
+  - FactionEquipment
+  materials:
+    Steel: 1500
+    Plasteel: 6500
+    Plastic: 800
+    Plasma: 4000

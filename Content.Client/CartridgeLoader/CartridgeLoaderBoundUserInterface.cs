@@ -40,28 +40,28 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
 
         var activeUI = _entManager.GetEntity(loaderUiState.ActiveUI);
 
-        _activeProgram = activeUI;
-
-        var ui = RetrieveCartridgeUI(activeUI);
-        var comp = RetrieveCartridgeComponent(activeUI);
-        var control = ui?.GetUIFragmentRoot();
-
+        // Mono
+        var ui = EntMan.GetComponentOrNull<UIFragmentComponent>(activeUI)?.Ui;
         //Prevent the same UI fragment from getting disposed and attached multiple times
-        if (_activeUiFragment?.GetType() == control?.GetType())
+        if (_activeProgram == activeUI && _activeCartridgeUI == ui && _activeUiFragment != null)
             return;
 
         if (_activeUiFragment is not null)
-            DetachCartridgeUI(_activeUiFragment);
-
-        if (control is not null && _activeProgram.HasValue)
         {
-            AttachCartridgeUI(control, Loc.GetString(comp?.ProgramName ?? "default-program-name"));
-            SendCartridgeUiReadyEvent(_activeProgram.Value);
+            DetachCartridgeUI(_activeUiFragment);
+            _activeUiFragment.Dispose();
         }
 
+        _activeProgram = activeUI;
         _activeCartridgeUI = ui;
-        _activeUiFragment?.Dispose();
-        _activeUiFragment = control;
+        ui?.Setup(this, activeUI);
+        _activeUiFragment = ui?.GetUIFragmentRoot();
+        if (_activeUiFragment != null && activeUI.HasValue)
+        {
+            var comp = RetrieveCartridgeComponent(activeUI);
+            AttachCartridgeUI(_activeUiFragment, Loc.GetString(comp?.ProgramName ?? "default-program-name"));
+            SendCartridgeUiReadyEvent(activeUI.Value);
+        }
     }
 
     protected void ActivateCartridge(EntityUid cartridgeUid)
@@ -134,12 +134,5 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
     {
         var message = new CartridgeLoaderUiMessage(_entManager.GetNetEntity(cartridgeUid), CartridgeUiMessageAction.UIReady);
         SendMessage(message);
-    }
-
-    private UIFragment? RetrieveCartridgeUI(EntityUid? cartridgeUid)
-    {
-        var component = EntMan.GetComponentOrNull<UIFragmentComponent>(cartridgeUid);
-        component?.Ui?.Setup(this, cartridgeUid);
-        return component?.Ui;
     }
 }

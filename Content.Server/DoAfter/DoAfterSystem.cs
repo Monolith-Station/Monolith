@@ -3,8 +3,9 @@ using JetBrains.Annotations;
 
 namespace Content.Server.DoAfter;
 
+// Mono
 [UsedImplicitly]
-public sealed class DoAfterSystem : SharedDoAfterSystem
+public sealed partial class DoAfterSystem : SharedDoAfterSystem
 {
 
 }

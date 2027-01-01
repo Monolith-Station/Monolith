@@ -1,4 +1,5 @@
 using Content.Client.Overlays;
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared._White.Overlays;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -11,7 +12,6 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
     [Dependency] private IOverlayManager _overlayMan = default!;
 
     private ThermalVisionOverlay _thermalOverlay = default!;
-    private BaseSwitchableOverlay<ThermalVisionComponent> _overlay = default!;
 
     public override void Initialize()
     {
@@ -20,8 +20,16 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
         SubscribeLocalEvent<ThermalVisionComponent, SwitchableOverlayToggledEvent>(OnToggle);
 
         _thermalOverlay = new ThermalVisionOverlay();
-        _overlay = new BaseSwitchableOverlay<ThermalVisionComponent>();
     }
+
+    // Mono Start
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _overlayMan.RemoveOverlay(_thermalOverlay);
+        _thermalOverlay.Dispose();
+    }
+    // Mono End
 
     protected override void OnRefreshComponentHud(Entity<ThermalVisionComponent> ent,
         ref RefreshEquipmentHudEvent<ThermalVisionComponent> args)
@@ -42,11 +50,11 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
         RefreshOverlay();
     }
 
+    // Mono Start
     protected override void UpdateInternal(RefreshEquipmentHudEvent<ThermalVisionComponent> args)
     {
         base.UpdateInternal(args);
         ThermalVisionComponent? tvComp = null;
-        var lightRadius = 0f;
         foreach (var comp in args.Components)
         {
             if (!comp.IsActive && (comp.PulseTime <= 0f || comp.PulseAccumulator >= comp.PulseTime))
@@ -58,55 +66,41 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
                 tvComp = comp;
             else if (tvComp.DrawOverlay == comp.DrawOverlay && tvComp.PulseTime > 0f && comp.PulseTime <= 0f)
                 tvComp = comp;
-
-            lightRadius = MathF.Max(lightRadius, comp.LightRadius);
         }
 
-        UpdateThermalOverlay(tvComp, lightRadius);
-        UpdateOverlay(tvComp);
+        UpdateThermalOverlay(tvComp);
     }
 
     protected override void DeactivateInternal()
     {
         base.DeactivateInternal();
 
-        _thermalOverlay.ResetLight(false);
-        UpdateOverlay(null);
-        UpdateThermalOverlay(null, 0f);
+        UpdateThermalOverlay(null);
     }
 
-    private void UpdateThermalOverlay(ThermalVisionComponent? comp, float lightRadius)
+    private void UpdateThermalOverlay(ThermalVisionComponent? comp)
     {
-        _thermalOverlay.LightRadius = lightRadius;
         _thermalOverlay.Comp = comp;
 
-        switch (comp)
-        {
-            case not null when !_overlayMan.HasOverlay<ThermalVisionOverlay>():
-                _overlayMan.AddOverlay(_thermalOverlay);
-                break;
-            case null:
-                _overlayMan.RemoveOverlay(_thermalOverlay);
-                _thermalOverlay.ResetLight();
-                break;
-        }
+        UpdateRegistration();
     }
 
-    private void UpdateOverlay(ThermalVisionComponent? tvComp)
+    internal void SetScope(ThermalScopeComponent? scope, bool whiteHot)
     {
-        _overlay.Comp = tvComp;
+        _thermalOverlay.WhiteHot = whiteHot;
+        if (_thermalOverlay.Scope == scope)
+            return;
 
-        switch (tvComp)
-        {
-            case { DrawOverlay: true } when !_overlayMan.HasOverlay<BaseSwitchableOverlay<ThermalVisionComponent>>():
-                _overlayMan.AddOverlay(_overlay);
-                break;
-            case null or { DrawOverlay: false }:
-                _overlayMan.RemoveOverlay(_overlay);
-                break;
-        }
-
-        // Night vision overlay is prioritized
-        _overlay.IsActive = !_overlayMan.HasOverlay<BaseSwitchableOverlay<WWDPNightVisionComponent>>();
+        _thermalOverlay.Scope = scope;
+        UpdateRegistration();
     }
+
+    private void UpdateRegistration()
+    {
+        if (_thermalOverlay.Comp == null && _thermalOverlay.Scope == null)
+            _overlayMan.RemoveOverlay(_thermalOverlay);
+        else if (!_overlayMan.HasOverlay<ThermalVisionOverlay>())
+            _overlayMan.AddOverlay(_thermalOverlay);
+    }
+    // Mono End
 }

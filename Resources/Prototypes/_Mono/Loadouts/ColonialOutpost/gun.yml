@@ -3,27 +3,38 @@
   name: loadout-group-weapon-civilian
   minLimit: 1
   loadouts:
-  - CaelestinusIrohLoadout
-  - CaelestinusFirestarterLoadout
+  # - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
   - SecurityGuardEnforcerLoadout
   - SecurityGuardDisablerSMGLoadout
   fallbacks:
-  - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
 
 - type: loadoutGroup
   id: SecurityGuardFirearm
   name: loadout-group-weapon
   minLimit: 0
   loadouts:
-  - CaelestinusIrohLoadout
-  - CaelestinusFirestarterLoadout
+  # - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
   - SecurityGuardEnforcerLoadout
-  - CaelestinusLeeEnfieldLoadout
-  - CaelestinusMosinLoadout
-  - CaelestinusSVSLoadout
-  - CaelestinusN2524Loadout
+  subgroups:
+  - CaelestinusFirearm
   fallbacks:
-  - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
+
+- type: loadoutGroup
+  id: CaelestinusFirearm
+  name: loadout-group-weapon
+  minLimit: 0
+  loadouts:
+  - CaelestinusLeeEnfieldLoadout
+  - CaelestinusGarandLoadout
+  - CaelestinusPebbleLoadout
+  - CaelestinusN2524Loadout
+  - CaelestinusFirestarterLoadout
+  fallbacks:
+  - CaelestinusLeeEnfieldLoadout
 
 - type: loadoutGroup
   id: SecurityGuardPistol
@@ -38,13 +49,24 @@
 - type: loadoutGroup
   id: SecurityGuardAmmo
   name: loadout-group-magazine
-  minLimit: 1
+  minLimit: 0
   loadouts:
   - SecurityGuardBeanbagAmmoLoadout #Beanbag
-  - Caelestinus556x45mmAmmoLoadout # iroh
+  # - Caelestinus556x45mmAmmoLoadout # iroh
   - Caelestinus46x30mmAmmoLoadout # Firestarter
-  - Faction762x51mmAmmoLoadout # Enfield
-  - Faction762x54mmRAmmoLoadout # Mosin / SVS
-  - FactionMagnum357Loadout # N2524 
+  subgroups:
+  - CaelestinusAmmo
   fallbacks:
-  - Caelestinus556x45mmAmmoLoadout
+  - Caelestinus46x30mmAmmoLoadout
+
+- type: loadoutGroup
+  id: CaelestinusAmmo
+  name: loadout-group-magazine
+  minLimit: 0
+  loadouts:
+  - Faction762x51mmAmmoLoadout # Enfield
+  - Faction762x54mmRAmmoLoadout # Garand
+  - FactionMagnum357Loadout # N2524
+  - Caelestinus46x30mmAmmoLoadout # Firestarter
+  fallbacks:
+  - Faction762x51mmAmmoLoadout

@@ -7240,47 +7240,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 24.5,11.5
       parent: 2
-- proto: ShieldGeneratorSmall
-  entities:
-  - uid: 1100
-    components:
-    - type: Transform
-      pos: -7.5,3.5
-      parent: 2
-    - type: Fixtures
-      fixtures:
-        fix1:
-          shape: !type:PolygonShape
-            radius: 0.01
-            vertices:
-            - -0.45,-0.45
-            - 0.45,-0.45
-            - 0.45,0.45
-            - -0.45,0.45
-          mask:
-          - Impassable
-          - TableLayer
-          - LowImpassable
-          layer:
-          - TableLayer
-          - LowImpassable
-          density: 60
-          hard: True
-          restitution: 0
-          friction: 0.4
-        ShieldFixture:
-          shape: !type:PhysShapeCircle
-            radius: 0
-            position: 6.609149,4.6472464
-          mask: []
-          layer:
-          - BulletImpassable
-          density: 1
-          hard: False
-          restitution: 0
-          friction: 0.4
-    - type: ApcPowerReceiver
-      powerLoad: 0
 - proto: ShipRepairDevice
   entities:
   - uid: 1101

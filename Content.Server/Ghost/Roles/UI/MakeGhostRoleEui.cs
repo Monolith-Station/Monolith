@@ -25,7 +25,7 @@ namespace Content.Server.Ghost.Roles.UI
         {
             base.Closed();
 
-            _entManager.System<GhostRoleSystem>().CloseMakeGhostRoleEui(Player);
+            _entManager.System<GhostRoleSystem>().OnMakeGhostRoleClosed(this); // Mono
         }
     }
 }

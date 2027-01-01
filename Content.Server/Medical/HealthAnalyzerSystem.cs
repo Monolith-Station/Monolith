@@ -68,17 +68,17 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             if (component.ScannedEntity is not {} patient)
                 continue;
 
-            if (Deleted(patient))
+            // Mono
+            if (TerminatingOrDeleted(patient) || !HasComp<DamageableComponent>(patient))
             {
                 StopAnalyzingEntity((uid, component), patient);
                 continue;
             }
 
             // Shitmed Change Start
-            if (component.CurrentBodyPart != null
-                && (Deleted(component.CurrentBodyPart)
-                    || TryComp(component.CurrentBodyPart, out BodyPartComponent? bodyPartComponent)
-                    && bodyPartComponent.Body is null))
+            // Mono
+            if (component.CurrentBodyPart is { } part &&
+                (!TryComp<BodyPartComponent>(part, out var bodyPart) || bodyPart.Body != patient))
             {
                 BeginAnalyzingEntity((uid, component), patient, null);
                 continue;
@@ -212,7 +212,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
     /// <param name="args">The message containing the selected part</param>
     private void OnHealthAnalyzerPartSelected(Entity<HealthAnalyzerComponent> healthAnalyzer, ref HealthAnalyzerPartMessage args)
     {
-        if (!TryGetEntity(args.Owner, out var owner))
+        // Mono
+        if (!TryGetEntity(args.Owner, out var owner) || owner != healthAnalyzer.Comp.ScannedEntity)
             return;
 
         if (args.BodyPart == null)
@@ -240,8 +241,12 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         if (!_uiSystem.HasUi(healthAnalyzer, HealthAnalyzerUiKey.Key))
             return;
 
-        if (!HasComp<DamageableComponent>(target))
+        // Mono
+        if (TerminatingOrDeleted(target) || !HasComp<DamageableComponent>(target))
+        {
+            _uiSystem.CloseUi(healthAnalyzer, HealthAnalyzerUiKey.Key);
             return;
+        }
 
         var bodyTemperature = float.NaN;
 

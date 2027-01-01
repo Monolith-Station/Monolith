@@ -522,6 +522,7 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
         if (node.NodeGroup is not PowerNet netQ)
             return;
 
+        var grid = Transform(uid).GridUid; // Mono
         var indexedSources = new Dictionary<EntityUid, PowerMonitoringConsoleEntry>();
         var currentSupply = 0f;
         var currentDemand = 0f;
@@ -535,7 +536,7 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
             currentSupply += powerSupplier.CurrentSupply;
 
-            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice))
+            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice) && Transform(ent).GridUid == grid) // Mono
             {
                 // Combine entities represented by an master into a single entry
                 if (entDevice.IsCollectionMasterOrChild && !entDevice.IsCollectionMaster)
@@ -565,7 +566,7 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
             currentSupply += entBattery.CurrentSupply;
 
-            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice))
+            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice) && Transform(ent).GridUid == grid) // Mono
             {
                 // Combine entities represented by an master into a single entry
                 if (entDevice.IsCollectionMasterOrChild && !entDevice.IsCollectionMaster)
@@ -637,6 +638,7 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
         if (node.NodeGroup is not PowerNet netQ)
             return;
 
+        var grid = Transform(uid).GridUid; // Mono
         var indexedLoads = new Dictionary<EntityUid, PowerMonitoringConsoleEntry>();
         var currentDemand = 0f;
 
@@ -649,7 +651,7 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
             currentDemand += powerConsumer.ReceivedPower;
 
-            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice))
+            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice) && Transform(ent).GridUid == grid) // Mono
             {
                 // Combine entities represented by an master into a single entry
                 if (entDevice.IsCollectionMasterOrChild && !entDevice.IsCollectionMaster)
@@ -679,7 +681,7 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
             currentDemand += battery.CurrentReceiving;
 
-            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice))
+            if (TryComp<PowerMonitoringDeviceComponent>(ent, out var entDevice) && Transform(ent).GridUid == grid) // Mono
             {
                 // Combine entities represented by an master into a single entry
                 if (entDevice.IsCollectionMasterOrChild && !entDevice.IsCollectionMaster)
@@ -921,6 +923,10 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
         foreach (var ent in nodeList)
         {
             var xform = Transform(ent);
+            // Mono
+            if (xform.GridUid != gridUid)
+                continue;
+
             var tile = _sharedMapSystem.GetTileRef(gridUid, grid, xform.Coordinates);
             var gridIndices = tile.GridIndices;
             var chunkOrigin = SharedMapSystem.GetChunkIndices(gridIndices, ChunkSize);

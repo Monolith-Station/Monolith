@@ -8,6 +8,8 @@
   recipeUnlocks:
   - WeaponRifleLecterTSF
   - WeaponSubMachineGunDrozdTSF
+  - WeaponEnergyRevolver
+  - WeaponEmpEmitter
   technologyPrerequisites:
   - UniversalMaterialResearchT1
   position: 2, -12
@@ -25,8 +27,10 @@
   - WeaponRifleMR8CTSF
   #- WeaponLauncherTSFOsiris
   - WeaponLauncherTSFAnubis
-  - WeaponRifleRiversongTSF
-  - WeaponRifleDragonfangTSF
+  #- WeaponRifleRiversongTSF
+  #- WeaponRifleDragonfangTSF
+  - WeaponRevolverMatebaTSF
+  - NavyOfficerSabreTSF
   - WeaponDEWCalico
   - Magazine700Thz
   - AmmoBox700Thz

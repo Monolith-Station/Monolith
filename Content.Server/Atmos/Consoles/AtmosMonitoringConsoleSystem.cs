@@ -351,11 +351,17 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
             chunk = new AtmosPipeChunk(chunkOrigin);
 
         // Remove all stale values for the tile
+        // Mono Start
+        var mask = (ulong)SharedNavMapSystem.AllDirMask << tileIdx * SharedNavMapSystem.Directions;
         foreach (var (index, atmosPipeData) in chunk.AtmosPipeData)
         {
-            var mask = (ulong)SharedNavMapSystem.AllDirMask << tileIdx * SharedNavMapSystem.Directions;
-            chunk.AtmosPipeData[index] = atmosPipeData & ~mask;
+            var remaining = atmosPipeData & ~mask;
+            if (remaining == 0)
+                chunk.AtmosPipeData.Remove(index);
+            else if (remaining != atmosPipeData)
+                chunk.AtmosPipeData[index] = remaining;
         }
+        // Mono End
 
         // Rebuild the tile's pipe data
         foreach (var ent in _sharedMapSystem.GetAnchoredEntities(gridUid, grid, coords))
@@ -404,7 +410,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
 
         foreach ((var id, var node) in nodeContainer.Nodes)
         {
-            if (node is not PipeNode { } pipeNode)
+            if (node is not PipeNode pipeNode || pipeNode.CurrentPipeDirection == PipeDirection.None) // Mono
                 continue;
 
             if (!showAbsentConnections && !pipeNode.ReachableNodes.Any(x => x.Owner != uid))

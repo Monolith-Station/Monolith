@@ -8,12 +8,15 @@ using Robust.Shared.Containers;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared._NF.Clothing.Components;
 using Content.Shared.Clothing;
+using Content.Shared.Standing;
 
 namespace Content.Shared._NF.Clothing.EntitySystems;
 
 public sealed partial class SharedNFMoonBootsSystem : EntitySystem
 {
     [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private ClothingSystem _clothing = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
@@ -29,6 +32,8 @@ public sealed partial class SharedNFMoonBootsSystem : EntitySystem
         SubscribeLocalEvent<NFMoonBootsComponent, ClothingGotUnequippedEvent>(OnGotUnequipped);
         SubscribeLocalEvent<NFMoonBootsComponent, IsWeightlessEvent>(OnIsWeightless);
         SubscribeLocalEvent<NFMoonBootsComponent, InventoryRelayedEvent<IsWeightlessEvent>>(OnIsWeightless);
+        SubscribeLocalEvent<NFMoonBootsComponent, InventoryRelayedEvent<DownedEvent>>(OnDowned);
+        SubscribeLocalEvent<NFMoonBootsComponent, InventoryRelayedEvent<StoodEvent>>(OnStood);
     }
 
     private void OnToggled(Entity<NFMoonBootsComponent> ent, ref ItemToggledEvent args)
@@ -57,8 +62,20 @@ public sealed partial class SharedNFMoonBootsSystem : EntitySystem
         UpdateMoonbootEffects(args.Wearer, ent, _toggle.IsActivated(ent.Owner));
     }
 
+    private void OnDowned(Entity<NFMoonBootsComponent> ent, ref InventoryRelayedEvent<DownedEvent> args)
+    {
+        UpdateMoonbootEffects(args.Owner, ent, false);
+    }
+
+    private void OnStood(Entity<NFMoonBootsComponent> ent, ref InventoryRelayedEvent<StoodEvent> args)
+    {
+        UpdateMoonbootEffects(args.Owner, ent, _toggle.IsActivated(ent.Owner));
+    }
+
     public void UpdateMoonbootEffects(EntityUid user, Entity<NFMoonBootsComponent> ent, bool state)
     {
+        state = state && !_standing.IsDown(user);
+        _gravity.RefreshWeightless(user, state);
         if (state)
             _alerts.ShowAlert(user, ent.Comp.MoonBootsAlert);
         else
@@ -76,6 +93,7 @@ public sealed partial class SharedNFMoonBootsSystem : EntitySystem
 
     private void OnIsWeightless(Entity<NFMoonBootsComponent> ent, ref InventoryRelayedEvent<IsWeightlessEvent> args)
     {
-        OnIsWeightless(ent, ref args.Args);
+        if (!_standing.IsDown(args.Owner))
+            OnIsWeightless(ent, ref args.Args);
     }
 }

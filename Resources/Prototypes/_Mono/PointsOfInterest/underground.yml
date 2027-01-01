@@ -5,8 +5,10 @@
   id: Underground
   parent: [BasePOI, BaseRepairablePOI]
   name: 'Underground Black Market'
-  minimumDistance: 18000
-  maximumDistance: 25000
+  minimumDistance: 0
+  maximumDistance: 5700
+  posX: -3000
+  posY: 18000
   spawnGroup: SyndicateFOB
   gridPath: /Maps/_Mono/POI/underground.yml
   addComponents:
@@ -34,7 +36,7 @@
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
       - type: DeleteNearbyDrones
-        distance: 5000
+        distance: 1200
       - type: JamDeathrattles
         exclusions:
         - DeathRattleImplant
@@ -44,6 +46,10 @@
         - HideLabelAlways # hide all docked ships
       - type: VoiceOverride # The UBM is the entity speaking when it says to "stop any further activity". Lilyflower pointed out that's kind of nonsensical, and I do agree with her so.
         nameOverride: TSF Cargo Monitoring
+      - type: ShipRadarCrossSectionReducedGrid
+      - type: ShipRadarEmissionReductionGrid
+      - type: MaximumDetectionRange
+        range: 3000
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Underground Black Market'

@@ -81,6 +81,7 @@
   - type: ClothingSpeedModifier
     walkModifier: 1.10 #PVS isn't too much of an issue when you are blind...
     sprintModifier: 1.10
+    standing: true # Mono
   - type: StaticPrice
     price: 3000
 

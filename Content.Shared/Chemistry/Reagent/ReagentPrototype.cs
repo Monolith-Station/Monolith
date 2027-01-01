@@ -101,6 +101,12 @@ namespace Content.Shared.Chemistry.Reagent
         public bool MetamorphicChangeColor { get; private set; } = true;
 
         /// <summary>
+        /// Mono - If false, reagent will be put back into the puddle after slip on puddle.
+        /// </summary>
+        [DataField]
+        public bool SticksToSkin = true;
+
+        /// <summary>
         /// If not null, makes something slippery. Also defines slippery interactions like stun time and launch mult.
         /// </summary>
         [DataField]

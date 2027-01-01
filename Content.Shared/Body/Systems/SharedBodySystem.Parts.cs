@@ -1,5 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+// Mono Start
+using Content.Shared._Mono.Body;
+using Content.Shared._Shitmed.Body.Organ;
+// Mono End
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Organ;
@@ -20,12 +24,17 @@ using Content.Shared.Random;
 
 // Mono
 using Content.Shared._White.Standing;
+using Content.Shared.Buckle.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Standing;
 
 namespace Content.Shared.Body.Systems;
 
 public partial class SharedBodySystem
 {
     [Dependency] private RandomHelperSystem _randomHelper = default!; // Shitmed Change
+    // Mono
+    [Dependency] private SharedHandsSystem _fallHands = default!;
 
     private void InitializeParts()
     {
@@ -34,6 +43,7 @@ public partial class SharedBodySystem
         // If you modify this also see the Body partial for root parts.
         SubscribeLocalEvent<BodyPartComponent, EntInsertedIntoContainerMessage>(OnBodyPartInserted);
         SubscribeLocalEvent<BodyPartComponent, EntRemovedFromContainerMessage>(OnBodyPartRemoved);
+        SubscribeLocalEvent<BodyComponent, UnbuckledEvent>(OnBodyUnbuckled); // Mono
 
         // Shitmed Change Start
         SubscribeLocalEvent<BodyPartComponent, MapInitEvent>(OnMapInit);
@@ -293,8 +303,13 @@ public partial class SharedBodySystem
 
                 Dirty(organ, organComp);
 
+                var updateAugment = organComp.Enabled && organComp.OnAdd != null && HasComp<AugmentationComponent>(organ); // Mono
                 if (organComp.Body is { Valid: true } oldBodyUid)
                 {
+                    // Mono Start
+                    if (updateAugment)
+                        RaiseLocalEvent(organ, new OrganComponentsModifyEvent(oldBodyUid, false));
+                    // Mono End
                     var removedEv = new OrganRemovedFromBodyEvent(oldBodyUid, ent);
                     RaiseLocalEvent(organ, ref removedEv);
                 }
@@ -304,6 +319,10 @@ public partial class SharedBodySystem
                 {
                     var addedEv = new OrganAddedToBodyEvent(bodyUid.Value, ent);
                     RaiseLocalEvent(organ, ref addedEv);
+                    // Mono Start
+                    if (updateAugment)
+                        RaiseLocalEvent(organ, new OrganComponentsModifyEvent(bodyUid.Value, true));
+                    // Mono End
                 }
             }
         }
@@ -377,6 +396,14 @@ public partial class SharedBodySystem
         }
     }
 
+    // Mono
+    private void OnBodyUnbuckled(Entity<BodyComponent> ent, ref UnbuckledEvent args)
+    {
+        if (!_timing.ApplyingState && ent.Comp.RequiredLegs > 0 && ent.Comp.LegEntities.Count == 0)
+            Standing.Down(ent, playSound: false);
+    }
+
+    // Mono
     private void RemoveLeg(Entity<BodyPartComponent> legEnt, Entity<BodyComponent?> bodyEnt)
     {
         if (!Resolve(bodyEnt, ref bodyEnt.Comp, logMissing: false))
@@ -387,8 +414,13 @@ public partial class SharedBodySystem
             bodyEnt.Comp.LegEntities.Remove(legEnt);
             UpdateMovementSpeed(bodyEnt);
             Dirty(bodyEnt, bodyEnt.Comp);
-            if (bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0) // Mono
-                Standing.Down(bodyEnt); // Shitmed Change
+            if (_timing.ApplyingState || bodyEnt.Comp.LegEntities.Count != 0 || bodyEnt.Comp.RequiredLegs <= 0 ||
+                !TryComp<StandingStateComponent>(bodyEnt, out var standing))
+                return;
+
+            var wasStanding = standing.Standing;
+            if (Standing.Down(bodyEnt, standingState: standing) && wasStanding) // Shitmed Change
+                _fallHands.DropHandItems(bodyEnt);
         }
     }
 

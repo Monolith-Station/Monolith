@@ -334,7 +334,7 @@ namespace Content.Client.Atmos.UI
                 // Add to the table
                 tableKey.AddChild(new Label
                 {
-                    Text = Loc.GetString(gas.Name)
+                    Text = gas.Name // Mono
                 });
                 tableVal.AddChild(new Label
                 {

@@ -38,6 +38,7 @@ ui-options-combat-music-volume = Combat Music volume:
 ui-options-combat-music-windup = Combat Music activation time:
 ui-options-combat-music-winddown = Combat Music deactivation time:
 ui-options-combat-music-sec-format = { $value } sec
+ui-options-max-concurrent = Max concurrent audio playing:
 ui-options-lobby-music = Lobby & Round-end Music
 ui-options-restart-sounds = Round Restart Sounds
 ui-options-event-music = Event Music
@@ -253,6 +254,7 @@ ui-options-function-shuttle-strafe-down = Strafe down
 ui-options-function-shuttle-rotate-left = Rotate left
 ui-options-function-shuttle-rotate-right = Rotate right
 ui-options-function-shuttle-brake = Brake
+ui-options-function-rotate-shield = Rotate Shield
 
 ## Network menu
 

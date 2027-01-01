@@ -2,7 +2,7 @@
   parent: [BaseItem, RecyclableItemDeviceSmall] # Frontier: added RecyclableItemDeviceSmall
   id: SprayPainter
   name: spray painter
-  description: A spray painter for painting airlocks and pipes.
+  description: Paints airlocks, pipes, storage containers, canisters and floor markings. Use the alternative action to cycle floor modes. # Mono
   components:
   - type: Sprite
     sprite: Objects/Tools/spray_painter.rsi
@@ -15,7 +15,16 @@
     interfaces:
       enum.SprayPainterUiKey.Key:
         type: SprayPainterBoundUserInterface
+  # Mono
   - type: SprayPainter
+    decalModeSound:
+      path: /Audio/Machines/quickbeep.ogg
+    decalRadius: 0.75
+    decalDelay: 0.5
+    airlockCost: 3
+    pipeCost: 1
+    decalCost: 1
+    freshPaintDuration: 900
     colorPalette:
       red: '#FF1212FF'
       yellow: '#B3A234FF'
@@ -30,5 +39,18 @@
       distro: '#0055cc'
       air: '#03fcd3'
       mix: '#947507'
+      oxygen: '#2887E8'
+      nitrogen: '#CC3333'
+      plasma: '#FF00FF'
+      tritium: '#13FF4B'
+      frezon: '#A7ECFF'
+      n2o: '#FF7272'
+      ammonia: '#672196'
+      water-vapor: '#C3C3C3'
+      co2: '#545454'
+      bz: '#9370DB'
+      healium: '#8B0000'
+      nitrium: '#B76F0E'
+      pluoxium: '#4359A1'
   - type: StaticPrice
     price: 20 # Frontier 40<20

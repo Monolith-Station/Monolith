@@ -5,7 +5,8 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
-using Content.Shared._NF.Bank.Components; // Frontier
+using Content.Shared._NF.Bank.Components;
+using Content.Shared.Mind; // Frontier
 
 namespace Content.Shared.VendingMachines
 {
@@ -72,6 +73,9 @@ namespace Content.Shared.VendingMachines
 
         [DataField, AutoNetworkedField]
         public Dictionary<string, VendingMachineInventoryEntry> ContrabandInventory = new();
+
+        [DataField]
+        public Dictionary<string, VendingMachineLotData> LotData = new(); // Mono
 
         [DataField, AutoNetworkedField]
         public bool Contraband;
@@ -230,6 +234,20 @@ namespace Content.Shared.VendingMachines
         /// </summary>
         [DataField]
         public bool RequiresCash = false;
+
+        /// <summary>
+        /// Mono: Allow adding custom inventory entries.
+        /// </summary>
+        [DataField]
+        public bool CanAddEntries = false;
+
+        /// <summary>
+        /// Mono
+        /// </summary>
+        [DataField]
+        public string Container = "vending_storage";
+
+        public string? NextLotToRemove; // Mono
     }
 
     [Serializable, NetSerializable]
@@ -241,11 +259,28 @@ namespace Content.Shared.VendingMachines
         public string ID;
         [ViewVariables(VVAccess.ReadWrite)]
         public uint Amount;
+        [ViewVariables(VVAccess.ReadWrite)]
+        public int? Price; // Mono
         public VendingMachineInventoryEntry(InventoryType type, string id, uint amount)
         {
             Type = type;
             ID = id;
             Amount = amount;
+        }
+    }
+
+    public sealed class VendingMachineLotData
+    {
+        [ViewVariables(VVAccess.ReadWrite)]
+        public EntityUid LotOwner;
+
+        [ViewVariables(VVAccess.ReadWrite)]
+        public List<EntityUid> LotEntities = new();
+
+        public VendingMachineLotData(EntityUid lotOwner, List<EntityUid> lotEntities)
+        {
+            LotOwner = lotOwner;
+            LotEntities = lotEntities;
         }
     }
 

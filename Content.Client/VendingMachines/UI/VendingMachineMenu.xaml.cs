@@ -125,7 +125,7 @@ namespace Content.Client.VendingMachines.UI
                 }
 
                 var itemName = Identity.Name(dummy, _entityManager);
-                var cost = 0; // mono
+                var cost = 0;
                 if (requiresCash) // frontier
                     cost = GetPrice(entry, prototype, priceModifier);
 
@@ -163,6 +163,10 @@ namespace Content.Client.VendingMachines.UI
             // determined dynamically by their contents/inventory), it then falls back to the default mystery
             // hardcoded value of 20xMarketModifier.
             var cost = 20;
+
+            if (entry.Price is { } itemPrice)
+                return itemPrice; // Not applying modifiers there.
+
             if (prototype != null && prototype.TryGetComponent<StaticPriceComponent>(out var priceComponent, _entityManager.ComponentFactory))
             {
                 if (priceComponent.Price != 0)

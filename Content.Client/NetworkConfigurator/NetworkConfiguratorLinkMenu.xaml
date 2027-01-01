@@ -22,6 +22,12 @@
                 </BoxContainer>
             </ScrollContainer>
         </Control>
+        <!-- Mono Start -->
+        <BoxContainer Name="RowActions" Visible="False" Margin="12 4 12 0">
+            <Button Name="LinkRow" HorizontalExpand="True"/>
+            <Button Name="LinkColumn" HorizontalExpand="True"/>
+        </BoxContainer>
+        <!-- Mono End -->
         <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="12 4">
             <BoxContainer Orientation="Horizontal">
                 <Button Name="ButtonClear" SetHeight="32" StyleClasses="OpenRight" Text="{Loc signal-port-selector-menu-clear}"/>

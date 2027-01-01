@@ -19,7 +19,7 @@ public sealed partial class WWDPNightVisionSystem : EquipmentHudSystem<WWDPNight
 
         SubscribeLocalEvent<WWDPNightVisionComponent, SwitchableOverlayToggledEvent>(OnToggle);
 
-        _overlay = new BaseSwitchableOverlay<WWDPNightVisionComponent>();
+        _overlay = new BaseSwitchableOverlay<WWDPNightVisionComponent> { ZIndex = -2 }; // Mono
     }
 
     protected override void OnRefreshComponentHud(Entity<WWDPNightVisionComponent> ent,
@@ -98,8 +98,5 @@ public sealed partial class WWDPNightVisionSystem : EquipmentHudSystem<WWDPNight
                 _overlayMan.RemoveOverlay(_overlay);
                 break;
         }
-
-        if (_overlayMan.TryGetOverlay<BaseSwitchableOverlay<ThermalVisionComponent>>(out var overlay))
-            overlay.IsActive = nvComp == null;
     }
 }

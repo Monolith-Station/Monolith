@@ -77,7 +77,7 @@
     stateAlertDict:
       Alive: BorgHealth
       Dead: BorgDead
-    showOverlays: false
+    showOverlays: true # Mono
   - type: Stamina
     critThreshold: 120
   - type: Destructible

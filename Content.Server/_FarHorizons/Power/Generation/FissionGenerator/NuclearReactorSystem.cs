@@ -232,6 +232,12 @@ public sealed partial class NuclearReactorSystem : SharedNuclearReactorSystem
             ApplyPrefab(uid, comp);
             comp.ApplyPrefab = false;
         }
+        // Mono
+        else if (comp.RefreshDrydockVolume)
+        {
+            UpdateGasVolume(comp);
+            comp.RefreshDrydockVolume = false;
+        }
 
         _appearance.SetData(uid, ReactorVisuals.Input, inlet.Air.TotalMoles > 20); // Mono - change to total moles
         _appearance.SetData(uid, ReactorVisuals.Output, outlet.Air.TotalMoles > 20); // Mono - change to total moles

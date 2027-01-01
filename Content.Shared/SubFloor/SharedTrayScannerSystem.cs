@@ -36,7 +36,7 @@ public abstract partial class SharedTrayScannerSystem : EntitySystem
 
     private void OnUserGetVis(Entity<TrayScannerUserComponent> ent, ref GetVisMaskEvent args)
     {
-        args.VisibilityMask |= (int)VisibilityFlags.Subfloor;
+        args.VisibilityMask |= (int)VisibilityFlags.AllSubfloor; // Mono
     }
 
     private void OnEquip(EntityUid user)

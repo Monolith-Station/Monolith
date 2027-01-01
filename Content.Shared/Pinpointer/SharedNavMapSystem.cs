@@ -84,7 +84,11 @@ public abstract partial class SharedNavMapSystem : EntitySystem
     public void AddOrUpdateNavMapRegion(EntityUid uid, NavMapComponent component, NetEntity regionOwner, NavMapRegionProperties regionProperties)
     {
         // Check if a new region has been added or an existing one has been altered
-        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties) || oldProperties != regionProperties;
+        // Mono Start
+        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties) ||
+                      oldProperties with { Seeds = regionProperties.Seeds } != regionProperties ||
+                      !SameSeeds(oldProperties.Seeds, regionProperties.Seeds);
+        // Mono End
 
         if (isDirty)
         {
@@ -94,6 +98,22 @@ public abstract partial class SharedNavMapSystem : EntitySystem
                 Dirty(uid, component);
         }
     }
+
+    // Mono Start
+    private static bool SameSeeds(HashSet<Vector2i> previous, HashSet<Vector2i> current)
+    {
+        if (previous.Count != current.Count)
+            return false;
+
+        var seeds = previous.GetEnumerator();
+        foreach (var tile in current)
+        {
+            if (!seeds.MoveNext() || seeds.Current != tile)
+                return false;
+        }
+        return true;
+    }
+    // Mono End
 
     public void RemoveNavMapRegion(EntityUid uid, NavMapComponent component, NetEntity regionOwner)
     {
@@ -155,7 +175,7 @@ public abstract partial class SharedNavMapSystem : EntitySystem
         chunks = new();
         foreach (var (origin, chunk) in component.Chunks)
         {
-            if (chunk.LastUpdate < args.FromTick)
+            if (chunk.LastUpdate <= args.FromTick) // Mono
                 continue;
 
             chunks.Add(origin, chunk.TileData);
@@ -222,21 +242,17 @@ public abstract partial class SharedNavMapSystem : EntitySystem
             }
         }
 
+        // Mono: WizDen #47011
         public NavMapState CreateNewFullState(NavMapState state)
         {
-            var chunks = new Dictionary<Vector2i, int[]>(state.Chunks.Count);
-
-            foreach (var (index, data) in state.Chunks)
+            var chunks = new Dictionary<Vector2i, int[]>(AllChunks.Count);
+            foreach (var index in AllChunks)
             {
-                if (!AllChunks!.Contains(index))
+                if (!ModifiedChunks.TryGetValue(index, out var data) && !state.Chunks.TryGetValue(index, out data))
                     continue;
 
-                var newData = chunks[index] = new int[ArraySize];
-
-                if (ModifiedChunks.TryGetValue(index, out var updatedData))
-                    Array.Copy(newData, updatedData, ArraySize);
-                else
-                    Array.Copy(newData, data, ArraySize);
+                var copy = chunks[index] = new int[data.Length];
+                Array.Copy(data, copy, data.Length);
             }
 
             return new NavMapState(chunks, new(Beacons), new(Regions));

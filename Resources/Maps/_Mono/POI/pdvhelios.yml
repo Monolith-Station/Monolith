@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 295.0.3
+  engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 11/29/2026 10:38:03
+  time: 12/14/2026 20:16:32
   entityCount: 8592
 maps: []
 grids:
@@ -77,6 +77,24 @@ entities:
       name: PDV Helios Fortress
     - type: Transform
       parent: invalid
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: NavMap
+    - type: RadiationGridResistance
+    - type: GasTileOverlay
+    - type: SpreaderGrid
+      spreadQueues:
+        MetalFoam: []
+        Kudzu: []
+        Smoke: []
+        Puddle: []
+        ESTileFire: []
+    - type: ExplosionAirtightGrid
+    - type: DetectionRangeMultiplier
     - type: MapGrid
       chunks:
         -1,-1:
@@ -223,24 +241,781 @@ entities:
           ind: 1,5
           tiles: BQAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: Broadphase
-    - type: Physics
-      linearDamping: 0.05
-      fixedRotation: False
-      bodyType: Dynamic
-      bodyStatus: InAir
-      angularDamping: 0.05
+    - type: GridAtmosphere
+      version: 2
+      data:
+        uniqueMixes:
+        - temperature: 293.15
+          volume: 2500
+          moles:
+            Oxygen: 21.824879
+            Nitrogen: 82.10312
+        - volume: 2500
+          moles: {}
+          immutable: True
+        - temperature: 293.15
+          volume: 2500
+          moles: {}
+        - temperature: 293.15
+          volume: 2500
+          moles:
+            Oxygen: 21.6852
+            Nitrogen: 81.57766
+        - temperature: 235
+          volume: 2500
+          moles:
+            Oxygen: 27.225372
+            Nitrogen: 102.419266
+        tiles:
+          -4,-4:
+            0: 13111
+          -4,-5:
+            0: 13107
+          -4,-3:
+            0: 30515
+            1: 128
+          -5,-4:
+            0: 32768
+          -4,-2:
+            0: 65399
+          -4,-1:
+            0: 4095
+          -4,0:
+            0: 61694
+          -3,-2:
+            1: 16
+          -3,-1:
+            0: 16
+            2: 49152
+          -3,0:
+            0: 64529
+          -2,-1:
+            2: 30208
+            1: 256
+          -2,0:
+            2: 7
+            0: 58880
+          -1,-1:
+            2: 1
+            1: 16
+            0: 52940
+          -1,0:
+            0: 65518
+          0,-1:
+            0: 65399
+          0,0:
+            0: 32631
+          1,-1:
+            2: 52225
+            1: 16
+          1,0:
+            2: 12
+            0: 65280
+          2,-1:
+            1: 256
+            2: 28672
+          2,0:
+            2: 1
+            0: 63232
+          3,-2:
+            1: 16
+            0: 61132
+          3,-1:
+            0: 3838
+          3,0:
+            0: 61695
+          3,-3:
+            1: 32
+            0: 52360
+          3,-4:
+            0: 34956
+          3,-5:
+            0: 34952
+          4,-4:
+            0: 12561
+          4,-3:
+            0: 4369
+          4,-2:
+            0: 4369
+          4,-1:
+            0: 273
+          0,1:
+            0: 65399
+          -1,1:
+            0: 65535
+          0,2:
+            0: 65535
+          -1,2:
+            0: 65535
+          0,3:
+            0: 65459
+          -1,3:
+            0: 43656
+          0,4:
+            0: 61631
+          1,1:
+            0: 65535
+          1,2:
+            0: 63743
+          1,3:
+            0: 56593
+          1,4:
+            0: 61909
+            3: 8
+          2,1:
+            0: 65399
+          2,2:
+            0: 61167
+          2,3:
+            0: 62734
+          2,4:
+            0: 64597
+          3,1:
+            0: 65535
+          3,2:
+            0: 30591
+          3,3:
+            0: 65287
+          3,4:
+            0: 63247
+          4,0:
+            0: 4112
+          4,1:
+            0: 65025
+            2: 8
+          4,2:
+            0: 65518
+          4,3:
+            0: 2799
+          -4,1:
+            0: 65519
+          -4,2:
+            0: 61070
+          -5,2:
+            0: 4068
+          -4,3:
+            0: 47504
+          -5,3:
+            0: 61152
+          -4,4:
+            0: 34867
+          -3,1:
+            0: 65309
+          -3,2:
+            0: 60975
+          -3,3:
+            0: 63344
+          -3,4:
+            0: 65287
+          -2,1:
+            0: 65286
+          -2,2:
+            0: 61167
+          -2,3:
+            0: 65024
+          -2,4:
+            0: 65359
+          -1,4:
+            0: 62346
+          -4,-8:
+            0: 8818
+          -4,-7:
+            0: 9762
+          -4,-6:
+            0: 29490
+          -5,-6:
+            1: 8
+            0: 2048
+          3,-8:
+            0: 35016
+          3,-7:
+            0: 35976
+          3,-6:
+            0: 51336
+          4,-8:
+            0: 16
+          4,-6:
+            0: 4880
+            1: 2
+          4,-5:
+            0: 4369
+          4,4:
+            0: 65518
+          5,1:
+            0: 65518
+          5,2:
+            0: 32767
+          5,3:
+            0: 26231
+          5,0:
+            0: 60928
+          5,4:
+            0: 24678
+          6,2:
+            0: 4095
+          6,1:
+            2: 3814
+            1: 8
+          6,3:
+            1: 32
+            2: 8196
+          6,4:
+            2: 2
+          -7,1:
+            1: 2
+            2: 3820
+          -7,2:
+            0: 3822
+          -7,3:
+            2: 32772
+            1: 128
+          -6,2:
+            0: 53247
+          -7,4:
+            2: 8
+          -6,0:
+            0: 60928
+          -6,1:
+            0: 61166
+          -6,3:
+            0: 52428
+          -6,4:
+            0: 52428
+          -5,1:
+            1: 26208
+          -5,4:
+            0: 25262
+          -4,5:
+            0: 13311
+          -5,5:
+            0: 65294
+          -4,6:
+            0: 29579
+          -5,6:
+            0: 60943
+          -4,7:
+            0: 4979
+            2: 32768
+          -5,7:
+            0: 15246
+          -4,8:
+            0: 53235
+          -3,5:
+            0: 62681
+          -3,6:
+            0: 65535
+          -3,7:
+            0: 60928
+          -3,8:
+            0: 30478
+          -2,6:
+            0: 35100
+          -2,7:
+            0: 65228
+          -2,5:
+            0: 52238
+          -2,8:
+            0: 206
+          -1,5:
+            0: 30479
+          -1,6:
+            0: 61711
+          -1,7:
+            0: 65535
+          -1,8:
+            0: 143
+            2: 1280
+          0,5:
+            0: 61967
+          0,6:
+            0: 54527
+          0,7:
+            0: 57309
+          0,8:
+            0: 61905
+          1,5:
+            0: 52431
+          1,7:
+            0: 26470
+          1,6:
+            1: 32
+            0: 24780
+          2,5:
+            0: 7645
+          2,6:
+            0: 12543
+          2,7:
+            0: 48003
+          2,8:
+            0: 47243
+          3,5:
+            0: 33655
+          3,6:
+            0: 57565
+          3,7:
+            0: 3580
+          3,8:
+            0: 30711
+          4,5:
+            0: 61695
+          4,6:
+            0: 47615
+          4,7:
+            0: 35771
+          4,8:
+            0: 35771
+          5,5:
+            0: 30310
+          5,6:
+            0: 30583
+          5,7:
+            0: 65407
+          5,8:
+            0: 4447
+          6,5:
+            2: 12288
+            1: 16384
+          6,6:
+            2: 119
+            1: 8192
+          6,7:
+            0: 60928
+          6,8:
+            0: 14
+            2: 28672
+            1: 32768
+          7,7:
+            1: 1
+            0: 65280
+          7,8:
+            0: 15
+            1: 256
+          8,7:
+            0: 65280
+            2: 2
+          -9,7:
+            2: 9
+            0: 65280
+          -8,7:
+            0: 65280
+          -8,8:
+            0: 15
+          -7,7:
+            0: 65280
+            1: 1
+          -7,8:
+            0: 15
+            1: 8448
+            2: 49152
+          -7,5:
+            1: 16384
+            2: 32768
+          -7,6:
+            2: 204
+            1: 32768
+          -6,5:
+            2: 4096
+            0: 52428
+          -6,6:
+            2: 17
+            0: 3276
+          -6,7:
+            0: 61132
+          -6,8:
+            0: 32846
+            2: 4096
+          -5,8:
+            0: 16383
+          -9,8:
+            0: 15
+            2: 2304
+          -7,9:
+            2: 140
+            1: 64
+          -6,9:
+            2: 17
+            1: 8192
+          -6,11:
+            1: 256
+            2: 30272
+          -6,12:
+            1: 1
+            2: 16454
+          -6,10:
+            1: 16384
+          -5,9:
+            0: 64443
+          -5,10:
+            0: 15291
+          -5,11:
+            0: 13107
+            1: 32768
+          -5,12:
+            0: 29491
+            1: 128
+          -4,9:
+            0: 65521
+          -4,10:
+            0: 20047
+          -4,11:
+            2: 3822
+          -3,9:
+            0: 26214
+          -3,10:
+            0: 26214
+          -3,11:
+            0: 26222
+          -3,12:
+            0: 26118
+          -2,9:
+            0: 64716
+          -2,10:
+            0: 4095
+          -2,11:
+            0: 58623
+          -2,12:
+            0: 65534
+          -1,9:
+            0: 62259
+          -1,10:
+            0: 26231
+          -1,11:
+            0: 3831
+          -1,12:
+            0: 65535
+          0,9:
+            0: 45311
+          0,10:
+            0: 30507
+          0,11:
+            0: 59232
+          0,12:
+            0: 60942
+          1,10:
+            0: 65519
+          1,11:
+            0: 62719
+          1,8:
+            0: 61024
+          1,9:
+            0: 20206
+          1,12:
+            0: 4351
+            4: 32768
+          2,9:
+            0: 3003
+          2,10:
+            0: 56780
+          2,11:
+            0: 64733
+          2,12:
+            0: 52479
+            4: 4096
+          3,10:
+            0: 52479
+          3,11:
+            0: 14332
+            1: 32768
+          3,9:
+            0: 1766
+          3,12:
+            0: 4403
+            1: 1024
+          4,9:
+            0: 35771
+          4,10:
+            0: 36317
+          4,11:
+            1: 256
+            0: 34952
+          5,9:
+            0: 4369
+            1: 32768
+          5,10:
+            0: 4369
+            1: 16384
+          5,11:
+            0: 4369
+            2: 52288
+          5,12:
+            2: 16460
+            0: 4368
+          6,9:
+            2: 55
+            1: 64
+          6,11:
+            1: 256
+            2: 4096
+          6,12:
+            1: 1
+          8,8:
+            0: 15
+            2: 512
+          9,7:
+            0: 65484
+            2: 1
+          9,8:
+            0: 52431
+            2: 256
+          9,6:
+            0: 49152
+          10,6:
+            0: 4096
+          10,7:
+            0: 65297
+            2: 4
+          10,8:
+            0: 4383
+            2: 1024
+          -11,8:
+            0: 14
+            2: 1024
+          -11,7:
+            0: 60928
+            2: 4
+          -10,8:
+            0: 30591
+          -10,7:
+            0: 65399
+          -10,6:
+            0: 28672
+          4,13:
+            0: 65516
+          3,13:
+            0: 65296
+          4,12:
+            1: 32
+            0: 52352
+          4,14:
+            2: 32
+            0: 2184
+          5,13:
+            0: 65521
+          5,14:
+            0: 273
+            2: 64
+          -6,13:
+            0: 61152
+          -6,14:
+            2: 64
+          -5,13:
+            0: 65523
+          -5,14:
+            0: 819
+            2: 128
+          -4,13:
+            0: 47872
+          -1,13:
+            0: 25343
+          0,13:
+            0: 61164
+          0,14:
+            0: 65528
+          0,15:
+            0: 65535
+          0,16:
+            0: 36863
+          1,13:
+            0: 4401
+            4: 52428
+          1,14:
+            0: 65520
+          1,15:
+            0: 65535
+          1,16:
+            0: 64911
+          2,13:
+            4: 4369
+            0: 52416
+          2,14:
+            0: 56796
+          2,15:
+            0: 56831
+          2,16:
+            0: 56781
+          3,14:
+            0: 800
+            2: 128
+          3,15:
+            0: 61440
+          3,16:
+            0: 15
+          -4,14:
+            2: 32
+          -4,15:
+            0: 57344
+          -4,16:
+            0: 14
+          -3,13:
+            0: 65382
+          -3,15:
+            0: 30310
+          -3,14:
+            0: 26350
+          -3,16:
+            0: 26215
+          -2,13:
+            0: 3823
+          -2,14:
+            0: 63726
+          -2,15:
+            0: 65535
+          -2,16:
+            0: 53247
+          -1,14:
+            0: 29815
+          -1,15:
+            0: 30583
+          -1,16:
+            0: 6007
+          0,17:
+            0: 65520
+          -1,17:
+            0: 53247
+          0,18:
+            0: 62463
+          -1,18:
+            0: 47325
+          0,19:
+            0: 13115
+            2: 34816
+          -1,19:
+            0: 35003
+            2: 12288
+          0,20:
+            0: 13107
+            2: 2184
+          1,17:
+            0: 62348
+          1,18:
+            0: 6399
+            2: 49152
+          1,19:
+            0: 17
+            2: 65292
+          1,20:
+            2: 61151
+          2,17:
+            0: 64541
+          2,18:
+            0: 255
+            2: 4096
+          2,19:
+            2: 13057
+            1: 64
+          2,20:
+            2: 4369
+            1: 16388
+          3,17:
+            0: 61440
+          3,18:
+            0: 26367
+          3,19:
+            0: 26214
+          3,20:
+            0: 26214
+          4,17:
+            2: 16
+            0: 28672
+          4,18:
+            0: 119
+            2: 4096
+          4,19:
+            2: 13107
+          -4,17:
+            2: 16
+            0: 61576
+          -4,18:
+            0: 52479
+            2: 4096
+          -5,17:
+            0: 49152
+          -5,18:
+            0: 204
+          -4,19:
+            2: 4369
+            0: 52428
+          -5,19:
+            2: 34952
+          -4,20:
+            2: 4097
+            0: 52428
+          -3,17:
+            0: 65263
+          -3,18:
+            0: 255
+          -3,19:
+            1: 64
+          -2,17:
+            0: 4095
+          -2,18:
+            0: 63215
+          -2,19:
+            0: 767
+            2: 32768
+          -2,20:
+            0: 515
+          -1,20:
+            0: 34952
+            2: 512
+          4,20:
+            2: 4099
+          -5,20:
+            2: 8
+          -4,21:
+            0: 53244
+          -5,21:
+            0: 2176
+          -4,22:
+            2: 1
+            0: 204
+          -3,20:
+            1: 16388
+          -3,22:
+            2: 36032
+            1: 16384
+          -2,21:
+            2: 819
+          -2,22:
+            2: 4376
+          -3,23:
+            2: 136
+            1: 2048
+          -2,23:
+            2: 819
+          1,21:
+            2: 3822
+          1,22:
+            2: 2
+          1,23:
+            2: 2184
+          2,21:
+            2: 819
+          2,22:
+            2: 14192
+            1: 16384
+          2,23:
+            2: 307
+            1: 512
+          3,21:
+            0: 28390
+          3,22:
+            0: 102
+          4,21:
+            0: 816
+          4,22:
+            2: 1
+        chunkSize: 4
     - type: Fixtures
       fixtures: {}
+    - type: GridPathfinding
+    - type: ChunkContainer
+      chunkEntities: []
+    - type: ImplicitRoof
+    - type: Broadphase
+    - type: OccluderTree
     - type: BecomesStation
       id: HeliosFortress
-    - type: OccluderTree
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: GridPathfinding
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
     - type: DecalGrid
       chunkCollection:
         version: 2
@@ -4545,791 +5320,16 @@ entities:
             color: '#AF9369FF'
           decals:
             470: 4,49
-    - type: SpreaderGrid
-      spreadQueues:
-        ESTileFire: []
-        Puddle: []
-        MetalFoam: []
-        Smoke: []
-        Kudzu: []
-    - type: GridAtmosphere
-      version: 2
-      data:
-        uniqueMixes:
-        - temperature: 293.15
-          volume: 2500
-          moles:
-            Oxygen: 21.824879
-            Nitrogen: 82.10312
-        - volume: 2500
-          moles: {}
-          immutable: True
-        - temperature: 293.15
-          volume: 2500
-          moles: {}
-        - temperature: 293.15
-          volume: 2500
-          moles:
-            Oxygen: 21.6852
-            Nitrogen: 81.57766
-        - temperature: 235
-          volume: 2500
-          moles:
-            Oxygen: 27.225372
-            Nitrogen: 102.419266
-        tiles:
-          -4,-4:
-            0: 13111
-          -4,-5:
-            0: 13107
-          -4,-3:
-            0: 30515
-            1: 128
-          -5,-4:
-            0: 32768
-          -4,-2:
-            0: 65399
-          -4,-1:
-            0: 4095
-          -4,0:
-            0: 61694
-          -3,-2:
-            1: 16
-          -3,-1:
-            0: 16
-            2: 49152
-          -3,0:
-            0: 64529
-          -2,-1:
-            2: 30208
-            1: 256
-          -2,0:
-            2: 7
-            0: 58880
-          -1,-1:
-            2: 1
-            1: 16
-            0: 52940
-          -1,0:
-            0: 65518
-          0,-1:
-            0: 65399
-          0,0:
-            0: 32631
-          1,-1:
-            2: 52225
-            1: 16
-          1,0:
-            2: 12
-            0: 65280
-          2,-1:
-            1: 256
-            2: 28672
-          2,0:
-            2: 1
-            0: 63232
-          3,-2:
-            1: 16
-            0: 61132
-          3,-1:
-            0: 3838
-          3,0:
-            0: 61695
-          3,-3:
-            1: 32
-            0: 52360
-          3,-4:
-            0: 34956
-          3,-5:
-            0: 34952
-          4,-4:
-            0: 12561
-          4,-3:
-            0: 4369
-          4,-2:
-            0: 4369
-          4,-1:
-            0: 273
-          0,1:
-            0: 65399
-          -1,1:
-            0: 65535
-          0,2:
-            0: 65535
-          -1,2:
-            0: 65535
-          0,3:
-            0: 65459
-          -1,3:
-            0: 43656
-          0,4:
-            0: 61631
-          1,1:
-            0: 65535
-          1,2:
-            0: 63743
-          1,3:
-            0: 56593
-          1,4:
-            0: 61909
-            3: 8
-          2,1:
-            0: 65399
-          2,2:
-            0: 61167
-          2,3:
-            0: 62734
-          2,4:
-            0: 64597
-          3,1:
-            0: 65535
-          3,2:
-            0: 30591
-          3,3:
-            0: 65287
-          3,4:
-            0: 63247
-          4,0:
-            0: 4112
-          4,1:
-            0: 65025
-            2: 8
-          4,2:
-            0: 65518
-          4,3:
-            0: 2799
-          -4,1:
-            0: 65519
-          -4,2:
-            0: 61070
-          -5,2:
-            0: 4068
-          -4,3:
-            0: 47504
-          -5,3:
-            0: 61152
-          -4,4:
-            0: 34867
-          -3,1:
-            0: 65309
-          -3,2:
-            0: 60975
-          -3,3:
-            0: 63344
-          -3,4:
-            0: 65287
-          -2,1:
-            0: 65286
-          -2,2:
-            0: 61167
-          -2,3:
-            0: 65024
-          -2,4:
-            0: 65359
-          -1,4:
-            0: 62346
-          -4,-8:
-            0: 8818
-          -4,-7:
-            0: 9762
-          -4,-6:
-            0: 29490
-          -5,-6:
-            1: 8
-            0: 2048
-          3,-8:
-            0: 35016
-          3,-7:
-            0: 35976
-          3,-6:
-            0: 51336
-          4,-8:
-            0: 16
-          4,-6:
-            0: 4880
-            1: 2
-          4,-5:
-            0: 4369
-          4,4:
-            0: 65518
-          5,1:
-            0: 65518
-          5,2:
-            0: 32767
-          5,3:
-            0: 26231
-          5,0:
-            0: 60928
-          5,4:
-            0: 24678
-          6,2:
-            0: 4095
-          6,1:
-            2: 3814
-            1: 8
-          6,3:
-            1: 32
-            2: 8196
-          6,4:
-            2: 2
-          -7,1:
-            1: 2
-            2: 3820
-          -7,2:
-            0: 3822
-          -7,3:
-            2: 32772
-            1: 128
-          -6,2:
-            0: 53247
-          -7,4:
-            2: 8
-          -6,0:
-            0: 60928
-          -6,1:
-            0: 61166
-          -6,3:
-            0: 52428
-          -6,4:
-            0: 52428
-          -5,1:
-            1: 26208
-          -5,4:
-            0: 25262
-          -4,5:
-            0: 13311
-          -5,5:
-            0: 65294
-          -4,6:
-            0: 29579
-          -5,6:
-            0: 60943
-          -4,7:
-            0: 4979
-            2: 32768
-          -5,7:
-            0: 15246
-          -4,8:
-            0: 53235
-          -3,5:
-            0: 62681
-          -3,6:
-            0: 65535
-          -3,7:
-            0: 60928
-          -3,8:
-            0: 30478
-          -2,6:
-            0: 35100
-          -2,7:
-            0: 65228
-          -2,5:
-            0: 52238
-          -2,8:
-            0: 206
-          -1,5:
-            0: 30479
-          -1,6:
-            0: 61711
-          -1,7:
-            0: 65535
-          -1,8:
-            0: 143
-            2: 1280
-          0,5:
-            0: 61967
-          0,6:
-            0: 54527
-          0,7:
-            0: 57309
-          0,8:
-            0: 61905
-          1,5:
-            0: 52431
-          1,7:
-            0: 26470
-          1,6:
-            1: 32
-            0: 24780
-          2,5:
-            0: 7645
-          2,6:
-            0: 12543
-          2,7:
-            0: 48003
-          2,8:
-            0: 47243
-          3,5:
-            0: 33655
-          3,6:
-            0: 57565
-          3,7:
-            0: 3580
-          3,8:
-            0: 30711
-          4,5:
-            0: 61695
-          4,6:
-            0: 47615
-          4,7:
-            0: 35771
-          4,8:
-            0: 35771
-          5,5:
-            0: 30310
-          5,6:
-            0: 30583
-          5,7:
-            0: 65407
-          5,8:
-            0: 4447
-          6,5:
-            2: 12288
-            1: 16384
-          6,6:
-            2: 119
-            1: 8192
-          6,7:
-            0: 60928
-          6,8:
-            0: 14
-            2: 28672
-            1: 32768
-          7,7:
-            1: 1
-            0: 65280
-          7,8:
-            0: 15
-            1: 256
-          8,7:
-            0: 65280
-            2: 2
-          -9,7:
-            2: 9
-            0: 65280
-          -8,7:
-            0: 65280
-          -8,8:
-            0: 15
-          -7,7:
-            0: 65280
-            1: 1
-          -7,8:
-            0: 15
-            1: 8448
-            2: 49152
-          -7,5:
-            1: 16384
-            2: 32768
-          -7,6:
-            2: 204
-            1: 32768
-          -6,5:
-            2: 4096
-            0: 52428
-          -6,6:
-            2: 17
-            0: 3276
-          -6,7:
-            0: 61132
-          -6,8:
-            0: 32846
-            2: 4096
-          -5,8:
-            0: 16383
-          -9,8:
-            0: 15
-            2: 2304
-          -7,9:
-            2: 140
-            1: 64
-          -6,9:
-            2: 17
-            1: 8192
-          -6,11:
-            1: 256
-            2: 30272
-          -6,12:
-            1: 1
-            2: 16454
-          -6,10:
-            1: 16384
-          -5,9:
-            0: 64443
-          -5,10:
-            0: 15291
-          -5,11:
-            0: 13107
-            1: 32768
-          -5,12:
-            0: 29491
-            1: 128
-          -4,9:
-            0: 65521
-          -4,10:
-            0: 20047
-          -4,11:
-            2: 3822
-          -3,9:
-            0: 26214
-          -3,10:
-            0: 26214
-          -3,11:
-            0: 26222
-          -3,12:
-            0: 26118
-          -2,9:
-            0: 64716
-          -2,10:
-            0: 4095
-          -2,11:
-            0: 58623
-          -2,12:
-            0: 65534
-          -1,9:
-            0: 62259
-          -1,10:
-            0: 26231
-          -1,11:
-            0: 3831
-          -1,12:
-            0: 65535
-          0,9:
-            0: 45311
-          0,10:
-            0: 30507
-          0,11:
-            0: 59232
-          0,12:
-            0: 60942
-          1,10:
-            0: 65519
-          1,11:
-            0: 62719
-          1,8:
-            0: 61024
-          1,9:
-            0: 20206
-          1,12:
-            0: 4351
-            4: 32768
-          2,9:
-            0: 3003
-          2,10:
-            0: 56780
-          2,11:
-            0: 64733
-          2,12:
-            0: 52479
-            4: 4096
-          3,10:
-            0: 52479
-          3,11:
-            0: 14332
-            1: 32768
-          3,9:
-            0: 1766
-          3,12:
-            0: 4403
-            1: 1024
-          4,9:
-            0: 35771
-          4,10:
-            0: 36317
-          4,11:
-            1: 256
-            0: 34952
-          5,9:
-            0: 4369
-            1: 32768
-          5,10:
-            0: 4369
-            1: 16384
-          5,11:
-            0: 4369
-            2: 52288
-          5,12:
-            2: 16460
-            0: 4368
-          6,9:
-            2: 55
-            1: 64
-          6,11:
-            1: 256
-            2: 4096
-          6,12:
-            1: 1
-          8,8:
-            0: 15
-            2: 512
-          9,7:
-            0: 65484
-            2: 1
-          9,8:
-            0: 52431
-            2: 256
-          9,6:
-            0: 49152
-          10,6:
-            0: 4096
-          10,7:
-            0: 65297
-            2: 4
-          10,8:
-            0: 4383
-            2: 1024
-          -11,8:
-            0: 14
-            2: 1024
-          -11,7:
-            0: 60928
-            2: 4
-          -10,8:
-            0: 30591
-          -10,7:
-            0: 65399
-          -10,6:
-            0: 28672
-          4,13:
-            0: 65516
-          3,13:
-            0: 65296
-          4,12:
-            1: 32
-            0: 52352
-          4,14:
-            2: 32
-            0: 2184
-          5,13:
-            0: 65521
-          5,14:
-            0: 273
-            2: 64
-          -6,13:
-            0: 61152
-          -6,14:
-            2: 64
-          -5,13:
-            0: 65523
-          -5,14:
-            0: 819
-            2: 128
-          -4,13:
-            0: 47872
-          -1,13:
-            0: 25343
-          0,13:
-            0: 61164
-          0,14:
-            0: 65528
-          0,15:
-            0: 65535
-          0,16:
-            0: 36863
-          1,13:
-            0: 4401
-            4: 52428
-          1,14:
-            0: 65520
-          1,15:
-            0: 65535
-          1,16:
-            0: 64911
-          2,13:
-            4: 4369
-            0: 52416
-          2,14:
-            0: 56796
-          2,15:
-            0: 56831
-          2,16:
-            0: 56781
-          3,14:
-            0: 800
-            2: 128
-          3,15:
-            0: 61440
-          3,16:
-            0: 15
-          -4,14:
-            2: 32
-          -4,15:
-            0: 57344
-          -4,16:
-            0: 14
-          -3,13:
-            0: 65382
-          -3,15:
-            0: 30310
-          -3,14:
-            0: 26350
-          -3,16:
-            0: 26215
-          -2,13:
-            0: 3823
-          -2,14:
-            0: 63726
-          -2,15:
-            0: 65535
-          -2,16:
-            0: 53247
-          -1,14:
-            0: 29815
-          -1,15:
-            0: 30583
-          -1,16:
-            0: 6007
-          0,17:
-            0: 65520
-          -1,17:
-            0: 53247
-          0,18:
-            0: 62463
-          -1,18:
-            0: 47325
-          0,19:
-            0: 13115
-            2: 34816
-          -1,19:
-            0: 35003
-            2: 12288
-          0,20:
-            0: 13107
-            2: 2184
-          1,17:
-            0: 62348
-          1,18:
-            0: 6399
-            2: 49152
-          1,19:
-            0: 17
-            2: 65292
-          1,20:
-            2: 61151
-          2,17:
-            0: 64541
-          2,18:
-            0: 255
-            2: 4096
-          2,19:
-            2: 13057
-            1: 64
-          2,20:
-            2: 4369
-            1: 16388
-          3,17:
-            0: 61440
-          3,18:
-            0: 26367
-          3,19:
-            0: 26214
-          3,20:
-            0: 26214
-          4,17:
-            2: 16
-            0: 28672
-          4,18:
-            0: 119
-            2: 4096
-          4,19:
-            2: 13107
-          -4,17:
-            2: 16
-            0: 61576
-          -4,18:
-            0: 52479
-            2: 4096
-          -5,17:
-            0: 49152
-          -5,18:
-            0: 204
-          -4,19:
-            2: 4369
-            0: 52428
-          -5,19:
-            2: 34952
-          -4,20:
-            2: 4097
-            0: 52428
-          -3,17:
-            0: 65263
-          -3,18:
-            0: 255
-          -3,19:
-            1: 64
-          -2,17:
-            0: 4095
-          -2,18:
-            0: 63215
-          -2,19:
-            0: 767
-            2: 32768
-          -2,20:
-            0: 515
-          -1,20:
-            0: 34952
-            2: 512
-          4,20:
-            2: 4099
-          -5,20:
-            2: 8
-          -4,21:
-            0: 53244
-          -5,21:
-            0: 2176
-          -4,22:
-            2: 1
-            0: 204
-          -3,20:
-            1: 16388
-          -3,22:
-            2: 36032
-            1: 16384
-          -2,21:
-            2: 819
-          -2,22:
-            2: 4376
-          -3,23:
-            2: 136
-            1: 2048
-          -2,23:
-            2: 819
-          1,21:
-            2: 3822
-          1,22:
-            2: 2
-          1,23:
-            2: 2184
-          2,21:
-            2: 819
-          2,22:
-            2: 14192
-            1: 16384
-          2,23:
-            2: 307
-            1: 512
-          3,21:
-            0: 28390
-          3,22:
-            0: 102
-          4,21:
-            0: 816
-          4,22:
-            2: 1
-        chunkSize: 4
-    - type: GasTileOverlay
-    - type: RadiationGridResistance
-    - type: NavMap
-    - type: ThermalSignature
-    - type: ImplicitRoof
-    - type: ExplosionAirtightGrid
-    - type: CEZLevelsLaddersCache
     - type: GridSensors
       datalinkCodes: []
-    - type: DetectionRangeMultiplier
     - type: GridSplitNode
-    - type: ChunkContainer
-      chunkEntities: []
+    - type: ThermalSignature
+    - type: CEZLevelsLaddersCache
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
   - uid: 4
     mapInit: true
     paused: true
@@ -5338,6 +5338,9 @@ entities:
       name: solution - food
     - type: Transform
       parent: 3
+    - type: ContainedSolution
+      containerName: food
+      container: 3
     - type: Solution
       solution:
         name: food
@@ -5346,9 +5349,6 @@ entities:
         - ReagentId: Fiber
           data: []
           Quantity: 1
-    - type: ContainedSolution
-      containerName: food
-      container: 3
   - uid: 6
     mapInit: true
     paused: true
@@ -5357,6 +5357,9 @@ entities:
       name: solution - food
     - type: Transform
       parent: 5
+    - type: ContainedSolution
+      containerName: food
+      container: 5
     - type: Solution
       solution:
         name: food
@@ -5365,9 +5368,6 @@ entities:
         - ReagentId: Fiber
           data: []
           Quantity: 1
-    - type: ContainedSolution
-      containerName: food
-      container: 5
   - uid: 8
     mapInit: true
     paused: true
@@ -5376,6 +5376,9 @@ entities:
       name: solution - food
     - type: Transform
       parent: 7
+    - type: ContainedSolution
+      containerName: food
+      container: 7
     - type: Solution
       solution:
         name: food
@@ -5384,9 +5387,6 @@ entities:
         - ReagentId: Fiber
           data: []
           Quantity: 1
-    - type: ContainedSolution
-      containerName: food
-      container: 7
   - uid: 10
     mapInit: true
     paused: true
@@ -5395,6 +5395,9 @@ entities:
       name: solution - food
     - type: Transform
       parent: 9
+    - type: ContainedSolution
+      containerName: food
+      container: 9
     - type: Solution
       solution:
         name: food
@@ -5403,9 +5406,6 @@ entities:
         - ReagentId: Fiber
           data: []
           Quantity: 1
-    - type: ContainedSolution
-      containerName: food
-      container: 9
 - proto: AirAlarm
   entities:
   - uid: 14
@@ -6337,12 +6337,18 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 1.5,30.5
-    - type: Door
-      state: Opening
-      secondsUntilStateChange: -8073.7397
+    - type: Physics
+      canCollide: False
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
+    - type: Airtight
+      airBlocked: False
+    - type: Occluder
+      enabled: False
+    - type: Door
+      state: Opening
+      secondsUntilStateChange: -8166.322
 - proto: AirlockHatchRogueLocked
   entities:
   - uid: 125
@@ -6501,26 +6507,26 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 13.5,29.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         151:
         - - DoorStatus
           - DoorBolt
+    - type: DeviceLinkSink
+      invokeCounter: 1
   - uid: 151
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 11.5,31.5
-    - type: DeviceLinkSink
-      invokeCounter: 1
     - type: DeviceLinkSource
       linkedPorts:
         150:
         - - DoorStatus
           - DoorBolt
+    - type: DeviceLinkSink
+      invokeCounter: 1
   - uid: 152
     components:
     - type: Transform
@@ -10659,23 +10665,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 2.4406118,15.443453
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 7
-          - 9
-          - 11
-          - 12
-          - 13
-          - 3
-          - 5
-          showEnts: False
-          occludes: True
-        pen_slot: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
     - type: Storage
       storedItems:
         7:
@@ -10699,10 +10688,27 @@ entities:
         13:
           position: 4,0
           _rotation: South
-    - type: MeleeWeapon
-      nextAttack: -3.3082258
     - type: EmitSoundOnCollide
       nextSound: -3278.0716187
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 7
+          - 9
+          - 11
+          - 12
+          - 13
+          - 3
+          - 5
+          showEnts: False
+          occludes: True
+        pen_slot: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+    - type: MeleeWeapon
+      nextAttack: -3.3082258
     - type: UseDelay
       delays:
         default:
@@ -25123,10 +25129,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,36.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerBlackMarketBankATM
   entities:
   - uid: 3699
@@ -25134,30 +25140,30 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.5,13.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3700
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 2.5,11.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3701
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -2.5,0.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerCargoOrders
   entities:
   - uid: 3702
@@ -25170,10 +25176,10 @@ entities:
         2980:
         - - OrderSender
           - OrderReceiver
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerCrewMonitoring
   entities:
   - uid: 3703
@@ -25182,10 +25188,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -2.5,37.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerGunneryConsole
   entities:
   - uid: 3704
@@ -25193,19 +25199,19 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.5,42.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3705
     components:
     - type: Transform
       parent: 1
       pos: -8.5,27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerId
   entities:
   - uid: 3706
@@ -25214,10 +25220,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 3.5,13.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerMarketConsoleNFLow
   entities:
   - uid: 3707
@@ -25226,10 +25232,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 1.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerPalletConsoleNFHighMarket
   entities:
   - uid: 3708
@@ -25238,10 +25244,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -0.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 3709
@@ -25250,10 +25256,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,37.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerRadar
   entities:
   - uid: 3710
@@ -25261,29 +25267,29 @@ entities:
     - type: Transform
       parent: 1
       pos: -9.5,27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3711
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 0.5,4.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3712
     components:
     - type: Transform
       parent: 1
       pos: -6.5,42.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerResearchAndDevelopment
   entities:
   - uid: 3713
@@ -25292,10 +25298,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -2.5,38.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShipyardBlackMarket
   entities:
   - uid: 3714
@@ -25303,10 +25309,10 @@ entities:
     - type: Transform
       parent: 1
       pos: -11.5,27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerStationRecords
   entities:
   - uid: 3715
@@ -25315,10 +25321,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -2.5,36.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerSurveillanceWirelessCameraMonitor
   entities:
   - uid: 3716
@@ -25327,10 +25333,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,38.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopAnalysisConsole
   entities:
   - uid: 3717
@@ -25339,10 +25345,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -13.5,37.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopBroken
   entities:
   - uid: 3718
@@ -25364,10 +25370,10 @@ entities:
         2979:
         - - OrderSender
           - OrderReceiver
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopContrabandPalletConsolePirate
   entities:
   - uid: 3720
@@ -25376,10 +25382,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 20.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopMarketConsoleNFLow
   entities:
   - uid: 3721
@@ -25388,10 +25394,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 16.5,11.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopPirateBounty
   entities:
   - uid: 3722
@@ -25400,10 +25406,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 20.5,7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopPirateBountyRedemption
   entities:
   - uid: 3723
@@ -25412,10 +25418,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 20.5,9.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopRadar
   entities:
   - uid: 3724
@@ -25424,10 +25430,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -2.5,-1.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopResearchAndDevelopment
   entities:
   - uid: 3725
@@ -25436,10 +25442,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -12.5,37.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopShipyard
   entities:
   - uid: 3726
@@ -25448,10 +25454,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,-1.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopShipyardBlackMarket
   entities:
   - uid: 3727
@@ -25460,10 +25466,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,-0.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopSurveillanceWirelessCameraMonitor
   entities:
   - uid: 3728
@@ -25472,10 +25478,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 2.5,14.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTechnologyDiskTerminal
   entities:
   - uid: 3729
@@ -25483,10 +25489,10 @@ entities:
     - type: Transform
       parent: 1
       pos: -18.5,28.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTelevision
   entities:
   - uid: 3730
@@ -25495,10 +25501,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -5.5,4.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerWallmountBlackMarketBankATM
   entities:
   - uid: 3731
@@ -25506,74 +25512,74 @@ entities:
     - type: Transform
       parent: 1
       pos: -20.5,33.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3732
     components:
     - type: Transform
       parent: 1
       pos: -1.5,21.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3733
     components:
     - type: Transform
       parent: 1
       pos: 4.5,21.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3734
     components:
     - type: Transform
       parent: 1
       pos: -1.5,67.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3735
     components:
     - type: Transform
       parent: 1
       pos: -7.5,67.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3736
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -1.5,38.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3737
     components:
     - type: Transform
       parent: 1
       pos: 27.5,33.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3738
     components:
     - type: Transform
       parent: 1
       pos: 8.5,9.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerWallmountBroken
   entities:
   - uid: 3739
@@ -25596,10 +25602,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 5.5,14.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ContrabandPalletPirate
   entities:
   - uid: 3742
@@ -25734,6 +25740,8 @@ entities:
       pos: -16.5,42.5
     - type: Lock
       locked: False
+    - type: PlaceableSurface
+      isPlaceable: True
     - type: Fixtures
       fixtures:
         fix1:
@@ -25759,8 +25767,6 @@ entities:
         immutable: False
       removedMasks: 20
       open: True
-    - type: PlaceableSurface
-      isPlaceable: True
 - proto: CrateEmptySpawner
   entities:
   - uid: 3765
@@ -25814,6 +25820,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.5,14.5
+    - type: PlaceableSurface
+      isPlaceable: True
     - type: Fixtures
       fixtures:
         fix1:
@@ -25838,8 +25846,6 @@ entities:
     - type: EntityStorage
       removedMasks: 20
       open: True
-    - type: PlaceableSurface
-      isPlaceable: True
 - proto: CrateMachine
   entities:
   - uid: 3774
@@ -26804,7 +26810,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -3.5,7.5
-- proto: DatafarmResearchFaction
+- proto: DatafarmResearchFactionBase
   entities:
   - uid: 3957
     components:
@@ -30493,13 +30499,13 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 5.5,29.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: GasMixer
       inletTwoConcentration: 0.77
       inletOneConcentration: 0.23
     - type: AtmosPipeLayers
       pipeLayer: Secondary
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
 - proto: GasPassiveVent
   entities:
   - uid: 4472
@@ -39397,40 +39403,40 @@ entities:
     - type: Transform
       parent: 1
       pos: -2.5,31.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 16
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 16
   - uid: 5633
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -8.5,31.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 16
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 16
   - uid: 5634
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,29.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 15
-      - 4357
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 15
+      - 4357
   - uid: 5635
     components:
     - type: Transform
@@ -39447,575 +39453,575 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,68.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5637
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 1.5,70.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5638
     components:
     - type: Transform
       parent: 1
       pos: -13.5,79.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5639
     components:
     - type: Transform
       parent: 1
       pos: 14.5,79.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5640
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,64.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5641
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -3.5,63.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5642
     components:
     - type: Transform
       parent: 1
       pos: -5.5,60.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5643
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,56.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5644
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -1.5,52.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5645
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 21.5,19.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5646
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 20.5,11.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 28
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 28
   - uid: 5647
     components:
     - type: Transform
       parent: 1
       pos: 17.5,30.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 26
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 26
   - uid: 5648
     components:
     - type: Transform
       parent: 1
       pos: 11.5,35.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 26
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 26
   - uid: 5649
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 14.5,24.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5650
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 12.5,24.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5651
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -10.5,25.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 33
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 33
   - uid: 5652
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -14.5,16.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 32
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 32
   - uid: 5653
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -21.5,8.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5654
     components:
     - type: Transform
       parent: 1
       pos: -24.5,32.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 17
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 17
   - uid: 5655
     components:
     - type: Transform
       parent: 1
       pos: -18.5,40.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 18
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 18
   - uid: 5656
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -12.5,38.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 19
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 19
   - uid: 5657
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -12.5,55.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5658
     components:
     - type: Transform
       parent: 1
       pos: -14.5,55.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 18
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 18
   - uid: 5659
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -1.5,40.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5660
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,45.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5661
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 6.5,40.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5662
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 6.5,37.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5663
     components:
     - type: Transform
       parent: 1
       pos: 5.5,48.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5664
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 12.5,47.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5665
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 12.5,53.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 23
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 23
   - uid: 5666
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 20.5,49.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 23
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 23
   - uid: 5667
     components:
     - type: Transform
       parent: 1
       pos: 25.5,32.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 27
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 27
   - uid: 5668
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 19.5,29.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5669
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 22.5,27.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5670
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 18.5,19.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5671
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 13.5,15.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5672
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 7.5,15.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5673
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 13.5,20.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5674
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -18.5,22.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5675
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 2.5,51.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5676
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 2.5,59.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5677
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 8.5,67.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5678
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -5.5,72.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5679
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -15.5,29.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 20
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 20
   - uid: 5680
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -4.5,15.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 31
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 31
   - uid: 5681
     components:
     - type: Transform
@@ -40043,13 +40049,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,54.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 34
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#0055CCFF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 34
 - proto: GasVentScrubber
   entities:
   - uid: 5684
@@ -40068,39 +40074,39 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -2.5,29.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 16
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 16
   - uid: 5686
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -10.5,31.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 16
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 16
   - uid: 5687
     components:
     - type: Transform
       parent: 1
       pos: 1.5,25.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 15
-      - 4357
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 15
+      - 4357
   - uid: 5688
     components:
     - type: Transform
@@ -40117,614 +40123,614 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -3.5,68.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5690
     components:
     - type: Transform
       parent: 1
       pos: -1.5,73.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5691
     components:
     - type: Transform
       parent: 1
       pos: -12.5,79.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5692
     components:
     - type: Transform
       parent: 1
       pos: 13.5,79.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5693
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -3.5,64.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5694
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,63.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5695
     components:
     - type: Transform
       parent: 1
       pos: -3.5,60.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5696
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,57.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5697
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -6.5,49.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5698
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 19.5,49.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 23
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 23
   - uid: 5699
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 22.5,19.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
-    - type: Construction
-      step: 1
-      edge: 0
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: Construction
+      step: 1
+      edge: 0
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5700
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 18.5,11.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 28
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 28
   - uid: 5701
     components:
     - type: Transform
       parent: 1
       pos: 14.5,30.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 26
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 26
   - uid: 5702
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 14.5,33.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 26
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 26
   - uid: 5703
     components:
     - type: Transform
       parent: 1
       pos: 14.5,25.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5704
     components:
     - type: Transform
       parent: 1
       pos: 12.5,25.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5705
     components:
     - type: Transform
       parent: 1
       pos: -9.5,25.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 33
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 33
   - uid: 5706
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -18.5,16.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 32
-    - type: Construction
-      step: 1
-      edge: 0
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: Construction
+      step: 1
+      edge: 0
+    - type: DeviceNetwork
+      deviceLists:
+      - 32
   - uid: 5707
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -22.5,9.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5708
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -24.5,30.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 17
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 17
   - uid: 5709
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -19.5,45.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 18
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 18
   - uid: 5710
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -14.5,38.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 19
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 19
   - uid: 5711
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -12.5,54.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5712
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -14.5,54.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 18
-    - type: Construction
-      step: 1
-      edge: 0
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: Construction
+      step: 1
+      edge: 0
+    - type: DeviceNetwork
+      deviceLists:
+      - 18
   - uid: 5713
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -2.5,40.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5714
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,45.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5715
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 6.5,41.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5716
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 5.5,35.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5717
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 3.5,47.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5718
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 10.5,47.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 22
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 22
   - uid: 5719
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 10.5,53.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 23
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 23
   - uid: 5720
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 25.5,30.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 27
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 27
   - uid: 5721
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 22.5,29.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5722
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 19.5,27.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 25
   - uid: 5723
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 17.5,19.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5724
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 6.5,15.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5725
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 14.5,15.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5726
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 10.5,20.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
-    - type: Construction
-      step: 1
-      edge: 0
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: Construction
+      step: 1
+      edge: 0
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5727
     components:
     - type: Transform
       parent: 1
       pos: -15.5,24.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5728
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 3.5,52.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5729
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 6.5,59.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5730
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 6.5,67.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5731
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -4.5,73.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
   - uid: 5732
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -15.5,28.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 20
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 20
   - uid: 5733
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -7.5,15.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 31
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 31
   - uid: 5734
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -2.5,7.5
-    - type: Construction
-      step: 1
-      edge: 0
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: Construction
+      step: 1
+      edge: 0
   - uid: 5735
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 7.5,7.5
-    - type: Construction
-      step: 1
-      edge: 0
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: Construction
+      step: 1
+      edge: 0
 - proto: GasVentScrubberFreezer
   entities:
   - uid: 5736
@@ -40733,13 +40739,13 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 8.5,53.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 34
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 34
 - proto: Girder
   entities:
   - uid: 5737
@@ -43424,6 +43430,14 @@ entities:
       name: paper (PDV integration form)
     - type: Transform
       parent: 2
+    - type: Physics
+      canCollide: False
+    - type: Flammable
+      nextUpdate: 0.7296664
+    - type: NameModifier
+      baseName: paper
+    - type: EmitSoundOnCollide
+      nextSound: -3278.0716187
     - type: Paper
       content: >2-
 
@@ -43462,16 +43476,16 @@ entities:
 
 
         Sign here:
-    - type: EmitSoundOnCollide
-      nextSound: -3278.0716187
-    - type: Flammable
-      nextUpdate: 0.7296664
     - type: SolutionContainerManager
       solutions: null
       containers:
       - food
-    - type: Physics
-      canCollide: False
+    - type: Label
+      currentLabel: PDV integration form
+    - type: ContainerContainer
+      containers:
+        solution@food: !type:ContainerSlot
+          ent: 4
     - type: Fixtures
       fixtures:
         fix1:
@@ -43506,14 +43520,6 @@ entities:
           - InteractImpassable
           - Opaque
           layer: []
-    - type: ContainerContainer
-      containers:
-        solution@food: !type:ContainerSlot
-          ent: 4
-    - type: Label
-      currentLabel: PDV integration form
-    - type: NameModifier
-      baseName: paper
   - uid: 5
     mapInit: true
     paused: true
@@ -43522,6 +43528,14 @@ entities:
       name: paper (PDV Helios manifest)
     - type: Transform
       parent: 2
+    - type: Physics
+      canCollide: False
+    - type: Flammable
+      nextUpdate: 0.9367001
+    - type: NameModifier
+      baseName: paper
+    - type: EmitSoundOnCollide
+      nextSound: -3278.0716187
     - type: Paper
       content: >2-
 
@@ -43538,16 +43552,16 @@ entities:
         [color=#5c4300]Notes: "possibly shipment donation or other important remarks you might have"[/color]
 
         [color=#5c4300]----------------------------------------------------------------------------------------[/color]
-    - type: EmitSoundOnCollide
-      nextSound: -3278.0716187
-    - type: Flammable
-      nextUpdate: 0.9367001
     - type: SolutionContainerManager
       solutions: null
       containers:
       - food
-    - type: Physics
-      canCollide: False
+    - type: Label
+      currentLabel: PDV Helios manifest
+    - type: ContainerContainer
+      containers:
+        solution@food: !type:ContainerSlot
+          ent: 6
     - type: Fixtures
       fixtures:
         fix1:
@@ -43582,30 +43596,26 @@ entities:
           - InteractImpassable
           - Opaque
           layer: []
-    - type: ContainerContainer
-      containers:
-        solution@food: !type:ContainerSlot
-          ent: 6
-    - type: Label
-      currentLabel: PDV Helios manifest
-    - type: NameModifier
-      baseName: paper
   - uid: 7
     mapInit: true
     paused: true
     components:
     - type: Transform
       parent: 2
-    - type: EmitSoundOnCollide
-      nextSound: -3278.0716187
+    - type: Physics
+      canCollide: False
     - type: Flammable
       nextUpdate: 0.01055
+    - type: EmitSoundOnCollide
+      nextSound: -3278.0716187
     - type: SolutionContainerManager
       solutions: null
       containers:
       - food
-    - type: Physics
-      canCollide: False
+    - type: ContainerContainer
+      containers:
+        solution@food: !type:ContainerSlot
+          ent: 8
     - type: Fixtures
       fixtures:
         fix1:
@@ -43640,26 +43650,26 @@ entities:
           - InteractImpassable
           - Opaque
           layer: []
-    - type: ContainerContainer
-      containers:
-        solution@food: !type:ContainerSlot
-          ent: 8
   - uid: 9
     mapInit: true
     paused: true
     components:
     - type: Transform
       parent: 2
-    - type: EmitSoundOnCollide
-      nextSound: -3278.0716187
+    - type: Physics
+      canCollide: False
     - type: Flammable
       nextUpdate: 0.8498339
+    - type: EmitSoundOnCollide
+      nextSound: -3278.0716187
     - type: SolutionContainerManager
       solutions: null
       containers:
       - food
-    - type: Physics
-      canCollide: False
+    - type: ContainerContainer
+      containers:
+        solution@food: !type:ContainerSlot
+          ent: 10
     - type: Fixtures
       fixtures:
         fix1:
@@ -43694,10 +43704,6 @@ entities:
           - InteractImpassable
           - Opaque
           layer: []
-    - type: ContainerContainer
-      containers:
-        solution@food: !type:ContainerSlot
-          ent: 10
   - uid: 11
     components:
     - type: Transform
@@ -43716,6 +43722,10 @@ entities:
       name: paper (PDV Helios manifest)
     - type: Transform
       parent: 2
+    - type: Physics
+      canCollide: False
+    - type: NameModifier
+      baseName: paper
     - type: Paper
       content: >2-
 
@@ -43754,12 +43764,8 @@ entities:
 
 
         Sign here:
-    - type: Physics
-      canCollide: False
     - type: Label
       currentLabel: PDV Helios manifest
-    - type: NameModifier
-      baseName: paper
 - proto: PDVOverwatchComputer
   entities:
   - uid: 6134
@@ -43768,10 +43774,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -7.5,40.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: PlasmaReinforcedWindowDirectional
   entities:
   - uid: 6135
@@ -43836,7 +43842,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
+      rot: -1.5707963267948966 rad
       pos: -6.5,59.5
     - type: DeltaPressure
       gridUid: 1
@@ -46792,10 +46798,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -7.5,41.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: RubberStampApproved
   entities:
   - uid: 6654
@@ -47469,10 +47475,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -4.5,41.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: StationAiUploadComputer
   entities:
   - uid: 6763
@@ -47481,10 +47487,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -7.5,80.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: StationAnchor
   entities:
   - uid: 6764
@@ -47500,235 +47506,235 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -20.5,47.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6766
     components:
     - type: Transform
       parent: 1
       pos: -9.5,20.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6767
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -15.5,19.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6768
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -19.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6769
     components:
     - type: Transform
       parent: 1
       pos: -16.5,18.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6770
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -19.5,29.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6771
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -17.5,38.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6772
     components:
     - type: Transform
       parent: 1
       pos: -3.5,46.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6773
     components:
     - type: Transform
       parent: 1
       pos: -2.5,67.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6774
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 4.5,56.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6775
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 18.5,44.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6776
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 8.5,46.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6777
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 9.5,70.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6778
     components:
     - type: Transform
       parent: 1
       pos: -2.5,71.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6779
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -8.5,58.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6780
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -12.5,-6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6781
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -25.5,29.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6782
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 28.5,29.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6783
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 23.5,12.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6784
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 13.5,-6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6785
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 4.5,23.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6786
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 9.5,56.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6787
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -4.5,55.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 6788
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -0.5,40.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: StatueVenusBlue
   entities:
   - uid: 6789
@@ -49046,7 +49052,7 @@ entities:
           - Reverse
         - - Middle
           - Off
-- proto: VendingMachineAmmoPOI
+- proto: VendingMachineAmmoPOIMercenary
   entities:
   - uid: 7001
     components:
@@ -49262,29 +49268,29 @@ entities:
     - type: Transform
       parent: 1
       pos: -4.5,12.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7035
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,4.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7036
     components:
     - type: Transform
       parent: 1
       pos: 6.5,12.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: WallPlastitanium
   entities:
   - uid: 7037

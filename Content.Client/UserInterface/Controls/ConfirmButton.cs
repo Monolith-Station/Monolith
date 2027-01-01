@@ -77,6 +77,18 @@ public sealed partial class ConfirmButton : Button
         base.OnPressed += HandleOnPressed;
     }
 
+    // Mono
+    public void CancelConfirmation()
+    {
+        if (!IsConfirming)
+            return;
+
+        IsConfirming = false;
+        Disabled = false;
+        base.Text = Text;
+        DrawModeChanged();
+    }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
         if (IsConfirming && _gameTiming.CurTime > _nextReset)

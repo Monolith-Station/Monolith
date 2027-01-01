@@ -74,7 +74,7 @@
 - type: entity
   id: MissileProjectile50mmHE
   name: ASM-50 50mm Mini Missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerLight ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -110,6 +110,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 220
     acceleration: 140
     detectionRange: 1200
     scanArc: 15
@@ -158,6 +159,7 @@
     energy: 0.5
   - type: TargetSeeking
     trackingAlgorithm: AdvancedPredictive
+    turnRate: 2880
     acceleration: 840
     detectionRange: 1200
     scanArc: 260
@@ -186,7 +188,7 @@
 - type: entity
   id: ShipMissileASM150
   name: ASM-150 150mm missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerMedium ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -222,6 +224,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 400
     acceleration: 250
     detectionRange: 1600
     scanArc: 25
@@ -278,6 +281,7 @@
     energy: 0.5
   - type: TargetSeeking
     trackingAlgorithm: AdvancedPredictive
+    turnRate: 2160
     acceleration: 600
     detectionRange: 1200
     scanArc: 260
@@ -306,7 +310,7 @@
 - type: entity
   id: ShipMissileASM250HEAT
   name: 250mm HEAT missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -342,6 +346,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 240
     acceleration: 180
     detectionRange: 2400
     scanArc: 35
@@ -352,7 +357,7 @@
 - type: entity
   id: ShipMissileASM250HV
   name: 250mm HV missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -388,6 +393,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 720
     acceleration: 360 # PD skillcheck
     detectionRange: 700
     scanArc: 20
@@ -399,7 +405,7 @@
 - type: entity
   id: ShipMissileASM250
   name: ASM-250 Hybrid EMP Missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavyBlue ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -438,6 +444,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 300
     acceleration: 220
     detectionRange: 2400
     scanArc: 35
@@ -450,7 +457,7 @@
 - type: entity
   id: ShipMissileSerpent
   name: serpent torpedo
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -486,6 +493,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 140
     acceleration: 100 # low
     detectionRange: 2000
     scanArc: 20
@@ -512,7 +520,7 @@
 - type: entity
   id: ShipMissileEntropy
   name: electron torpedo
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerSuperheavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -547,6 +555,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 1440
     acceleration: 570
     detectionRange: 1200
     scanArc: 60

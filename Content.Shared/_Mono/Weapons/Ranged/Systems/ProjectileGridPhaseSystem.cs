@@ -23,13 +23,14 @@ public sealed partial class ProjectileGridPhaseSystem : EntitySystem
 
     private void OnPreventCollide(Entity<ProjectileGridPhaseComponent> ent, ref PreventCollideEvent args)
     {
-        if (ent.Comp.SourceGrid == null)
-            return;
-
-        // don't hit parent grid or projectiles with same parent grid
-        if (ent.Comp.SourceGrid == Transform(args.OtherEntity).GridUid
-            || _phaseQuery.TryComp(args.OtherEntity, out var otherPhase)
-                && otherPhase.SourceGrid == ent.Comp.SourceGrid)
+        if (ShouldPhase(ent.Comp, args.OtherEntity))
             args.Cancelled = true;
+    }
+
+    public bool ShouldPhase(ProjectileGridPhaseComponent phase, EntityUid other)
+    {
+        // don't hit parent grid or projectiles with same parent grid
+        return phase.SourceGrid is { } source &&
+            (source == Transform(other).GridUid || _phaseQuery.TryComp(other, out var otherPhase) && otherPhase.SourceGrid == source);
     }
 }

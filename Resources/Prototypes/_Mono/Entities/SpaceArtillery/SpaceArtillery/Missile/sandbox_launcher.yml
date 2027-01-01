@@ -2,6 +2,7 @@
   id: WeaponTurretSandbox
   name: SS-N-40 "Sandbox" launcher
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorableCartridge
   - BallisticArtilleryTier5HP
   description: A strategic cruise missile launcher, able to fire extremely fast, long-ranged and nuclear-capable SARH munitions. Born from an almost genetic fear from long ago, this weapon system has long brought peace... until now.
@@ -21,7 +22,7 @@
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
-    fireRate: 0.02 # 1.2RPM
+    fireRate: 0.25 # 15RPM
     recoil: 10
     shootThermalSignature: 32000000 # 8000m after firing
     soundGunshot:
@@ -32,6 +33,9 @@
     powerChargeRate: 500
     powerUsePassive: 2500
     powerUseActive: 0
+  - type: SandboxLauncher
+  - type: DeviceLinkSink
+    ports: [SpaceArtilleryFire]
   - type: BallisticAmmoProvider
     whitelist:
       tags:
@@ -64,6 +68,9 @@
   - type: FireControllable
     ignoreLos: true
   - type: BallisticLeadIgnore
+  - type: GunHullAudio
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/sandbox_far.ogg
   - type: Fixtures
     fixtures:
       fix1:

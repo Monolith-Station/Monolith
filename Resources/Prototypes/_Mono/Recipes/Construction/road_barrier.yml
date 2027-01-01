@@ -1,0 +1,17 @@
+- type: construction
+  id: WoodenRoadBarrier
+  name: wooden road barrier
+  description: A pair of striped boards on wooden trestles.
+  graph: WoodenRoadBarrier
+  startNode: start
+  targetNode: barrier
+  category: construction-category-furniture
+  icon:
+    sprite: _Nuclear14/Structures/Decoration/barriers.rsi
+    state: road_barrier
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: true
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}

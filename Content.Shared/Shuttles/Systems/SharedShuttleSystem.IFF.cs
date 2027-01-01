@@ -1,7 +1,6 @@
 using Content.Shared._Mono.Company;
 using Content.Shared.Shuttles.Components;
 using JetBrains.Annotations;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Shuttles.Systems;
 
@@ -20,6 +19,12 @@ public abstract partial class SharedShuttleSystem
             return IFFComponent.SelfColor;
         }
 
+        // Mono Start
+        if (_outpostQuery.TryGetComponent(gridUid, out var outpost) &&
+            outpost.Owner is { } owner && ProtoMan.TryIndex(owner, out var company))
+            return company.Color;
+        // Mono End
+
         if (!Resolve(gridUid, ref component, false))
         {
             return IFFComponent.IFFColor;
@@ -28,7 +33,7 @@ public abstract partial class SharedShuttleSystem
         return component.Color;
     }
 
-    public string? GetIFFLabel(EntityUid gridUid, bool self = false, IFFComponent? component = null)
+    public string? GetIFFLabel(EntityUid gridUid, bool self = false, IFFComponent? component = null) // Mono
     {
         var entName = MetaData(gridUid).EntityName;
 
@@ -43,41 +48,17 @@ public abstract partial class SharedShuttleSystem
         }
 
         // Get the company information if available
-        Color? companyColor = Color.White;
-        string? companyName = Loc.GetString("shuttle-console-company-unknown");
-
-        if (TryComp<_Mono.Company.CompanyComponent>(gridUid, out var companyComp) && !string.IsNullOrEmpty(companyComp.CompanyName))
-        {
-            if (IoCManager.Resolve<IPrototypeManager>().TryIndex<CompanyPrototype>(companyComp.CompanyName, out var prototype))
-            {
-                // Don't include "None" companies in the IFF label
-                if (prototype.ID != "None")
-                {
-                    companyName = prototype.Name;
-                    companyColor = prototype.Color;
-                }
-            }
-            else
-            {
-                // For unknown companies, still check if it's not "None"
-                if (companyComp.CompanyName != "None")
-                {
-                    companyName = companyComp.CompanyName;
-                    companyColor = Color.Yellow;
-                }
-            }
-        }
+        // Don't include "None" companies in the IFF label
+        var companyName = TryComp<CompanyComponent>(gridUid, out var companyComp) &&
+                          companyComp.CompanyName.Id is not (null or "None") &&
+                          ProtoMan.TryIndex(companyComp.CompanyName, out var prototype)
+            ? prototype.Name
+            : Loc.GetString("shuttle-console-company-unknown");
 
         var labelText = string.IsNullOrEmpty(entName) ? Loc.GetString("shuttle-console-unknown") : entName;
 
-        // Add company info if available
-        if (companyName != null && companyColor != null)
-        {
-            // Return a formatted label that the client can parse properly
-            return $"{labelText}\n{companyName}";
-        }
-
-        return labelText;
+        // Return a formatted label that the client can parse properly
+        return $"{labelText}\n{companyName}";
     }
 
     /// <summary>
@@ -100,11 +81,11 @@ public abstract partial class SharedShuttleSystem
     }
 
     [PublicAPI]
-    public void AddIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null)
+    public void AddIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null, bool ignoreReadOnly = false) // allow special cases to bypass read-only
     {
         component ??= EnsureComp<IFFComponent>(gridUid);
 
-        if (component.ReadOnly) // Frontier: POI IFF protection
+        if (component.ReadOnly && !ignoreReadOnly) // Frontier: POI IFF protection // Mono: ability to bypass it via code
             return; // Frontier: POI IFF protection
 
         if ((component.Flags & flags) == flags)
@@ -116,12 +97,12 @@ public abstract partial class SharedShuttleSystem
     }
 
     [PublicAPI]
-    public void RemoveIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null)
+    public void RemoveIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null, bool ignoreReadOnly = false) // Mono: allow special cases to bypass protection
     {
         if (!Resolve(gridUid, ref component, false))
             return;
 
-        if (component.ReadOnly) // Frontier: POI IFF protection
+        if (component.ReadOnly && !ignoreReadOnly) // Frontier: POI IFF protection // Mono: allow special cases to bypass protection
             return; // Frontier: POI IFF protection
 
         if ((component.Flags & flags) == 0x0)

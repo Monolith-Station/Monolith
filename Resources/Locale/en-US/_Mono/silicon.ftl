@@ -4,10 +4,10 @@ ghost-role-information-vessel-core = Vessel AI Core
 ghost-role-information-vessel-core-description = An ADS AI core that has been reprogrammed and put onto a civilian vessel.
 
 ghost-role-information-tsfmc-core = TSFMC AI Core
-ghost-role-information-tsfmc-core-description = An ADS AI core that has been reprogrammed and put onto an TSFMC vessel.
+ghost-role-information-tsfmc-core-description = An ADS AI core that has been reprogrammed and put onto a TSFMC vessel.
 
 ghost-role-information-pdv-core = PDV AI Core
-ghost-role-information-pdv-core-description = An ADS AI core that has been reprogrammed and put onto an Imperial vessel.
+ghost-role-information-pdv-core-description = An ADS AI core that has been reprogrammed and put onto a PDV vessel.
 
 # Xenoborg Mothership
 ghost-role-information-Xenoborg-Mothership = Xenoborg Mothership Core

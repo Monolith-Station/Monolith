@@ -20,4 +20,10 @@ public sealed partial class EmitSoundOnCollideComponent : BaseEmitSoundComponent
     [ViewVariables(VVAccess.ReadWrite), DataField("nextSound", customTypeSerializer: typeof(TimeOffsetSerializer))]
     [AutoPausedField]
     public TimeSpan NextSound;
+
+    /// <summary>
+    /// Mono - Maximum sounds shared by collision emitters on this grid per cooldown. Zero opts out.
+    /// </summary>
+    [DataField]
+    public int GridBurstLimit;
 }

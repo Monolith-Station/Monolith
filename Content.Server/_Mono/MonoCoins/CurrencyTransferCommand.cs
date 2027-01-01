@@ -1,6 +1,5 @@
 using System.Linq;
 using Content.Server.Chat.Managers;
-using Content.Server.Database;
 using Content.Shared.Administration;
 using Content.Shared.Chat;
 using Robust.Server.Player;
@@ -20,12 +19,14 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
     [Dependency] private IChatManager _chatManager = default!;
 
     public override string Command => "currency:transfer";
+    public override string Description => Loc.GetString("cmd-currency-transfer-desc");
+    public override string Help => Loc.GetString("cmd-currency-transfer-help", ("command", Command));
 
     public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         if (args.Length < 2)
         {
-            shell.WriteError("Usage: currency:transfer <player> <amount>");
+            shell.WriteError(Help);
             return;
         }
 
@@ -33,13 +34,13 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
 
         if (!long.TryParse(args[1], out var amount))
         {
-            shell.WriteError("Amount must be a valid integer.");
+            shell.WriteError(Loc.GetString("cmd-currency-transfer-invalid"));
             return;
         }
 
         if (amount <= 0)
         {
-            shell.WriteError("Amount must be positive.");
+            shell.WriteError(Loc.GetString("cmd-currency-transfer-positive"));
             return;
         }
 
@@ -47,7 +48,7 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
         var senderSession = shell.Player as ICommonSession;
         if (senderSession == null)
         {
-            shell.WriteError("This command can only be used by players.");
+            shell.WriteError(Loc.GetString("cmd-currency-transfer-player-only"));
             return;
         }
 
@@ -64,39 +65,60 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
 
         if (targetSession == null)
         {
-            shell.WriteError($"Player '{targetPlayerName}' not found or not online.");
+            shell.WriteError(Loc.GetString("cmd-currency-transfer-not-found", ("player", targetPlayerName)));
             return;
         }
 
         // Prevent self-transfer
         if (senderSession.UserId == targetSession.UserId)
         {
-            shell.WriteError("You cannot transfer currency to yourself.");
+            shell.WriteError(Loc.GetString("cmd-currency-transfer-self"));
             return;
         }
 
         var senderUserId = senderSession.UserId;
         var targetUserId = targetSession.UserId;
 
+        (long Sender, long Recipient)? result;
         try
         {
-            // Check if sender has enough MonoCoins
-            var senderBalance = await _coins.GetMonoCoinsBalanceAsync(senderUserId);
-            if (senderBalance < amount)
-            {
-                shell.WriteError($"Insufficient currency. You have ${senderBalance}, cannot transfer ${amount}.");
-                return;
-            }
-
             // Perform the transfer (subtract from sender, add to target)
-            var newSenderBalance = await _coins.AddMonoCoinsAsync(senderUserId, -amount);
-            var newTargetBalance = await _coins.AddMonoCoinsAsync(targetUserId, amount);
+            result = await _coins.TryTransferAsync(senderUserId, targetUserId, amount);
+        }
+        catch (Exception ex)
+        {
+            Logger.GetSawmill("monocoins").Error($"Savings transfer failed ({ex.GetType().Name}).");
+            if (_playerManager.TryGetSessionById(senderUserId, out var current) && current == senderSession)
+                shell.WriteError(Loc.GetString("cmd-currency-transfer-error"));
+            return;
+        }
 
+        var connected = _playerManager.TryGetSessionById(senderUserId, out var sender) && sender == senderSession;
+        if (result is not { } balances)
+        {
+            if (!connected)
+                return;
+
+            var senderBalance = _coins.GetMonoCoinsBalance(senderUserId);
+            shell.WriteError(senderBalance is { } balance && balance < amount
+                ? Loc.GetString("cmd-currency-transfer-insufficient", ("balance", balance.ToString()), ("amount", amount.ToString()))
+                : Loc.GetString("cmd-currency-transfer-rejected"));
+            return;
+        }
+
+        try
+        {
             // Notify both players
-            shell.WriteLine($"Successfully transferred ${amount} to {targetPlayerName}. New balance: ${newSenderBalance}");
+            if (connected)
+                shell.WriteLine(Loc.GetString("cmd-currency-transfer-sent", ("amount", amount.ToString()),
+                    ("player", targetPlayerName), ("balance", balances.Sender.ToString())));
 
             // Notify the target player via chat
-            var notificationMessage = $"Received ${amount} from {senderSession.Name}. New balance: ${newTargetBalance}";
+            if (!_playerManager.TryGetSessionById(targetUserId, out var target) || target != targetSession)
+                return;
+
+            var notificationMessage = Loc.GetString("cmd-currency-transfer-received", ("amount", amount.ToString()),
+                ("player", senderSession.Name), ("balance", balances.Recipient.ToString()));
             _chatManager.ChatMessageToOne(
                 ChatChannel.Notifications,
                 notificationMessage,
@@ -107,7 +129,7 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
         }
         catch (Exception ex)
         {
-            shell.WriteError($"Transfer failed due to database error: {ex.Message}");
+            Logger.GetSawmill("monocoins").Error($"Savings transfer committed but notification failed ({ex.GetType().Name}).");
         }
     }
 
@@ -119,7 +141,7 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
                 var playerNames = _playerManager.Sessions.Select(s => s.Name).ToArray();
                 return CompletionResult.FromOptions(playerNames);
             case 2:
-                return CompletionResult.FromHint("Amount");
+                return CompletionResult.FromHint(Loc.GetString("cmd-currency-transfer-amount"));
             default:
                 return CompletionResult.Empty;
         }

@@ -29,9 +29,10 @@ public sealed partial class SurveillanceCameraMonitorComponent : Component
     // Set of viewers currently looking at this monitor.
     public HashSet<EntityUid> Viewers { get; } = new();
 
+    // Mono
     // Current active subnet.
     [ViewVariables]
-    public string ActiveSubnet { get; set; } = default!;
+    public string ActiveSubnet { get; set; } = string.Empty;
 
     // Known cameras in this subnet by address with name values.
     // This is cleared when the subnet is changed.

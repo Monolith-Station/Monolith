@@ -112,10 +112,14 @@ public sealed partial class ProjectileComponent : Component
     // Goobstation End
 
     /// <summary>
-    ///     Mono - Needed for hack to allow us to work properly when raycasting through continuous batches of wall.
+    ///     Mono - Burst displacement to sweep from the muzzle before the first physics step.
     /// </summary>
-    [DataField]
-    public Vector2? RaycastResetVelocity = null;
+    public Vector2 LaunchOffset;
+
+    /// <summary>
+    /// Mono - First projectile of this spread, shared by pellets from the same shell.
+    /// </summary>
+    public EntityUid? SpreadSource;
 
     // Mono
     [DataField]

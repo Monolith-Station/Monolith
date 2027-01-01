@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Zenith and the CM-SS13 development team, https://github.com/cmss13-devs/cmss13/blob/fb3de97299b58d713e79deebc0d3b9f0e67455e4/icons/obj/structures/props/furniture/chairs.dmi. Identical visible frames extracted from TGMC icons/obj/structures/prop/urban/urbanrandomprops.dmi (https://github.com/tgstation/TerraGov-Marine-Corps/pull/15935) and rearranged for RSI. Also used by Aurora.3 (4c83a7bac48311e4e0fd9449a27980ca35eed7a7) and Wolfgate (7ebb2a2b94249b0143a4688c21c00f106829ed85). https://creativecommons.org/licenses/by-sa/3.0/",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "zbunkbed", "directions": 4 },
+    { "name": "zbunkbed2", "directions": 4 },
+    { "name": "zbunkbed3", "directions": 4 },
+    { "name": "zbunkbed4", "directions": 4 }
+  ]
+}

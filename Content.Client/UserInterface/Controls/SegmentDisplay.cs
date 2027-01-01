@@ -7,9 +7,15 @@ namespace Content.Client.UserInterface.Controls;
 
 public sealed class SegmentDisplay : Control
 {
-    private static readonly Color ActiveColor = Color.FromHex("#94daca");
-    private static readonly Color InactiveColor = Color.FromHex("#46635c");
-    private static readonly Color BackgroundColor = Color.FromHex("#1e272a");
+    // Mono Start
+    public Color ActiveColor { get; set; } = Color.FromHex("#94daca");
+    public Color InactiveColor { get; set; } = Color.FromHex("#46635c");
+    public Color BackgroundColor { get; set; } = Color.FromHex("#1e272a");
+    public Color? CoreColor { get; set; }
+    public bool Slanted { get; set; }
+    public bool HideLeadingZeros { get; set; }
+    private const float Slant = 0.12f;
+    // Mono End
 
     /// <summary>
     /// 7-segment display patterns for digits 0-9.
@@ -206,16 +212,35 @@ public sealed class SegmentDisplay : Control
             _digitsCacheDirty = false;
         }
 
-        var digitWidth = PixelWidth / _digitCount;
-        var segmentHeight = PixelHeight * 0.9f;
-        var segmentWidth = digitWidth * 0.7f;
-        var spacing = digitWidth * 0.1f;
-        var yOffset = PixelHeight * 0.05f;
+        // Mono Start
+        var slantSpace = Slanted ? (int) MathF.Ceiling(PixelHeight * Slant) : 0;
+        var digitWidth = (PixelWidth - slantSpace) / _digitCount;
+        if (digitWidth < 4 || PixelHeight < 7)
+            return;
+
+        var segmentHeight = (int) MathF.Round(PixelHeight * 0.9f);
+        var thickness = Math.Clamp((int) MathF.Round(segmentHeight * (Slanted ? 0.09f : 0.1f)), 1, digitWidth / 4);
+        segmentHeight -= (segmentHeight - thickness) % 2;
+        var pointSize = Math.Clamp((int) MathF.Round(segmentHeight * 0.08f), 1, digitWidth / 4);
+        var pointSpace = _showDecimalPoint && _decimalPosition >= 0 ? pointSize + 1 : 0;
+        var segmentWidth = Math.Min((int) MathF.Round(digitWidth * 0.77f), digitWidth - pointSpace - 1);
+        if (segmentWidth <= 2 * thickness)
+            return;
+        var xOffset = (PixelWidth - (_digitCount - 1) * digitWidth - segmentWidth - pointSpace) / 2;
+        var yOffset = (PixelHeight - segmentHeight) / 2;
+        var firstDigit = 0;
+        if (HideLeadingZeros)
+        {
+            var ones = _digitCount - 1 - (_showDecimalPoint ? Math.Max(0, _decimalPosition) : 0);
+            while (firstDigit < ones && _cachedDigits[firstDigit] == 0)
+                firstDigit++;
+        }
+        // Mono End
 
         // Draw each digit
         for (var i = 0; i < _digitCount; i++)
         {
-            var x = i * digitWidth + spacing;
+            var x = i * digitWidth + xOffset; // Mono
 
             // Determine which pattern to use (priority: position override > global override > digit value)
             byte pattern;
@@ -229,54 +254,53 @@ public sealed class SegmentDisplay : Control
             }
             else
             {
-                var digit = _cachedDigits[i];
+                var digit = i < firstDigit ? -1 : _cachedDigits[i]; // Mono
                 pattern = digit is >= 0 and <= 9
                     ? DigitPatterns[digit]
                     : (byte)0;
             }
 
-            DrawSevenSegmentPattern(handle, pattern, x, yOffset, segmentWidth, segmentHeight);
+            DrawSevenSegmentPattern(handle, pattern, x, yOffset, segmentWidth, segmentHeight, thickness); // Mono
 
             // Draw decimal point if enabled for this position
             if (_showDecimalPoint && _decimalPosition == (_digitCount - 1 - i))
             {
-                var dpSize = segmentHeight * 0.08f;
-                var dpX = x + segmentWidth + spacing * 0.5f;
-                var dpY = yOffset + segmentHeight - dpSize;
-                handle.DrawRect(new UIBox2(dpX, dpY, dpX + dpSize, dpY + dpSize), ActiveColor);
+                // Mono Start
+                var dpX = x + segmentWidth + 1 - slantSpace / 2;
+                var dpY = yOffset + segmentHeight - pointSize;
+                handle.DrawRect(UIBox2.FromDimensions(dpX, dpY, pointSize, pointSize), ActiveColor);
+                // Mono End
             }
         }
     }
 
     /// <summary>
-    /// Draws a single 7-segment pattern using the bitmask.
+    /// Mono - Draws a single 7-segment pattern using the bitmask.
     /// Segments are drawn as hexagons for that nice beveled look.
     /// </summary>
-    private void DrawSevenSegmentPattern(DrawingHandleScreen handle, byte pattern, float x, float y, float width, float height)
+    private void DrawSevenSegmentPattern(DrawingHandleScreen handle, byte pattern, int x, int y, int width, int height, int segmentThickness)
     {
-        var segmentThickness = height * 0.1f;
-        var gap = segmentThickness * 0.01f;
-
+        // Mono Start
         // Math time! Figure out vertical segment height based on total height
-        var verticalSegmentHeight = (height - 3 * segmentThickness - 4 * gap) / 2;
+        var verticalSegmentHeight = (height - 3 * segmentThickness) / 2;
 
         // Horizontal segment dimensions
-        var effectiveWidth = width * 1.1f;
-        var horSegmentWidth = effectiveWidth - segmentThickness * 2;
-        var horSegmentX = x + (width - effectiveWidth) / 2 + segmentThickness;
+        var horSegmentWidth = width - segmentThickness * 2;
+        var horSegmentX = x + segmentThickness;
 
         // Vertical segment positions
-        var leftEdge = x + (width - effectiveWidth) / 2;
-        var rightEdge = leftEdge + effectiveWidth - segmentThickness;
+        var leftEdge = x;
+        var rightEdge = x + width - segmentThickness;
 
         // This is an arbitrary number used for extension because the bevels will cut off the corners
-        var extension = segmentThickness * 0.5f;
+        var extension = segmentThickness / 3 * 2;
+        // Mono End
 
         // Top horizontal segment
         DrawSegment(handle, (pattern & 0b0000001) != 0, horSegmentX - extension/2, y, horSegmentWidth + extension, segmentThickness, true);
 
         // Top left vertical segment
-        var topLeftY = y + segmentThickness + gap;
+        var topLeftY = y + segmentThickness; // Mono
         DrawSegment(handle,
             (pattern & 0b0100000) != 0,
             leftEdge,
@@ -295,7 +319,7 @@ public sealed class SegmentDisplay : Control
             false);
 
         // Middle horizontal segment
-        var middleY = y + segmentThickness + verticalSegmentHeight + gap;
+        var middleY = topLeftY + verticalSegmentHeight; // Mono
         DrawSegment(handle,
             (pattern & 0b1000000) != 0,
             horSegmentX - extension / 2,
@@ -305,7 +329,7 @@ public sealed class SegmentDisplay : Control
             true);
 
         // Bottom left vertical segment
-        var bottomLeftY = middleY + segmentThickness + gap;
+        var bottomLeftY = middleY + segmentThickness; // Mono
         DrawSegment(handle,
             (pattern & 0b0010000) != 0,
             leftEdge,
@@ -324,7 +348,7 @@ public sealed class SegmentDisplay : Control
             false);
 
         // Bottom horizontal segment
-        var bottomY = bottomLeftY + verticalSegmentHeight + gap;
+        var bottomY = bottomLeftY + verticalSegmentHeight; // Mono
         DrawSegment(handle,
             (pattern & 0b0001000) != 0,
             horSegmentX - extension / 2,
@@ -347,8 +371,6 @@ public sealed class SegmentDisplay : Control
             _segmentPoints[3] = new(x + width - endBevel, y + height); // Bottom right
             _segmentPoints[4] = new(x + endBevel, y + height); // Bottom left
             _segmentPoints[5] = new(x, y + height * 0.5f); // Mid left point
-
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _segmentPoints, color);
         }
         else
         {
@@ -359,9 +381,33 @@ public sealed class SegmentDisplay : Control
             _segmentPoints[3] = new(x + width * 0.5f, y + height); // Bottom mid point
             _segmentPoints[4] = new(x, y + height - endBevel); // Bottom left
             _segmentPoints[5] = new(x, y + endBevel); // Top left
-
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _segmentPoints, color);
         }
+
+        // Mono Start
+        if (Slanted)
+        {
+            for (var i = 0; i < _segmentPoints.Length; i++)
+                _segmentPoints[i].X += (PixelHeight * 0.5f - _segmentPoints[i].Y) * Slant;
+        }
+
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _segmentPoints, color);
+        if (!active || CoreColor is not { } core || Math.Min(width, height) < 2)
+            return;
+
+        var center = (_segmentPoints[0] + _segmentPoints[3]) * 0.5f;
+        var coreScale = Math.Max(0.4f, 1.1f / Math.Min(width, height));
+        var scale = horizontal ? new Vector2(0.86f, coreScale) : new Vector2(coreScale, 0.86f);
+        for (var i = 0; i < _segmentPoints.Length; i++)
+        {
+            var delta = _segmentPoints[i] - center;
+            var inner = delta * scale;
+            if (Slanted)
+                inner.X += (delta.Y * scale.X - inner.Y) * Slant;
+            _segmentPoints[i] = center + inner;
+        }
+
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _segmentPoints, core);
+        // Mono End
     }
 
     private void UpdateDigitsCache()

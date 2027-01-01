@@ -370,7 +370,8 @@ public sealed partial class ArrivalsSystem : EntitySystem
             ev.Job,
             ev.HumanoidCharacterProfile,
             ev.Station,
-            session: ev.Session); // Frontier
+            session: ev.Session, // Frontier
+            roundStart: ev.RoundStart); // Mono
 
         EnsureComp<PendingClockInComponent>(ev.SpawnResult.Value);
         EnsureComp<AutoOrientComponent>(ev.SpawnResult.Value);

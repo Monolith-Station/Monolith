@@ -215,6 +215,7 @@ public enum VesselEngine : byte
     APU,
     Welding,
     Plasma,
+    PlasmaTurbine,
     Uranium,
     Bananium,
     NFR, // Mono

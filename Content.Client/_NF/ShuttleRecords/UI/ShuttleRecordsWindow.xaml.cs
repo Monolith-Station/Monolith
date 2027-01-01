@@ -16,7 +16,7 @@ public sealed partial class ShuttleRecordsWindow : FancyWindow
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
 
-    public Action<ShuttleRecord>? OnCopyDeed;
+    public Action<ShuttleRecord, NetEntity?>? OnCopyDeed;
     public ShuttleRecord? SelectedShuttleRecord;
     private ShuttleRecordsConsoleInterfaceState? _lastStateUpdate;
     private List<ShuttleRecord> _lastRecordSet = [];
@@ -61,7 +61,15 @@ public sealed partial class ShuttleRecordsWindow : FancyWindow
         {
             _lastStateUpdate = state;
             if (state.Records != null)
+            {
                 _lastRecordSet = state.Records;
+                if (SelectedShuttleRecord is { } selected)
+                {
+                    SelectedShuttleRecord = state.Records.FirstOrDefault(record => record.EntityUid == selected.EntityUid);
+                    if (SelectedShuttleRecord == null)
+                        ShuttleRecordDetailsContainer.RemoveAllChildren();
+                }
+            }
         }
 
         TargetIdButton.Text = state.IsTargetIdPresent
@@ -117,7 +125,7 @@ public sealed partial class ShuttleRecordsWindow : FancyWindow
 
     private void OnShuttleRecordListItemPressed(ShuttleRecord shuttleRecord)
     {
-        UpdateSelectedShuttleRecord(shuttleRecord);
+        SelectedShuttleRecord = shuttleRecord;
         // Need to update the UI for the selected ship
         if (_lastStateUpdate != null)
             UpdateState(_lastStateUpdate, false);
@@ -125,7 +133,8 @@ public sealed partial class ShuttleRecordsWindow : FancyWindow
 
     private void UpdateSelectedShuttleRecord(ShuttleRecord shuttleRecord)
     {
-        SelectedShuttleRecord = shuttleRecord;
+        ButtonResetOn = null;
+        var targetId = _lastStateUpdate?.TargetId;
         ShuttleRecordDetailsContainer.RemoveAllChildren();
         var shuttleExists = ShuttleExists(netEntity: shuttleRecord.EntityUid);
         var shuttleStatus = shuttleExists
@@ -163,7 +172,7 @@ public sealed partial class ShuttleRecordsWindow : FancyWindow
         control.CopyDeedButton.Disabled = !shuttleExists;
         control.CopyDeedButton.OnPressed += _ =>
         {
-            if (ButtonResetOn is null)
+            if (ButtonResetOn is null || _gameTiming.CurTime > ButtonResetOn)
             {
                 ButtonResetOn = _gameTiming.CurTime.Add(TimeSpan.FromSeconds(3));
                 control.CopyDeedButton.AddStyleClass(StyleBase.ButtonCaution);
@@ -172,7 +181,7 @@ public sealed partial class ShuttleRecordsWindow : FancyWindow
             }
 
             ResetConfirmButton();
-            OnCopyDeed?.Invoke(shuttleRecord);
+            OnCopyDeed?.Invoke(shuttleRecord, targetId);
         };
         ShuttleRecordDetailsContainer.AddChild(child: control);
     }

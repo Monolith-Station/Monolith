@@ -1,34 +1,62 @@
 # Scrubbers
 - type: entity
-  parent: [GasVentScrubber]
+  parent: [GasPipeLayerAlt1, GasVentScrubber]
   id: GasVentScrubberAlt1
   suffix: Secondary Configuration
   components:
-  - type: AtmosPipeLayers
-    pipeLayer: 1
+  - type: Sprite
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
+      state: pipeUnaryConnectors
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: scrub_off
+      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
+  - type: Construction
+    node: ventscrubberAlt1
 
 - type: entity
-  parent: [GasVentScrubber]
+  parent: [GasPipeLayerAlt2, GasVentScrubber]
   id: GasVentScrubberAlt2
   suffix: Tertiary Configuration
   components:
-  - type: AtmosPipeLayers
-    pipeLayer: 2
+  - type: Sprite
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
+      state: pipeUnaryConnectors
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: scrub_off
+      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
+  - type: Construction
+    node: ventscrubberAlt2
 
 # Vent Pumps
 
 - type: entity
-  parent: [GasVentPump]
+  parent: [GasPipeLayerAlt1, GasVentPump]
   id: GasVentPumpAlt1
   suffix: Secondary Configuration
   components:
-  - type: AtmosPipeLayers
-    pipeLayer: 1
+  - type: Sprite
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
+      state: pipeUnaryConnectors
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: vent_off
+      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
+  - type: Construction
+    node: ventpumpAlt1
 
 - type: entity
-  parent: [GasVentPump]
+  parent: [GasPipeLayerAlt2, GasVentPump]
   id: GasVentPumpAlt2
   suffix: Tertiary Configuration
   components:
-  - type: AtmosPipeLayers
-    pipeLayer: 2
+  - type: Sprite
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
+      state: pipeUnaryConnectors
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: vent_off
+      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
+  - type: Construction
+    node: ventpumpAlt2

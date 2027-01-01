@@ -1,0 +1,13 @@
+- type: saleMarket
+  id: StationSales
+  fullPrice: 2000000
+  tail: 400000
+  recoveryPerHour: 750000
+  materialWeight: 0.6
+  printableUnits: 250
+  printableTail: 90
+  printableRecoveryPerHour: 100
+  stationFullPrice: 2000000
+  stationTail: 2000000
+  stationRecoveryPerHour: 600000
+  stationMaxDiscount: 0.04

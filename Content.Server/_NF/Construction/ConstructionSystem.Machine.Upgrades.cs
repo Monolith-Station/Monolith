@@ -142,6 +142,11 @@ public sealed class UpgradeExamineEvent : EntityEventArgs
         _message = message;
     }
 
+    internal void AddUpgrade(string text)
+    {
+        _message.TryAddMarkup(text + '\n', out _);
+    }
+
     /// <summary>
     /// Add a line to the upgrade examine tooltip with a percentage-based increase or decrease.
     /// </summary>

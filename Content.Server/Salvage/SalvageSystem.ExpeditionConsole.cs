@@ -1,6 +1,8 @@
+using System.Diagnostics.CodeAnalysis; // Mono
 using Content.Shared.Popups;
 using Content.Shared.Station.Components;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems; // Mono
 using Content.Shared.Salvage.Expeditions;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -27,10 +29,18 @@ public sealed partial class SalvageSystem
 
     private void OnSalvageClaimMessage(EntityUid uid, SalvageExpeditionConsoleComponent component, ClaimSalvageMessage args)
     {
+        // Mono
+        if (!component.PrivateOffers || HasComp<SharedDistrictComponent>(Transform(uid).MapUid))
+            return;
+
         var station = _station.GetOwningStation(uid);
 
         // Frontier
         if (!TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed) // Moved up before the active expedition count
+            return;
+
+        // Mono
+        if (data.Cooldown)
             return;
 
         var activeExpeditionCount = 0;
@@ -58,6 +68,9 @@ public sealed partial class SalvageSystem
             if (!TryComp<StationDataComponent>(station, out var stationData))
                 return;
             if (_station.GetLargestGrid((station!.Value, stationData)) is not { Valid: true } grid)
+                return;
+            // Mono
+            if (HasComp<SharedDistrictComponent>(Transform(grid).MapUid))
                 return;
             if (!TryComp<MapGridComponent>(grid, out var gridComp))
                 return;
@@ -149,6 +162,15 @@ public sealed partial class SalvageSystem
         UpdateConsoles(station.Value, data); // Frontier: add station
     }
 
+    // Mono
+    private bool TryGetActiveExpedition([NotNullWhen(true)] EntityUid? map, EntityUid? station, ushort mission,
+        [NotNullWhen(true)] out SalvageExpeditionComponent? expedition)
+    {
+        return TryComp(map, out expedition) && expedition.Station == station && mission != 0 &&
+            expedition.MissionParams.Index == mission && !TerminatingOrDeleted(map.Value) &&
+            !EntityManager.IsQueuedForDeletion(map.Value);
+    }
+
     // Frontier: early expedition end
     private void OnSalvageFinishMessage(EntityUid entity, SalvageExpeditionConsoleComponent component, FinishSalvageMessage e)
     {
@@ -164,6 +186,12 @@ public sealed partial class SalvageSystem
             UpdateConsoles(station.Value, data);
             return;
         }
+
+        // Mono Start
+        var map = xform.MapUid;
+        if (!TryGetActiveExpedition(map, station, data.ActiveMission, out var expedition))
+            return;
+        // Mono End
 
         // Frontier: check if any player characters or friendly ghost roles are outside
         var query = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
@@ -202,12 +230,14 @@ public sealed partial class SalvageSystem
         data.CanFinish = false;
         UpdateConsoles(station.Value, data);
 
-        var map = Transform(entity).MapUid;
-
-        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition))
-            return;
-
-        const int departTime = 20;
+        // Mono Start
+        var departTime = 20;
+        if (TryComp<FTLComponent>(xform.GridUid, out var ftl) && ftl.State == FTLState.Cooldown)
+        {
+            var cooldown = (ftl.StateTime.End - _timing.CurTime).TotalSeconds;
+            departTime = Math.Max(departTime, (int) Math.Ceiling(cooldown + _shuttle.DefaultStartupTime + 0.5));
+        }
+        // Mono End
         var newEndTime = _timing.CurTime + TimeSpan.FromSeconds(departTime);
 
         if (expedition.EndTime <= newEndTime)
@@ -215,6 +245,7 @@ public sealed partial class SalvageSystem
 
         expedition.EndTime = newEndTime;
         expedition.Stage = ExpeditionStage.FinalCountdown;
+        Dirty(map.Value, expedition); // Mono
 
         Announce(map.Value, Loc.GetString("salvage-expedition-announcement-early-finish", ("departTime", departTime)));
     }
@@ -232,15 +263,25 @@ public sealed partial class SalvageSystem
 
     private void UpdateConsoles(EntityUid stationUid, SalvageExpeditionDataComponent component)
     {
-        var state = GetState(component);
+        SalvageExpeditionConsoleState? state = null; // Mono
 
         var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var uiComp, out var xform))
+        while (query.MoveNext(out var uid, out var console, out var uiComp, out var xform)) // Mono
         {
             var station = _station.GetOwningStation(uid, xform);
 
             if (station != stationUid)
                 continue;
+
+            // Mono
+            if (console.PrivateOffers || component.CanFinish || _district != null || HasComp<SharedDistrictComponent>(xform.MapUid) ||
+                DistrictBalance(xform) > 0)
+            {
+                UpdateConsole((uid, console));
+                continue;
+            }
+
+            state ??= GetState(component); // Mono
 
             // Frontier: if we have a lingering FTL component, we cannot start a new mission
             if (!TryComp<StationDataComponent>(station, out var stationData) ||
@@ -262,7 +303,7 @@ public sealed partial class SalvageSystem
 
         if (TryComp<SalvageExpeditionDataComponent>(station, out var dataComponent))
         {
-            state = GetState(dataComponent);
+            state = GetState(dataComponent, component.Comp.PrivateOffers); // Mono
         }
         else
         {
@@ -278,6 +319,41 @@ public sealed partial class SalvageSystem
         }
         // End Frontier
 
+        // Mono Start
+        var transform = Transform(component);
+        if (state.CanFinish && !TryGetActiveExpedition(transform.MapUid, station, state.ActiveMission, out _))
+            state.CanFinish = false;
+
+        var balance = DistrictBalance(transform);
+        if (balance > 0)
+        {
+            state.DistrictPayout = (int) Math.Min(balance, _districtStacks.GetMaxCount("SpaceCash"));
+            state.CanCollect = transform.MapID == _gameTicker.DefaultMap;
+        }
+        if (_district != null || HasComp<SharedDistrictComponent>(transform.MapUid))
+        {
+            state.District = DistrictOffer(component.Owner, out _);
+            if (_district is { } active && (transform.MapUid == active || transform.MapID == _gameTicker.DefaultMap) &&
+                TryComp<SharedDistrictComponent>(active, out var district) && _timing.CurTime < district.Deadline)
+            {
+                state.ContractDistrict = district.Layout;
+                state.ChartDeadline = district.Deadline;
+                state.Orders = district.Orders;
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.North, out var north))
+                    (state.NorthReward, state.NorthRisks) = (north.Reward, north.Count);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.South, out var south))
+                    (state.SouthReward, state.SouthRisks) = (south.Reward, south.Count);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.Warehouse, out var warehouse))
+                    (state.WarehouseReward, state.WarehouseRisks) = (warehouse.Reward, warehouse.Count);
+            }
+            if (state.District is { Returning: true })
+            {
+                state.Claimed = false;
+                state.Missions = [];
+            }
+        }
+
+        // Mono End
         _ui.SetUiState(component.Owner, SalvageConsoleUiKey.Expedition, state);
     }
 

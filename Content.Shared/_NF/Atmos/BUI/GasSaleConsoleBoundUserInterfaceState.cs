@@ -5,12 +5,13 @@ namespace Content.Shared._NF.Atmos.BUI;
 
 [NetSerializable, Serializable]
 public sealed class GasSaleConsoleBoundUserInterfaceState(int appraisal, GasMixture mixture, bool enabled)
-    : BoundUserInterfaceState
+    : BoundUserInterfaceMessage
 {
     /// <summary>
     /// Estimated appraisal value of the gas mixture.
     /// </summary>
     public int Appraisal = appraisal;
+    public byte Discount;
 
     /// <summary>
     /// The mixture in the linked sale entity.

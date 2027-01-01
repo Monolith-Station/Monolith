@@ -38,6 +38,7 @@ public sealed partial class RadioSystem : EntitySystem
 
     // set used to prevent radio feedback loops.
     private readonly HashSet<string> _messages = new();
+    public Dictionary<int, ProtoId<RadioChannelPrototype>> Channels = new(); // Mono
 
     private EntityQuery<TelecomExemptComponent> _exemptQuery;
 
@@ -48,6 +49,15 @@ public sealed partial class RadioSystem : EntitySystem
         SubscribeLocalEvent<IntrinsicRadioTransmitterComponent, EntitySpokeEvent>(OnIntrinsicSpeak);
 
         _exemptQuery = GetEntityQuery<TelecomExemptComponent>();
+        // Mono start
+        foreach (var channel in _prototype.EnumeratePrototypes<RadioChannelPrototype>())
+        {
+            if (channel.Frequency == 0)
+                continue;
+
+            Channels.TryAdd(channel.Frequency, channel);
+        }
+        // Mono end
     }
 
     private void OnIntrinsicSpeak(EntityUid uid, IntrinsicRadioTransmitterComponent component, EntitySpokeEvent args)
@@ -120,7 +130,10 @@ public sealed partial class RadioSystem : EntitySystem
         int? frequency = null,
         LanguagePrototype? language = null,
         bool escapeMarkup = true, // Nuclear-14: add frequency
-        bool jammable = true)  // Mono: add jammable
+        // Mono Start
+        bool jammable = true,  // Mono: add jammable
+        bool requireTelecom = true)
+        // Mono End
     {
         // Einstein Engines - Language begin
         if (language == null)
@@ -212,7 +225,7 @@ public sealed partial class RadioSystem : EntitySystem
         var canSend = !sendAttemptEv.Cancelled;
 
         var sourceMapId = Transform(radioSource).MapID;
-        var hasActiveServer = HasActiveServer(sourceMapId, channel.ID);
+        var hasActiveServer = !requireTelecom || HasActiveServer(sourceMapId, channel.ID); // Mono
         var sourceServerExempt = _exemptQuery.HasComp(radioSource);
 
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();

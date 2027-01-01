@@ -6,7 +6,7 @@
   hyperwarTimelock: 1800
   price: 168000
   purchasable: false # Voucher only - T1
-  category: Large
+  category: Medium
   group: BlackMarket
   shuttlePath: /SharedMaps/_Mono/Shuttles/PDV/layak.yml
   guidebookPage: Null

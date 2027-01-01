@@ -66,12 +66,12 @@
     uiWindowPos: 0,3 # Goobstation - Moved up slightly
     strippingWindowPos: 0,0
     displayName: Head
-  - name: neck # Goobstation - For drip reasons.
-    slotTexture: neck
-    slotFlags: NECK
+  - name: misc # Goobstation - For drip reasons. ## Monolith: Misc
+    slotTexture: misc
+    slotFlags: MISC
     uiWindowPos: 0,2
     strippingWindowPos: 0,1
-    displayName: Neck
+    displayName: Misc
   - name: mask
     slotTexture: mask
     slotFlags: MASK

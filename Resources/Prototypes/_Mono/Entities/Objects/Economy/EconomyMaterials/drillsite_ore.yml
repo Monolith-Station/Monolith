@@ -1,0 +1,71 @@
+- type: entity
+  id: Coal45
+  parent: Coal
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: CopperOre45
+  parent: CopperOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: UraniumOre45
+  parent: UraniumOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: SpaceQuartz45
+  parent: SpaceQuartz
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: PlasmaOre45
+  parent: PlasmaOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: SilverOre45
+  parent: SilverOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: SteelOre45
+  parent: SteelOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: LithiumOre45
+  parent: LithiumOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45
+
+- type: entity
+  id: GoldOre45
+  parent: GoldOre
+  suffix: 45
+  components:
+  - type: Stack
+    count: 45

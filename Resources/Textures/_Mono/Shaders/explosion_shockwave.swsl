@@ -1,0 +1,44 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec4 fov_color;
+uniform bool mask_fov;
+uniform highp float front;
+uniform highp float width;
+uniform highp float strength;
+
+void fragment() {
+    highp float distance = length(UV);
+    highp float offset = (distance - front) / width;
+    highp vec2 gradient = vec2(dFdx(distance), dFdy(distance));
+    highp float pixel = length(gradient);
+    highp float compression = 1.0 - smoothstep(0.0, 0.65, abs(offset - 0.23));
+    highp float release = 1.0 - smoothstep(0.0, 0.85, abs(offset + 0.73));
+    highp float shove = (compression - 0.63 * release) * strength;
+    highp vec4 edges = MODULATE;
+    MODULATE = vec4(1.0);
+    highp vec4 edgeDist = vec4(UV2.x, 1.0 - UV2.x, UV2.y, 1.0 - UV2.y);
+    highp vec4 feather = mix(vec4(1.0), smoothstep(vec4(0.0), vec4(0.23), edgeDist), edges);
+    shove *= feather.x * feather.y * feather.z * feather.w * smoothstep(0.03, 0.3, distance);
+    if (abs(shove) < 0.001 || pixel < 0.0001) {
+        discard;
+    }
+
+    highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 move = gradient / pixel * clamp(shove / pixel, -13.0, 13.0) * SCREEN_PIXEL_SIZE;
+    highp vec2 margin = 0.5 * SCREEN_PIXEL_SIZE;
+    highp vec2 sampleAt = coord + move;
+    if (any(lessThan(sampleAt, margin)) || any(greaterThan(sampleAt, vec2(1.0) - margin))) {
+        discard;
+    }
+
+    highp vec3 refracted = zTextureSpec(SCREEN_TEXTURE, sampleAt).rgb;
+    if (mask_fov) {
+        highp vec3 halfway = zTextureSpec(SCREEN_TEXTURE, coord + 0.50 * move).rgb;
+        if (length(refracted - fov_color.rgb) < 0.015 || length(halfway - fov_color.rgb) < 0.015) {
+            discard;
+        }
+    }
+    highp float compressionRim = clamp(shove * 0.33, -0.16, 0.16);
+    COLOR = vec4(refracted * (1.0 + compressionRim), 1.0);
+}

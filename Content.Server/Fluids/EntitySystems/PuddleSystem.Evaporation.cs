@@ -1,3 +1,4 @@
+using Content.Shared._Goob.Footprints; // Mono
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -14,14 +15,14 @@ public sealed partial class PuddleSystem
         entity.Comp.NextTick = _timing.CurTime + EvaporationCooldown;
     }
 
-    private void UpdateEvaporation(EntityUid uid, Solution solution)
+    internal void UpdateEvaporation(EntityUid uid, Solution solution) // Mono
     {
         if (HasComp<EvaporationComponent>(uid))
         {
             return;
         }
 
-        if (solution.GetTotalPrototypeQuantity(GetEvaporatingReagents(solution)) > FixedPoint2.Zero)
+        if (GetEvaporatingVolume(solution) > FixedPoint2.Zero) // Mono
         {
             var evaporation = AddComp<EvaporationComponent>(uid);
             evaporation.NextTick = _timing.CurTime + EvaporationCooldown;
@@ -31,26 +32,57 @@ public sealed partial class PuddleSystem
         RemComp<EvaporationComponent>(uid);
     }
 
+    // Mono
     private void TickEvaporation()
     {
-        var query = EntityQueryEnumerator<EvaporationComponent, PuddleComponent>();
+        var query = EntityQueryEnumerator<EvaporationComponent>();
         var xformQuery = GetEntityQuery<TransformComponent>();
         var curTime = _timing.CurTime;
-        while (query.MoveNext(out var uid, out var evaporation, out var puddle))
+        while (query.MoveNext(out var uid, out var evaporation))
         {
             if (evaporation.NextTick > curTime)
                 continue;
 
             evaporation.NextTick += EvaporationCooldown;
 
-            if (!_solutionContainerSystem.ResolveSolution(uid, puddle.SolutionName, ref puddle.Solution, out var puddleSolution))
+            Entity<SolutionComponent>? source;
+            Solution? puddleSolution;
+            if (_puddleQuery.TryComp(uid, out var puddle))
+            {
+                if (!_solutionContainerSystem.ResolveSolution(uid, puddle.SolutionName, ref puddle.Solution, out puddleSolution))
+                    continue;
+                source = puddle.Solution;
+            }
+            else if (!HasComp<FootprintComponent>(uid) ||
+                     !_solutionContainerSystem.TryGetSolution(uid, FootprintComponent.SolutionName, out source, out puddleSolution))
                 continue;
 
-            foreach ((string evaporatingReagent, FixedPoint2 evaporatingSpeed) in GetEvaporationSpeeds(puddleSolution))
+            // Mono Start
+            var amount = evaporation.EvaporationAmount * EvaporationCooldown.TotalSeconds;
+            if (puddleSolution.Contents.Count == 1)
             {
-                var reagentTick = evaporation.EvaporationAmount * EvaporationCooldown.TotalSeconds * evaporatingSpeed;
-                puddleSolution.SplitSolutionWithOnly(reagentTick, evaporatingReagent);
+                var speed = _prototypeManager.Index<ReagentPrototype>(puddleSolution.Contents[0].Reagent.Prototype).EvaporationSpeed;
+                if (speed > FixedPoint2.Zero)
+                    puddleSolution.RemoveSolution(amount * speed);
+                else if (puddle == null)
+                {
+                    RemCompDeferred<EvaporationComponent>(uid);
+                    continue;
+                }
             }
+            else
+            {
+                var speeds = GetEvaporationSpeeds(puddleSolution);
+                if (puddle == null && speeds.Count == 0)
+                {
+                    RemCompDeferred<EvaporationComponent>(uid);
+                    continue;
+                }
+
+                foreach (var (reagent, speed) in speeds)
+                    puddleSolution.SplitSolutionWithOnly(amount * speed, reagent);
+            }
+            // Mono End
 
             // Despawn if we're done
             if (puddleSolution.Volume == FixedPoint2.Zero)
@@ -60,7 +92,7 @@ public sealed partial class PuddleSystem
                 QueueDel(uid);
             }
 
-            _solutionContainerSystem.UpdateChemicals(puddle.Solution.Value);
+            _solutionContainerSystem.UpdateChemicals(source.Value);
         }
     }
 }

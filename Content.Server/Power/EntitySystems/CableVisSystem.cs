@@ -14,6 +14,7 @@ namespace Content.Server.Power.EntitySystems
         [Dependency] private SharedAppearanceSystem _appearance = default!;
         [Dependency] private NodeContainerSystem _nodeContainer = default!;
         [Dependency] private SharedMapSystem _map = default!;
+        [Dependency] private DockCableSystem _docks = default!; // Mono
 
         public override void Initialize()
         {
@@ -40,6 +41,20 @@ namespace Content.Server.Power.EntitySystems
                     continue;
 
                 var otherTransform = Transform(reachable.Owner);
+                // Mono
+                if (otherTransform.GridUid != transform.GridUid && _docks.TryGetPort(transform.GridUid.Value, tile, out var port))
+                {
+                    mask |= port.Facing switch
+                    {
+                        Direction.North => WireVisDirFlags.North,
+                        Direction.South => WireVisDirFlags.South,
+                        Direction.East => WireVisDirFlags.East,
+                        Direction.West => WireVisDirFlags.West,
+                        _ => WireVisDirFlags.None
+                    };
+                    continue;
+                }
+
                 var otherTile = _map.TileIndicesFor((transform.GridUid.Value, grid), otherTransform.Coordinates);
                 var diff = otherTile - tile;
 

@@ -16,12 +16,6 @@
           - MachineMask
           layer:
           - MachineLayer #Mono end
-    - type: AmbientSound
-      enabled: false
-      range: 4
-      volume: -4
-      sound:
-        path: /Audio/Effects/shuttle_thruster.ogg
     - type: Transform
       anchored: true
     - type: Physics
@@ -199,6 +193,12 @@
   name: gyroscope
   description: Increases the shuttle's potential angular rotation.
   components:
+  - type: AmbientSound # Mono
+    enabled: false
+    range: 4
+    volume: -4
+    sound:
+      path: /Audio/Effects/shuttle_thruster.ogg
   - type: Thruster
     thrusterType: Angular
     requireSpace: false

@@ -13,13 +13,17 @@ namespace Content.Shared._Mono.Economy;
 /// <remarks>Mostly to be used in other systems that like to implement this behavior to avoid code duplication.</remarks>
 public abstract partial class SharedCreditReceiverSystem : EntitySystem
 {
-    private readonly ISawmill _log = default!;
+    private ISawmill _log = default!;
     [Dependency] private SharedStackSystem _stack = default!; // Frontier
     [Dependency] protected ItemSlotsSystem ItemSlots = default!; // Frontier
+    [Dependency] private ILogManager _logManager = default!;
+
 
     public override void Initialize()
     {
         base.Initialize();
+
+        _log = _logManager.GetSawmill("monolith.economy");
 
         SubscribeLocalEvent<CreditReceiverComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<CreditReceiverComponent, EntInsertedIntoContainerMessage>(OnEntityInserted);
@@ -132,7 +136,7 @@ public abstract partial class SharedCreditReceiverSystem : EntitySystem
         if (stackComp.StackTypeId != receiver.CurrencyStackType)
             return false;
 
-        stack = cashSlot.ContainerSlot.ContainedEntity!; // I am double and triple sure there are no nulls when we get here.
+        stack = (cashSlot.ContainerSlot.ContainedEntity.Value, stackComp); // I am double and triple sure there are no nulls when we get here.
         balance = receiver.CashSlotBalance;
         return true;
     }
@@ -194,10 +198,28 @@ public abstract partial class SharedCreditReceiverSystem : EntitySystem
         // and newCashSlotBalance should be 0.
 
         // Finally, we adjust the currency and the component to complete the transaction.
-        _stack.SetCount(cash.Value.Owner, newCashSlotBalance, cash.Value.Comp);
-        receiver.CashSlotBalance = newCashSlotBalance;
-        Dirty(uid, receiver);
+        ApplyCashPayment(uid, receiver, cash.Value, newCashSlotBalance);
         return true;
+    }
+
+    public bool TryPrepareCashPayment(EntityUid uid, EntityUid? expectedStack, int expectedBalance, int amount,
+        [NotNullWhen(true)] out Action? collect)
+    {
+        collect = null;
+        if (amount <= 0 || amount > expectedBalance || !TryComp<CreditReceiverComponent>(uid, out var receiver) ||
+            !TryGetCash(uid, out var cash, out var balance) || cash.Value.Owner != expectedStack ||
+            EntityManager.IsQueuedForDeletion(cash.Value.Owner) || balance != expectedBalance || cash.Value.Comp.Count != balance)
+            return false;
+
+        collect = () => ApplyCashPayment(uid, receiver, cash.Value, balance - amount);
+        return true;
+    }
+
+    private void ApplyCashPayment(EntityUid uid, CreditReceiverComponent receiver, Entity<StackComponent> cash, int balance)
+    {
+        _stack.SetCount(cash.Owner, balance, cash.Comp);
+        receiver.CashSlotBalance = balance;
+        Dirty(uid, receiver);
     }
 
     #endregion

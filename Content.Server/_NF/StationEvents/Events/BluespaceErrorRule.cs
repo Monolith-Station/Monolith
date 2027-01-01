@@ -20,6 +20,7 @@ using Content.Server._NF.Station.Systems;
 using Content.Server._NF.StationEvents.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Content.Server._Mono.StationEvents;
+using Content.Server._Mono.Salvage;
 using Content.Server._Mono.GridClaimer;
 using Content.Server._Mono.Store.Components;
 using Content.Server._Mono.Store;
@@ -34,6 +35,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
+    [Dependency] private ShipwreckSystem _wrecks = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -66,6 +68,17 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
         foreach (var group in component.Groups.Values)
         {
             var count = _random.Next(group.MinCount, group.MaxCount + 1);
+            if (group is BluespaceGridSpawnGroup { Shipwreck: { } id } salvage)
+            {
+                var wreck = _protoManager.Index(id);
+                var vessels = _wrecks.GetCandidates(wreck);
+                foreach (var pos in _wrecks.GetWreckPositions(group.MinimumDistance, group.MaximumDistance, count))
+                {
+                    component.PendingWrecks ??= new();
+                    component.PendingWrecks.Enqueue(new(salvage, wreck, vessels, spawnCoords.WithPosition(pos)));
+                }
+                continue;
+            }
 
             for (var i = 0; i < count; i++)
             {
@@ -92,50 +105,75 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                         throw new NotImplementedException();
                 }
 
-                if (group.NameLoc != null && group.NameLoc.Count > 0)
-                {
-                    _metadata.SetEntityName(spawned, Loc.GetString(_random.Pick(group.NameLoc)));
-
-                }
-                else if (_protoManager.TryIndex(group.NameDataset, out var dataset))
-                {
-                    string gridName;
-                    switch (group.NameDatasetType)
-                    {
-                        case BluespaceDatasetNameType.FTL:
-                            gridName = _salvage.GetFTLName(dataset, _random.Next());
-                            break;
-                        case BluespaceDatasetNameType.Nanotrasen:
-                            gridName = _nameGenerator.FormatName(Loc.GetString(_random.Pick(dataset.Values)) + " {1}"); // We need the prefix.
-                            break;
-                        case BluespaceDatasetNameType.Verbatim:
-                        default:
-                            gridName = Loc.GetString(_random.Pick(dataset.Values));
-                            break;
-                    }
-
-                    _metadata.SetEntityName(spawned, gridName);
-                }
-
-                if (group.NameWarp)
-                {
-                    bool? adminOnly = group.HideWarp ? true : null;
-                    _renameWarps.SyncWarpPointsToGrid(spawned, forceAdminOnly: adminOnly);
-                }
-
-                EntityManager.AddComponents(spawned, group.AddComponents);
-
-                component.GridsUid.Add(spawned);
-                component.StartingValue += component.RewardAccounts.Count > 0
-                    ? _pricing.AppraiseGrid(spawned)
-                    : 0;
-                    
-                if (component.ExtendIfPopulated)
-                    _autoExtend.AutoExtend(uid, spawned);
+                RegisterGrid(uid, component, group, spawned);
             }
         }
 
         _map.DeleteMap(mapId);
+        SpawnNextWreck(uid, component);
+    }
+
+    protected override void ActiveTick(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, float frameTime)
+    {
+        if (component.PendingWrecks != null && Timing.CurTime >= component.NextWreck)
+            SpawnNextWreck(uid, component);
+    }
+
+    private void SpawnNextWreck(EntityUid uid, BluespaceErrorRuleComponent component)
+    {
+        if (component.PendingWrecks is not { } queue || !queue.TryDequeue(out var next))
+            return;
+
+        if (queue.Count == 0)
+            component.PendingWrecks = null;
+        else
+            component.NextWreck = Timing.CurTime + component.WreckInterval;
+
+        if (next.Target.IsValid(EntityManager) && _wrecks.TrySpawn(next.Config, next.Candidates, next.Target, out var spawned))
+            RegisterGrid(uid, component, next.Group, spawned);
+    }
+
+    private void RegisterGrid(EntityUid uid, BluespaceErrorRuleComponent component, IBluespaceSpawnGroup group, EntityUid spawned)
+    {
+        if (group.NameLoc is { Count: > 0 })
+        {
+            _metadata.SetEntityName(spawned, Loc.GetString(_random.Pick(group.NameLoc)));
+        }
+        else if (_protoManager.TryIndex(group.NameDataset, out var dataset))
+        {
+            string gridName;
+            switch (group.NameDatasetType)
+            {
+                case BluespaceDatasetNameType.FTL:
+                    gridName = _salvage.GetFTLName(dataset, _random.Next());
+                    break;
+                case BluespaceDatasetNameType.Nanotrasen:
+                    gridName = _nameGenerator.FormatName(Loc.GetString(_random.Pick(dataset.Values)) + " {1}"); // We need the prefix.
+                    break;
+                case BluespaceDatasetNameType.Verbatim:
+                default:
+                    gridName = Loc.GetString(_random.Pick(dataset.Values));
+                    break;
+            }
+
+            _metadata.SetEntityName(spawned, gridName);
+        }
+
+        if (group.NameWarp)
+        {
+            bool? adminOnly = group.HideWarp ? true : null;
+            _renameWarps.SyncWarpPointsToGrid(spawned, forceAdminOnly: adminOnly);
+        }
+
+        EntityManager.AddComponents(spawned, group.AddComponents);
+
+        component.GridsUid.Add(spawned);
+        component.StartingValue += component.RewardAccounts.Count > 0
+            ? _pricing.AppraiseGrid(spawned)
+            : 0;
+
+        if (component.ExtendIfPopulated)
+            _autoExtend.AutoExtend(uid, spawned);
     }
 
     private bool TryDungeonSpawn(EntityCoordinates spawnCoords, BluespaceErrorRuleComponent component, ref BluespaceDungeonSpawnGroup group, int i, out EntityUid spawned)
@@ -214,27 +252,18 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     protected override void Ended(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
     {
         base.Ended(uid, component, gameRule, args);
-
-        if (component.GridsUid == null)
-            return;
+        component.PendingWrecks = null;
 
         foreach (var componentGridUid in component.GridsUid)
         {
-            if (!EntityManager.TryGetComponent<TransformComponent>(componentGridUid, out var gridTransform))
-            {
-                Log.Error("bluespace error objective was missing transform component");
-                return;
-            }
-
-            if (gridTransform.GridUid is not EntityUid gridUid)
-            {
-                Log.Error("bluespace error has no associated grid?");
-                return;
-            }
+            _wrecks.EndGridSurvey(componentGridUid);
+            if (!TryComp<TransformComponent>(componentGridUid, out var gridTransform) ||
+                gridTransform.GridUid is not { } gridUid)
+                continue;
 
             // don't delete it if claimed
-            if (TryComp<ClaimableGridComponent>(componentGridUid, out var claimable) && claimable.Claimed)
-                return;
+            if (TryComp<ClaimableGridComponent>(gridUid, out var claimable) && claimable.Claimed)
+                continue;
 
             if (component.DeleteGridsOnEnd)
             {

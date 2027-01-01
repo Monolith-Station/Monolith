@@ -715,3 +715,17 @@
     scale: 3
     requireNoGrid: true
     shape: square
+
+# Prefill Ripley
+- type: entity
+  id: MechRipleyBatteryClamp
+  parent: MechRipley
+  suffix: Battery+Clamp
+  components:
+  - type: Mech
+    startingEquipment:
+    - MechEquipmentGrabber
+  - type: ContainerFill
+    containers:
+      mech-battery-slot:
+      - PowerCellMedium

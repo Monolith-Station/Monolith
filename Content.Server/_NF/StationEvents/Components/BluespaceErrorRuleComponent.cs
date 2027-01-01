@@ -5,8 +5,10 @@ using Content.Shared.Procedural;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.Map;
 using Content.Server._NF.StationEvents.Events;
+using Content.Server._Mono.Salvage;
 
 namespace Content.Server._NF.StationEvents.Components;
 
@@ -18,6 +20,13 @@ public sealed partial class BluespaceErrorRuleComponent : Component
     /// String is just an identifier to make yaml easier.
     /// </summary>
     [DataField(required: true)] public Dictionary<string, IBluespaceSpawnGroup> Groups = new();
+
+    [DataField] public TimeSpan WreckInterval;
+    public TimeSpan NextWreck;
+    internal Queue<PendingWreck>? PendingWrecks;
+
+    internal sealed record PendingWreck(BluespaceGridSpawnGroup Group, ShipwreckPrototype Config,
+        Dictionary<VesselPrototype, float> Candidates, EntityCoordinates Target);
 
     /// <summary>
     /// Sector accounts and factor to be credited on event completion.
@@ -173,6 +182,7 @@ public sealed partial class BluespaceDungeonSpawnGroup : IBluespaceSpawnGroup
 public sealed partial class BluespaceGridSpawnGroup : IBluespaceSpawnGroup
 {
     public List<ResPath> Paths = new();
+    public ProtoId<ShipwreckPrototype>? Shipwreck { get; set; }
 
     /// <inheritdoc />
     public float MinimumDistance { get; }

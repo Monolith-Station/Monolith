@@ -1,0 +1,23 @@
+- type: entity
+  parent: BaseItem
+  id: PlumbingPatch
+  name: chemical patch
+  description: An adhesive patch that releases its contents through the skin over time.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Medical/plumbing_patch.rsi
+    state: bandaid
+  - type: Item
+    size: Small
+  - type: PlumbingPatch
+    delay: 3
+    interval: 1
+    rate: 0.5
+  - type: SolutionContainerManager
+    solutions:
+      patch:
+        maxVol: 20
+  - type: ExaminableSolution
+    solution: patch
+  - type: Extractable
+    grindableSolutionName: patch

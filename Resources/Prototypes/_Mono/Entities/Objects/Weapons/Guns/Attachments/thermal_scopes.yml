@@ -1,0 +1,31 @@
+- type: entity
+  parent: GunAttachmentOpticErebus4x
+  id: GunAttachmentOpticThermalSquare
+  name: T4S 4x thermal scope (Erebus-HI railmount)
+  description: A square-screen thermal scope.
+  components:
+  - type: ThermalScope
+    size: 336, 336
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
+    sensorResolution: 384
+    reticle: Brackets
+    whiteHot: false
+    readout: true
+
+- type: entity
+  parent: GunAttachmentOpticErebus4x
+  id: GunAttachmentOpticThermalWide
+  name: T4W 4x thermal scope (Erebus-HI railmount)
+  description: A wide-screen thermal scope with a chevron reticle.
+  components:
+  - type: ThermalScope
+    size: 466, 291
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
+    sensorResolution: 640
+    reticle: Chevron
+    whiteHot: true
+    readout: true

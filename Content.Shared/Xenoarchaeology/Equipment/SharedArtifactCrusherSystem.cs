@@ -52,6 +52,7 @@ public abstract partial class SharedArtifactCrusherSystem : EntitySystem
             return;
 
         ent.Comp.AutoLock = true;
+        Dirty(ent); // Mono
         args.Handled = true;
     }
 
@@ -64,8 +65,12 @@ public abstract partial class SharedArtifactCrusherSystem : EntitySystem
         if (!_emag.CheckFlag(ent, EmagType.Interaction))
             return;
 
+        // Mono
         if (ent.Comp.AutoLock)
+        {
             ent.Comp.AutoLock = false;
+            Dirty(ent);
+        }
         args.Handled = true;
     }
     // End Frontier

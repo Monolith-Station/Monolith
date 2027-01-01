@@ -1,4 +1,5 @@
 using Content.Server._Mono.Deathrattle.Components;
+using Content.Server.Salvage; // Mono
 using Content.Server._Mono.Planets;
 using Content.Server.Administration.Logs;
 using Content.Server.Body.Systems;
@@ -42,6 +43,7 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Roles;
 using Robust.Shared.Map.Components;
+using Content.Shared._Crescent.ShipShields;
 
 namespace Content.Server.Explosion.EntitySystems
 {
@@ -80,6 +82,7 @@ namespace Content.Server.Explosion.EntitySystems
         [Dependency] private SharedTransformSystem _transformSystem = default!;
         [Dependency] private NavMapSystem _navMap = default!;
         [Dependency] private RadioSystem _radioSystem = default!;
+        [Dependency] private SalvageSystem _salvage = default!; // Mono
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
         [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
@@ -266,6 +269,16 @@ namespace Content.Server.Explosion.EntitySystems
             if (HasComp<MapComponent>(grid) && !HasComp<PlanetMapComponent>(grid))
                 gridText = "";
 
+            // Mono Start
+            var expedition = false;
+            if (component.ExpeditionLocation is { } location && _salvage.IsExpeditionMap(ownerXform.MapUid))
+            {
+                expedition = true;
+                gridText = Loc.GetString(location);
+                posText = string.Empty;
+            }
+            // Mono End
+
             // Frontier: Gets species of the implant user
             var speciesText = $"";
             if (TryComp<HumanoidAppearanceComponent>(implanted.ImplantedEntity, out var species))
@@ -288,12 +301,12 @@ namespace Content.Server.Explosion.EntitySystems
                     case MobState.Critical:
                     {
                         var message = mobstate.PreviousState == MobState.Dead ? reviveMessage : critMessage;
-                        _radioSystem.SendRadioMessage(uid, message, radioChannel, uid, null, language);
+                        _radioSystem.SendRadioMessage(uid, message, radioChannel, uid, null, language, requireTelecom: !expedition); // Mono
                         break;
                     }
                     case MobState.Dead:
                     {
-                        _radioSystem.SendRadioMessage(uid, deathMessage, radioChannel, uid, null, language);
+                        _radioSystem.SendRadioMessage(uid, deathMessage, radioChannel, uid, null, language, requireTelecom: !expedition); // Mono
                         break;
                     }
                 }
@@ -305,6 +318,9 @@ namespace Content.Server.Explosion.EntitySystems
 
         private void OnTriggerCollide(EntityUid uid, TriggerOnCollideComponent component, ref StartCollideEvent args)
         {
+            if (HasComp<ShipShieldComponent>(args.OtherEntity)){ // Mono - cause we don't want projectiles hitting shields to explode
+                return;
+            }
             if (args.OurFixtureId == component.FixtureID && (!component.IgnoreOtherNonHard || args.OtherFixture.Hard))
                 Trigger(uid, args.OtherEntity);
         }

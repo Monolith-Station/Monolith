@@ -15,6 +15,8 @@ ghost-role-information-antagonist-rules = You are a [color=red][bold]Solo Antago
                                           You don't remember any of your previous life, and you don't remember anything you learned as a ghost.
                                           You are allowed to remember knowledge about the game in general, such as how to cook, how to use objects, etc.
                                           You are absolutely [color=red]NOT[/color] allowed to remember, say, the name, appearance, etc. of your previous character.
+# Mono
+ghost-role-information-rules-default-team-antagonist = { ghost-role-information-rules-team-antagonist }
 ghost-role-information-rules-team-antagonist = You are a [color=red][bold]Team Antagonist[/bold][/color]. Your intentions are clear, and harmful to the station and its crew.
                                                You must [bold]work with your team[/bold] or follow reasonable directions from your team leaders.
                                                You don't remember any of your previous life, and you don't remember anything you learned as a ghost.
@@ -42,11 +44,14 @@ ghost-role-information-oworoach-name = OwOroach
 ghost-role-information-oworoach-description = A very cute but mischievous mothroach. explosive personality.
 
 ghost-role-information-imperiroach-name = ImperiRoach
-ghost-role-information-imperiroach-description = highly trained and faithful pet of a PDV operative equiped with a microbomb. Serve your master to the death!
-ghost-role-information-imperiroach-rules = You are a [color=red][bold]Team PDV[/bold][/color] work with the agent who summoned you.
+# Mono Start
+ghost-role-information-imperiroach-description = A PDV operative's loyal pet, trained to serve to the death and equipped with a microbomb.
+ghost-role-information-imperiroach-rules = You're on [color=red][bold]Team PDV[/bold][/color]. Work with the agent who summoned you.
+# Mono End
 
 ghost-role-information-boomroach-name = BoomRoach
-ghost-role-information-boomroach-description = The Latest development from TSF High command, or possibly a clown with with a bottle of glue.
+# Mono
+ghost-role-information-boomroach-description = The latest development from TSF High Command, or possibly a clown with a bottle of glue.
 ghost-role-information-boomroach-rules = You are a [color=red][bold]Team TSF[/bold][/color] with the agent who summoned you.
 
 ghost-role-information-mothroachmustard-name = mustard mothroach

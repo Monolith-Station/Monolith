@@ -341,20 +341,36 @@ public sealed partial class TurbineSystem : SharedTurbineSystem
            });
     }
 
-    private void OnTurbineFlowRateChanged(EntityUid uid, TurbineComponent turbine, TurbineChangeFlowRateMessage args)
+    // Mono - Share control limits and UI updates between packet calls and the turbine UI.
+    // Omitted or non-finite inputs leave the corresponding setting unchanged.
+    public void SetControls(EntityUid uid, TurbineComponent turbine, float? flowRate = null, float? statorLoad = null)
     {
-        turbine.FlowRate = Math.Clamp(args.FlowRate, 0f, turbine.FlowRateMax);
+        var flow = flowRate is { } rate && float.IsFinite(rate)
+            ? Math.Clamp(rate, 0f, turbine.FlowRateMax)
+            : turbine.FlowRate;
+        var load = statorLoad is { } value && float.IsFinite(value)
+            ? Math.Clamp(value, 1000f, turbine.StatorLoadMax)
+            : turbine.StatorLoad;
+
+        if (flow == turbine.FlowRate && load == turbine.StatorLoad)
+            return;
+
+        turbine.FlowRate = flow;
+        turbine.StatorLoad = load;
         Dirty(uid, turbine);
         UpdateUI(uid, turbine);
+    }
+
+    private void OnTurbineFlowRateChanged(EntityUid uid, TurbineComponent turbine, TurbineChangeFlowRateMessage args)
+    {
+        SetControls(uid, turbine, flowRate: args.FlowRate); // Mono - shared packet controls
         _adminLogger.Add(LogType.AtmosVolumeChanged, LogImpact.Medium,
             $"{ToPrettyString(args.Actor):player} set the flow rate on {ToPrettyString(uid):device} to {args.FlowRate}");
     }
 
     private void OnTurbineStatorLoadChanged(EntityUid uid, TurbineComponent turbine, TurbineChangeStatorLoadMessage args)
     {
-        turbine.StatorLoad = Math.Clamp(args.StatorLoad, 1000f, turbine.StatorLoadMax);
-        Dirty(uid, turbine);
-        UpdateUI(uid, turbine);
+        SetControls(uid, turbine, statorLoad: args.StatorLoad); // Mono - shared packet controls
         _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium,
             $"{ToPrettyString(args.Actor):player} set the stator load on {ToPrettyString(uid):device} to {args.StatorLoad}");
     }

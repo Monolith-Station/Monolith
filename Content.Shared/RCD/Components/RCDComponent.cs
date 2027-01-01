@@ -1,3 +1,4 @@
+using Content.Shared.Atmos.Components; // Mono
 using Content.Shared.RCD.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -48,6 +49,12 @@ public sealed partial class RCDComponent : Component
     /// Goob
     [DataField, AutoNetworkedField]
     public bool IsRpd { get; set; } = false;
+
+    /// <summary>
+    /// Mono - Fixed gas pipe layer, or null to select by cursor position.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public AtmosPipeLayer? PipeLayer = AtmosPipeLayer.Primary;
 
     /// <summary>
     /// The direction constructed entities will face upon spawning

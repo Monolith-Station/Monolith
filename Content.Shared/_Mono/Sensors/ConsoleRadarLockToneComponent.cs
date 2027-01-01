@@ -7,10 +7,10 @@ namespace Content.Shared._Mono.Sensors;
 public sealed partial class ConsoleRadarLockToneComponent : Component
 {
     [DataField]
-    public SoundSpecifier LockAcquiredSound = new SoundPathSpecifier("/Audio/_Mono/Effects/Alerts/rwr_beep.ogg");
+    public SoundSpecifier? LockAcquiredSound;
 
     [DataField]
-    public SoundSpecifier MissileTone = new SoundPathSpecifier("/Audio/_Mono/Effects/Alerts/kpv63_lock.ogg");
+    public SoundSpecifier? MissileTone;
 
     [DataField]
     public TimeSpan Cooldown = TimeSpan.FromSeconds(3);

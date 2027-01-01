@@ -1,0 +1,53 @@
+- type: entity
+  id: PDVDataMiner
+  parent: [BasePowerSink, BaseFactionGearPDVT1]
+  name: PDV data miner
+  description: Siphons power from an HV cable to mine data chits for the PDV.
+  components:
+  - type: Battery
+    maxCharge: 750000000
+  - type: PowerConsumer
+    drawRate: 400000
+  - type: DataMiner
+    minimumPower: 200000
+    interval: 300
+    injection:
+      company: PDV
+      amount:
+        Doubloon: 35
+    fullInjection:
+      company: PDV
+      amount:
+        Doubloon: 500
+    channels: 
+    - Traffic
+    - Nfsd
+    broadcastChannel: Common
+    broadcastThreshold: 0.5
+  - type: TelecomExempt
+  - type: EmpOnTrigger
+    range: 100
+    energyConsumption: 250000000
+    disableDuration: 1800
+  - type: Explosive
+    explosionType: Minibomb
+    totalIntensity: 1
+    intensitySlope: 1
+    maxIntensity: 1
+    maxTileBreak: 0
+    canCreateVacuum: false
+  - type: ExtendDescription
+    descriptionList: 
+    - description: This miner only works on civilian habitations and strategic locations. Only one data miner functions at a time per grid.
+      color: "#4f94ad"
+    - description: At 100% battery, this miner will produce a large payload of data chits and take out power in a massive radius for half an hour!
+      color: "#e04242"
+
+- type: entity
+  id: PDVDataMinerFlatpack
+  parent: [BaseNFFlatpack, BaseFactionGearPDVT1]
+  name: PDV data miner flatpack
+  description: A flatpack used for constructing a PDV data miner.
+  components:
+  - type: Flatpack
+    entity: PDVDataMiner

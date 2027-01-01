@@ -1,0 +1,17 @@
+{
+    "version": 1,
+    "license": "CC-BY-NC-SA-3.0",
+    "copyright": "Created by github user @moonheart08 | bald, cat, dog, furry, it, nerd, peak, raider and stinky states edited by ScarKy0(Github). Subset from https://github.com/ss14Starlight/space-station-14/tree/1e49b72b88315a6bc53a7dc6fc63791a759f72d7/Resources/Textures/Objects/Misc/killsign.rsi",
+    "size": { "x": 32, "y": 32 },
+    "states": [
+        { "name": "bald", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "cat", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "dog", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "furry", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "it", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "nerd", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "peak", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "raider", "directions": 1, "delays": [[0.15, 0.15]] },
+        { "name": "stinky", "directions": 1, "delays": [[0.15, 0.15]] }
+    ]
+}

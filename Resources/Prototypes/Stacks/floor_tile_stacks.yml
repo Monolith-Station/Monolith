@@ -676,3 +676,27 @@
   name: stack-xenoborg
   spawn: FloorTileItemXenoborg
   maxCount: 30
+
+- type: stack
+  id: FloorTileWhiteMarble
+  name: stack-white-marble
+  spawn: FloorTileItemWhiteMarble
+  maxCount: 30
+
+- type: stack
+  id: FloorTileDarkMarble
+  name: stack-dark-marble
+  spawn: FloorTileItemDarkMarble
+  maxCount: 30
+
+- type: stack
+  id: FloorTileWhiteMarbleMono
+  name: stack-white-marble
+  spawn: FloorTileItemWhiteMarbleMono
+  maxCount: 30
+
+- type: stack
+  id: FloorTileDarkMarbleMono
+  name: stack-dark-marble
+  spawn: FloorTileItemDarkMarbleMono
+  maxCount: 30

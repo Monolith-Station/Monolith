@@ -15,14 +15,15 @@
     duration: 1800 # 30 minutes
     maxDuration: 1800 # 30 minutes
   - type: BluespaceErrorRule
+    wreckInterval: 1
     groups:
       grid: !type:BluespaceGridSpawnGroup
         nameDataset: NamesScrap
         nameDatasetType: Nanotrasen # they're shuttles
-        minCount: 3 #Mono: 2 >> 3
-        maxCount: 3
-        minimumDistance: 1000
-        maximumDistance: 2000
+        minCount: 6
+        maxCount: 12
+        minimumDistance: 3000
+        maximumDistance: 21000
         addComponents:
         - type: IFF
           color: "#AAAAAA"
@@ -32,23 +33,8 @@
         #  preventArtifactTriggers: true
         #- type: PreventPilot
         - type: ClaimableGrid # Mono
-        paths: #Mono TODO: Create and add Mono scrap ships.
-        - /Maps/_NF/Shuttles/Scrap/bison.yml
-#        - /Maps/_NF/Shuttles/Scrap/canister.yml # Too small
-        - /Maps/_NF/Shuttles/Scrap/disciple.yml
-        - /Maps/_NF/Shuttles/Scrap/nugget.yml
-        - /Maps/_NF/Shuttles/Scrap/orange.yml
-        - /Maps/_NF/Shuttles/Scrap/point.yml
-        #- /Maps/_NF/Shuttles/Scrap/tide.yml # Mono out
-        - /Maps/_NF/Shuttles/Scrap/scrap-investigator.yml # Please replace all this maps ones we finish some automated system
-        - /Maps/_NF/Shuttles/Scrap/scrap-hauler.yml
-        - /Maps/_NF/Shuttles/Scrap/scrap-crescent.yml
-        - /Maps/_NF/Shuttles/Scrap/scrap-barge.yml
-        - /Maps/_NF/Shuttles/Scrap/scrap-courserx.yml
-        - /Maps/_NF/Shuttles/Scrap/scrap-comet.yml
-        - /Maps/_NF/Shuttles/Scrap/scrap-sprinter.yml
-        #Mono: One day we'll have enough to decommission all the Frontier ones!!
-        - /Maps/_Mono/ShuttleEvent/Scrap/scrap-medicus.yml
+        - type: SalvageableGrid # Mono
+        shipwreck: BluespaceSalvage
   - type: ActiveRadio
     channels:
     - Engineering

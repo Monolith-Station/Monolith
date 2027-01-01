@@ -4,6 +4,15 @@
   id: WeaponRifleXlr556
   description: A proposed next-gen "rifle" for TSF standard infantry. Chambered in 5.56x45mm rifle rounds, its RPM is incredible - but with great firerate comes great fire control...
   components:
+  - type: ThermalScope
+    size: 336, 336
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
+    sensorResolution: 384
+    reticle: Brackets
+    color: "#87FFAC"
+    whiteHot: true
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Rifles/xlr556.rsi
     layers:
@@ -267,10 +276,10 @@
     availableModes:
     - FullAuto
     - Burst
-    burstFireRate: 12
+    burstFireRate: 16
     burstCooldown: 0.8
     shotsPerBurst: 4
-    fireRate: 7.3
+    fireRate: 8.5 # 212.5 DPS, same as Iroh
     soundGunshot:
       path: /Audio/_Goobstation/Weapons/Guns/Gunshots/thock.ogg
   - type: ChamberMagazineAmmoProvider
@@ -566,6 +575,8 @@
   id: WeaponRifleDragonfang
   description: A heavy battle rifle used by FORECON in the early stage of Colossus expedition, this rifle packs an outstanding firepower in an otherwise compact frame. Chambered in 7.62x51mm it decimates anything brave enough to stand in our military conquest. The barrel is threaded for suppressors, and an Erebus railmount is on the carryhandle and on the bottom for optics and grips.
   components:
+  - type: InfantryGunVisuals
+    style: Heavy
   - type: Item
     size: Large
     sprite: _Mono/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi

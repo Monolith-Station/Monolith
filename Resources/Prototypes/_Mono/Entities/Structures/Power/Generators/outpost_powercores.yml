@@ -3,7 +3,7 @@
   parent: BaseGenerator
   name: B.R0-200k Bluespace Reactor
   description: A modified FTL drive, safely refitted to release large amounts of power consistently.
-  suffix: 200kw
+  suffix: 400kw
   placement:
     mode: SnapgridCenter
   components:
@@ -22,7 +22,7 @@
         shader: unshaded
         color: "#62D6B9"
     - type: PowerSupplier
-      supplyRate: 200000
+      supplyRate: 400000
       supplyRampRate: 100000
       supplyRampTolerance: 200
     - type: ThermalSignature # Mono

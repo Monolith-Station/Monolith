@@ -558,7 +558,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
         RaiseLocalEvent(meleeUid, hitEvent);
 
-        if (hitEvent.Handled)
+        if (hitEvent.Handled || TerminatingOrDeleted(target.Value)) // Mono - WizDen #42340
             return;
 
         var targets = new List<EntityUid>(1)
@@ -578,9 +578,17 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // For stuff that cares about it being attacked.
         var attackedEvent = new AttackedEvent(meleeUid, user, targetXform.Coordinates);
         RaiseLocalEvent(target.Value, attackedEvent);
+        // Mono Start - WizDen #42340
+        if (TerminatingOrDeleted(target.Value))
+            return;
+        // Mono End
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
-        var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin: user, armorPenetration: component.ArmorPenetration, partMultiplier: component.ClickPartDamageMultiplier); // Shitmed Change
+        // Mono Start
+        var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin: user,
+            armorPenetration: component.ArmorPenetration, partMultiplier: component.ClickPartDamageMultiplier, // Shitmed Change
+            impactDirection: TransformSystem.GetWorldPosition(targetXform) - TransformSystem.GetWorldPosition(user));
+        // Mono End
 
         if (damageResult is {Empty: false})
         {
@@ -607,7 +615,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         _meleeSound.PlayHitSound(target.Value, playerUid, GetHighestDamageSound(modifiedDamage, _protoManager), hitEvent.HitSoundOverride, component);
 
-        if (damageResult?.GetTotal() > FixedPoint2.Zero)
+        if (damageResult?.GetTotal() > FixedPoint2.Zero && !TerminatingOrDeleted(target.Value)) // Mono - WizDen #42340
         {
             DoDamageEffect(targets, playerUid, targetXform);
         }
@@ -675,7 +683,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // Validate client
         for (var i = entities.Count - 1; i >= 0; i--)
         {
-            if (ArcRaySuccessful(entities[i],
+            if (!TerminatingOrDeleted(entities[i]) && ArcRaySuccessful(entities[i], // Mono - WizDen #42340
                     userPos,
                     direction.ToWorldAngle(),
                     component.Angle,
@@ -723,7 +731,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             // If the user is using a long-range weapon, this probably shouldn't be happening? But I'll interpret melee as a
             // somewhat messy scuffle. See also, light attacks.
-            Interaction.DoContactInteraction(user, target);
+            // Mono Start - WizDen #42340
+            if (!TerminatingOrDeleted(target))
+                Interaction.DoContactInteraction(user, target);
+            // Mono End
         }
 
         var appliedDamage = new DamageSpecifier();
@@ -735,7 +746,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (TerminatingOrDeleted(entity) || !Blocker.CanAttack(user, entity, (weapon, component))) // Mono - WizDen #42340
             {
                 targets.RemoveAt(i);
                 continue;
@@ -743,9 +754,20 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             var attackedEvent = new AttackedEvent(meleeUid, user, GetCoordinates(ev.Coordinates));
             RaiseLocalEvent(entity, attackedEvent);
+            // Mono Start - WizDen #42340
+            if (TerminatingOrDeleted(entity))
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+            // Mono End
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, armorPenetration: component.ArmorPenetration, partMultiplier: component.HeavyPartDamageMultiplier); // Shitmed Change
+            // Mono Start
+            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user,
+                armorPenetration: component.ArmorPenetration, partMultiplier: component.HeavyPartDamageMultiplier, // Shitmed Change
+                impactDirection: TransformSystem.GetWorldPosition(entity) - userPos);
+            // Mono End
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
             {
@@ -778,15 +800,25 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             _meleeSound.PlayHitSound(target, playerUid, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride, component);
         }
 
+        // Mono Start - WizDen #42340
+        var hitCount = targets.Count;
         if (appliedDamage.GetTotal() > FixedPoint2.Zero)
         {
-            DoDamageEffect(targets, playerUid, Transform(targets[0]));
+            for (var i = targets.Count - 1; i >= 0; i--)
+            {
+                if (TerminatingOrDeleted(targets[i]))
+                    targets.RemoveAt(i);
+            }
+
+            if (targets.Count > 0)
+                DoDamageEffect(targets, playerUid, Transform(targets[0]));
         }
+        // Mono End
 
         // goob edit - stunmeta
         if (TryComp<StaminaComponent>(user, out var stamina))
             // make it not immediate to prevent annoying stamcrits // Mono - scale with targets count
-            _stamina.TakeStaminaDamage(user, component.HeavyStaminaCost * (targets.Count - 1), stamina, visual: false, immediate: false);
+            _stamina.TakeStaminaDamage(user, component.HeavyStaminaCost * Math.Max(0, hitCount - 1), stamina, visual: false, immediate: false); // Mono
 
         return true;
     }

@@ -1,0 +1,131 @@
+- type: strategicShopOffer
+  id: Strategic9mmAP
+  product: AmmoBox9x19mmPlasteelAP
+  cashCost: 1500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic57mmAP
+  product: AmmoBox57x28mmPlasteelAP
+  cashCost: 2000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic556AP
+  product: AmmoBox556x45mmPlasteelAP
+  cashCost: 2500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic762x39AP
+  product: AmmoBox762x39mmPlasteelAP
+  cashCost: 2500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic68AP
+  product: AmmoBox68x52mmCaselessPlasteelAP
+  cashCost: 3000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic762x51AP
+  product: AmmoBox762x51mmPlasteelAP
+  cashCost: 3500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic762x54AP
+  product: AmmoBox762x54mmRPlasteelAP
+  cashCost: 3500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic12GaugeAP
+  product: AmmoBox12_gaugeSlugAP
+  cashCost: 2000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic23mmFlechette
+  product: AmmoBox23x75mmFlechette
+  cashCost: 3000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic556Incendiary
+  product: AmmoBox556x45mmIncendiary
+  cashCost: 2500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic762x39Incendiary
+  product: AmmoBox762x39mmIncendiary
+  cashCost: 2500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic12GaugeIncendiary
+  product: AmmoBox12_gaugeIncendiary
+  cashCost: 2000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic762x51Uranium
+  product: AmmoBox762x51mmUranium
+  cashCost: 4500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic762x54Uranium
+  product: AmmoBox762x54mmRUranium
+  cashCost: 4500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic150APHE
+  product: StrategicCaseTarnyxAPHE
+  cashCost: 3500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: Strategic150EMP
+  product: StrategicCaseTarnyxEMP
+  cashCost: 4000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: StrategicCharonAPHE
+  product: CrateAmmoBoxCharonAPHE
+  cashCost: 5000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: StrategicCharonEMP
+  product: CrateAmmoBoxCharonEMP
+  cashCost: 5500
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: StrategicTorpedoSACLOS
+  product: CrateAmmoBoxTridentSACLOS
+  cashCost: 15000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: StrategicTorpedoECM
+  product: CrateAmmoBoxTridentECM
+  cashCost: 18000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: StrategicTorpedoLOSAT
+  product: CrateAmmoBoxTridentLOSAT
+  cashCost: 25000
+  resourceCost: { Munitions: 1 }
+
+- type: strategicShopOffer
+  id: StrategicQuasar
+  product: CrateAmmoBoxQuasar
+  cashCost: 20000
+  resourceCost: { Munitions: 1 }

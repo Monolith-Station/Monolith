@@ -14,8 +14,19 @@
     - map: ["computerLayerScreen"]
       state: unshaded
   # - type: DiskConsole
+  # Mono Start
   - type: PointDiskConsole # mono
+    maxPoints: 150000
+    diskPrototype: ResearchDisk
+    fixedDisks:
+      5000: ResearchDisk5000
+      10000: ResearchDisk10000
+      35000: ResearchDisk35000
+  # Mono End
   - type: ResearchClient
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActivatableUI
     key: enum.PointDiskConsoleUiKey.Key # mono
   - type: ActivatableUIRequiresPower

@@ -1,0 +1,62 @@
+- type: entity
+  id: DistrictMusterBell
+  name: muster bell
+  description: A wind-up bus bell with a bent stop tab.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: Transform
+    anchored: true
+  - type: WallMount
+  - type: Sprite
+    sprite: Structures/Wallmounts/bell.rsi
+    state: bell
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    canCollide: false
+    bodyType: Static
+  - type: Fixtures
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: DistrictMuster
+    windTime: 3
+    ringDelay: 12
+    ring:
+      path: /Audio/Weapons/boxingbell.ogg
+      params:
+        maxDistance: 14
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+
+- type: entity
+  parent: Paper
+  id: DistrictBunkDispatch
+  name: shelter supply slip
+  description: Where to find this shelter's emergency supplies.
+  components:
+  - type: Paper
+    content: district-muster-bunks
+    editingDisabled: true
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+
+- type: entity
+  parent: DistrictBunkDispatch
+  id: DistrictPantryDispatch
+  suffix: Canteen
+  components:
+  - type: Paper
+    content: district-muster-pantry

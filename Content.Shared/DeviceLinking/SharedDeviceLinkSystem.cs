@@ -240,7 +240,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         foreach (var source in sources)
         {
             if (source.DefaultLinks == null)
-                return new List<(string, string)>();
+                continue; // Mono
 
             foreach (var defaultLink in source.DefaultLinks)
             {
@@ -422,10 +422,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         if (!Resolve(sourceUid, ref sourceComponent) || !Resolve(sinkUid, ref sinkComponent))
             return false;
 
-        var outputs = sourceComponent.Outputs.GetOrNew(source);
-        var linkedPorts = sourceComponent.LinkedPorts.GetOrNew(sinkUid);
-
-        if (linkedPorts.Contains((source, sink)))
+        if (sourceComponent.LinkedPorts.TryGetValue(sinkUid, out var linkedPorts) && linkedPorts.Contains((source, sink))) // Mono
         {
             if (userId != null)
                 _adminLogger.Add(LogType.DeviceLinking, LogImpact.Low, $"{ToPrettyString(userId.Value):actor} unlinked {ToPrettyString(sourceUid):source} {source} and {ToPrettyString(sinkUid):sink} {sink}");
@@ -435,7 +432,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
             RaiseLocalEvent(sourceUid, new PortDisconnectedEvent(source));
             RaiseLocalEvent(sinkUid, new PortDisconnectedEvent(sink));
 
-            outputs.Remove(sinkUid);
+            sourceComponent.Outputs.GetOrNew(source).Remove(sinkUid); // Mono
             linkedPorts.Remove((source, sink));
 
             if (linkedPorts.Count != 0)
@@ -444,25 +441,32 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
             sourceComponent.LinkedPorts.Remove(sinkUid);
             sinkComponent.LinkedSources.Remove(sourceUid);
             CreateLinkPopup(userId, sourceUid, source, sinkUid, sink, true);
-        }
-        else
-        {
-            if (!sourceComponent.Ports.Contains(source) || !sinkComponent.Ports.Contains(sink))
-                return false;
-
-            if (!CanLink(userId, sourceUid, sinkUid, source, sink, true, sourceComponent))
-                return false;
-
-            outputs.Add(sinkUid);
-            linkedPorts.Add((source, sink));
-            sinkComponent.LinkedSources.Add(sourceUid);
-
-            SendNewLinkEvent(userId, sourceUid, source, sinkUid, sink);
-            CreateLinkPopup(userId, sourceUid, source, sinkUid, sink, false);
+            // Mono Start
+            return true;
         }
 
+        if (!TryAddLink(userId, (sourceUid, sourceComponent), (sinkUid, sinkComponent), source, sink))
+            return false;
+
+        CreateLinkPopup(userId, sourceUid, source, sinkUid, sink, false);
         return true;
     }
+
+    public bool TryAddLink(EntityUid? user, Entity<DeviceLinkSourceComponent> from,
+        Entity<DeviceLinkSinkComponent> to, string source, string sink)
+    {
+        if (!from.Comp.Ports.Contains(source) || !to.Comp.Ports.Contains(sink) ||
+            from.Comp.LinkedPorts.TryGetValue(to.Owner, out var links) && links.Contains((source, sink)) ||
+            !CanLink(user, from.Owner, to.Owner, source, sink, true, from.Comp))
+            return false;
+
+        from.Comp.Outputs.GetOrNew(source).Add(to.Owner);
+        from.Comp.LinkedPorts.GetOrNew(to.Owner).Add((source, sink));
+        to.Comp.LinkedSources.Add(from.Owner);
+        SendNewLinkEvent(user, from.Owner, source, to.Owner, sink);
+        return true;
+    }
+    // Mono End
 
     /// <summary>
     /// Checks if a source and a sink can be linked by allowing other systems to veto the link

@@ -10,10 +10,17 @@ public sealed partial class StandingStateComponent : Component
     [DataField]
     public SoundSpecifier DownSound { get; private set; } = new SoundCollectionSpecifier("BodyFall");
 
-    // WD EDIT START
+    // Mono
+    [ViewVariables]
+    public StandingState CurrentState => Standing
+        ? StandingState.Standing
+        : StandUpDoAfter.HasValue ? StandingState.GettingUp : StandingState.Lying;
+
+    /// <summary>
+    /// Mono - The active attempt to stand, if any.
+    /// </summary>
     [DataField, AutoNetworkedField]
-    public StandingState CurrentState { get; set; } = StandingState.Standing;
-    // WD EDIT END
+    public ushort? StandUpDoAfter;
 
     /// <summary>
     /// Mono: Chance for a projectile to miss the target if they are not standing.

@@ -1,0 +1,250 @@
+- type: sprayPaintGroup
+  id: CrateSteel
+  name: mono-spray-group-steel
+  delay: 2
+  cost: 2
+  defaultStyle: CrateGenericSteel
+  styles:
+    CrateGenericSteel: mono-spray-basic
+    CrateElectrical: mono-spray-electrical
+    CrateEngineering: mono-spray-door-engineering
+    CrateRadiation: mono-spray-radiation
+    CrateScience: mono-spray-door-science
+    CrateSurgery: mono-spray-surgery
+    CrateAmmoGeneric: mono-spray-ammo
+    CrateMilitaryEquipment: mono-spray-military
+    CratePDVEquippment: mono-spray-pdv
+
+- type: sprayPaintGroup
+  id: CratePlastic
+  name: mono-spray-group-plastic
+  delay: 2
+  cost: 2
+  defaultStyle: CratePlastic
+  styleAliases:
+    CratePlasticBiodegradable: CratePlastic
+  styles:
+    CratePlastic: mono-spray-basic
+    CrateHydroponics: mono-spray-door-hydroponics
+    CrateMedical: mono-spray-door-medical
+    CrateInternals: gases-oxygen
+
+- type: sprayPaintGroup
+  id: CrateSecure
+  name: mono-spray-group-secure
+  delay: 2
+  cost: 2
+  defaultStyle: CrateSecure
+  styleAliases:
+    CrateBaseSecure: CrateSecure
+  styles:
+    CrateSecure: mono-spray-basic
+    CrateChemistrySecure: mono-spray-door-chemistry
+    CrateCommandSecure: mono-spray-door-command
+    CrateEngineeringSecure: mono-spray-door-engineering
+    CrateHydroSecure: mono-spray-door-hydroponics
+    CrateMedicalSecure: mono-spray-door-medical
+    CratePlasma: gases-plasma
+    CratePrivateSecure: mono-spray-private
+    CrateScienceSecure: mono-spray-door-science
+    CrateSecgear: mono-spray-door-security
+    CrateWeaponSecure: mono-spray-weapons
+    CrateUranium: mono-spray-uranium
+    CrateSecureMercenary: mono-spray-door-mercenary
+    CrateSecureMercenaryPrivateSec: mono-spray-private-security
+    CrateAmmoSecureMercenary: mono-spray-ammo
+    CrateFirearmsSecure: mono-spray-firearms
+
+- type: sprayPaintGroup
+  id: Locker
+  name: mono-spray-group-locker
+  delay: 2
+  cost: 2
+  defaultStyle: LockerSteel
+  styles:
+    LockerSteel: mono-spray-basic
+    LockerAtmospherics: mono-spray-door-atmospherics
+    LockerBotanist: mono-spray-door-hydroponics
+    LockerBrigmedic: mono-spray-brigmedic
+    LockerCaptain: mono-spray-captain
+    LockerChiefEngineer: mono-spray-ce
+    LockerChemistry: mono-spray-door-chemistry
+    LockerClown: mono-spray-clown
+    LockerChiefMedicalOfficer: mono-spray-cmo
+    LockerMedical: mono-spray-door-medical
+    LockerElectricalSupplies: mono-spray-electrical
+    LockerEngineer: mono-spray-door-engineering
+    LockerHeadOfPersonnel: mono-spray-hop
+    LockerHeadOfSecurity: mono-spray-hos
+    LockerMedicine: mono-spray-medicine
+    LockerMime: mono-spray-mime
+    LockerParamedic: mono-spray-paramedic
+    LockerQuarterMaster: mono-spray-qm
+    LockerResearchDirector: mono-spray-rd
+    LockerRepresentative: mono-spray-representative
+    LockerSalvageSpecialist: mono-spray-door-salvage
+    LockerScientist: mono-spray-door-science
+    LockerSecurity: mono-spray-door-security
+    LockerWeldingSupplies: mono-spray-welding
+    LockerMailCarrier: mono-spray-mail
+    LockerMercenary: mono-spray-door-mercenary
+    LockerJanitor: mono-spray-janitor
+    LockerPilot: mono-spray-pilot
+
+- type: sprayPaintGroup
+  id: Closet
+  name: mono-spray-group-closet
+  delay: 2
+  cost: 2
+  defaultStyle: ClosetSteelBase
+  additionalTargets: [WardrobeBlack, WardrobeMixed, WardrobeBlue]
+  styleAliases:
+    ClosetMaintenance: ClosetSteelBase
+  styles:
+    ClosetSteelBase: mono-spray-basic
+    ClosetL3: mono-spray-bio
+    ClosetL3Janitor: mono-spray-bio-janitor
+    ClosetL3Security: mono-spray-bio-security
+    ClosetL3Virology: mono-spray-bio-virology
+    ClosetBomb: mono-spray-bomb
+    ClosetJanitorBomb: mono-spray-bomb-janitor
+    ClosetChef: mono-spray-chef
+    ClosetFire: mono-spray-fire
+    ClosetJanitor: mono-spray-janitor
+    ClosetLegal: mono-spray-legal
+    ClosetEmergencyN2: gases-nitrogen
+    ClosetEmergency: gases-oxygen
+    ClosetO2N2: mono-spray-internals
+    ClosetRadiationSuit: mono-spray-radiation
+    ClosetTool: mono-spray-tools
+    WardrobePink: mono-spray-pink
+    WardrobeGreen: spray-painter-color-green
+    WardrobeYellow: spray-painter-color-yellow
+    WardrobeWhite: spray-painter-color-white
+    WardrobeGrey: mono-spray-grey
+    WardrobeSecurity: mono-spray-door-security
+    WardrobeAtmospherics: mono-spray-door-atmospherics
+
+- type: sprayPaintGroup
+  id: WallCloset
+  name: mono-spray-group-wall-closet
+  delay: 2
+  cost: 2
+  defaultStyle: ClosetWall
+  styles:
+    ClosetWall: mono-spray-basic
+    ClosetWallAtmospherics: mono-spray-door-atmospherics
+    ClosetWallBlack: spray-painter-color-black
+    ClosetWallBlue: spray-painter-color-blue
+    ClosetWallFire: mono-spray-fire
+    ClosetWallGreen: spray-painter-color-green
+    ClosetWallGrey: mono-spray-grey
+    ClosetWallMixed: mono-spray-mixed
+    ClosetWallN2: gases-nitrogen
+    ClosetWallO2N2: mono-spray-internals
+    ClosetWallOrange: mono-spray-orange
+    ClosetWallEmergency: gases-oxygen
+    ClosetWallPink: mono-spray-pink
+    ClosetWallWhite: spray-painter-color-white
+    ClosetWallYellow: spray-painter-color-yellow
+
+- type: sprayPaintGroup
+  id: WallLocker
+  name: mono-spray-group-wall-locker
+  delay: 2
+  cost: 2
+  defaultStyle: LockerWallMedical
+  styles:
+    LockerWallMedical: mono-spray-door-medical
+    LockerWallChemistry: mono-spray-door-chemistry
+
+- type: sprayPaintGroup
+  id: WallDepartment
+  name: mono-spray-group-wall-department
+  delay: 2
+  cost: 2
+  defaultStyle: LockerWallColorGeneric
+  styles:
+    LockerWallColorGeneric: mono-spray-basic
+    LockerWallColorGenericBlue: spray-painter-color-blue
+    LockerWallColorGenericBlack: spray-painter-color-black
+    LockerWallColorGenericGreen: spray-painter-color-green
+    LockerWallColorCaptain: mono-spray-captain
+    LockerWallColorEngineer: mono-spray-door-engineering
+    LockerWallColorAtmosTech: mono-spray-door-atmospherics
+    LockerWallColorCargo: mono-spray-door-cargo
+    LockerWallColorSalvage: mono-spray-door-salvage
+    LockerWallColorMedical: mono-spray-door-medical
+    LockerWallColorChemistry: mono-spray-door-chemistry
+    LockerWallColorServiceWorker: mono-spray-door-service
+    LockerWallColorHydroponics: mono-spray-door-hydroponics
+    LockerWallColorDME: mono-spray-dme
+    LockerWallColorFuelPlasma: gases-plasma
+    LockerWallColorUranium: mono-spray-uranium
+    LockerWallColorWelding: mono-spray-welding
+    LockerWallColorAme: mono-spray-ame
+    LockerWallColorBananium: mono-spray-bananium
+    LockerWallColorMaterials: mono-spray-materials
+
+- type: sprayPaintGroup
+  id: WallEVA
+  name: mono-spray-group-wall-eva
+  delay: 2
+  cost: 2
+  defaultStyle: LockerWallEVAColorGeneric
+  styles:
+    LockerWallEVAColorGeneric: mono-spray-basic
+    LockerWallEVAColorEmergency: mono-spray-emergency
+    LockerWallEVAColorCaptain: mono-spray-captain
+    LockerWallEVAColorSr: mono-spray-representative
+    LockerWallEVAColorEngineer: mono-spray-door-engineering
+    LockerWallEVAColorAtmosTech: mono-spray-door-atmospherics
+    LockerWallEVAColorCargo: mono-spray-door-cargo
+    LockerWallEVAColorSalvage: mono-spray-door-salvage
+    LockerWallEVAColorMedical: mono-spray-door-medical
+    LockerWallEVAColorScientist: mono-spray-door-science
+    LockerWallEVAColorJanitor: mono-spray-janitor
+    LockerWallEVAColorMail: mono-spray-mail
+    LockerWallEVAColorHydroponics: mono-spray-door-hydroponics
+    LockerWallEVAColorServiceWorker: mono-spray-door-service
+    LockerWallEVAColorChaplain: mono-spray-chaplain
+    LockerWallEVAColorNfsd: mono-spray-tsfmc
+    LockerWallEVAColorContractor: mono-spray-contractor
+    LockerWallEVAColorPilot: mono-spray-pilot
+    LockerWallEVAColorMercenary: mono-spray-door-mercenary
+    LockerWallEVAColorPrivateSec: mono-spray-private-security
+    LockerWallEVAColorDME: mono-spray-dme
+
+- type: sprayPaintGroup
+  id: Canisters
+  name: mono-spray-group-canister
+  delay: 2
+  cost: 2
+  defaultStyle: StorageCanister
+  styles:
+    StorageCanister: mono-spray-storage
+    AirCanister: mono-spray-air
+    OxygenCanister: gases-oxygen
+    NitrogenCanister: gases-nitrogen
+    CarbonDioxideCanister: gases-co2
+    PlasmaCanister: gases-plasma
+    TritiumCanister: gases-tritium
+    WaterVaporCanister: gases-water-vapor
+    AmmoniaCanister: gases-ammonia
+    NitrousOxideCanister: gases-n2o
+    FrezonCanister: gases-frezon
+    BZCanister: gases-bz
+    HealiumCanister: gases-healium
+    NitriumCanister: gases-nitrium
+    PluoxiumCanister: gases-pluoxium
+
+- type: sprayPaintGroup
+  id: CanistersLiquid
+  name: mono-spray-group-liquid
+  delay: 2
+  cost: 2
+  defaultStyle: LiquidOxygenCanister
+  styles:
+    LiquidOxygenCanister: gases-oxygen
+    LiquidNitrogenCanister: gases-nitrogen
+    LiquidCarbonDioxideCanister: gases-co2

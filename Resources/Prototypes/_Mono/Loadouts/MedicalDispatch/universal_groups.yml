@@ -1,8 +1,19 @@
 # MARK: MDD
+- type: loadoutEffectGroup
+  id: SeniorMedic
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: MdMedic
+      time: 216000 # sixty hours / ten rounds
+
 - type: loadoutGroup
   id: MdMedicJumpsuit
   name: loadout-group-contractor-jumpsuit
   loadouts:
+  - ATUJumpsuit
+  - TAFJumpskirt
   - MedicalDoctorJumpsuit
   - MedicalDoctorJumpskirt
   - MedicalBlueScrubs
@@ -27,6 +38,9 @@
   id: MdMedicBackpack
   name: loadout-group-contractor-backpack
   loadouts:
+  - MdMedicATUBackpack
+  - MdMedicATUDuffel
+  - MdMedicATUSatchel
   - MdMedicClothingModsuitParamedicPowerCell
   subgroups:
   - DocBackpack
@@ -59,3 +73,23 @@
   loadouts:
   - NitrileGloves
   - LatexGloves
+
+- type: loadoutGroup
+  id: MdMedicMisc
+  name: loadout-group-contractor-misc
+  minLimit: 0
+  loadouts:
+  - ATUCloak
+  - ATUMantle
+  subgroups:
+  - ContractorMisc
+
+- type: loadoutGroup
+  id: MdMedicHead
+  name: loadout-group-contractor-head
+  minLimit: 0
+  loadouts:
+  - MdMedicATUSeniorCap
+  subgroups:
+  - ContractorHead
+

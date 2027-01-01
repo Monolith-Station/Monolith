@@ -1,0 +1,218 @@
+- type: drydockLoadingOffer
+  id: DrydockDravonHE
+  product: 90mmMagazineHE
+  targets: [WeaponTurretDravon, WeaponTurretDravonFlak]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: loader
+  unitsPerPack: 1
+  cashCost: 6500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockDravonAP
+  product: 90mmMagazineAP
+  targets: [WeaponTurretDravon, WeaponTurretDravonFlak]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: loader
+  unitsPerPack: 1
+  cashCost: 6500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockDravonFlak
+  product: 90mmMagazineFlak
+  targets: [WeaponTurretDravon, WeaponTurretDravonFlak]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: loader
+  unitsPerPack: 1
+  cashCost: 6500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockSandboxHE
+  product: SandboxHEMissile
+  targets: [WeaponTurretSandbox]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: missile
+  unitsPerPack: 1
+  cashCost: 50000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockL85AS
+  product: Magazine20mmAS
+  targets: [WeaponTurretL85Autocannon]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 1
+  cashCost: 4000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockRAC30HE
+  product: Magazine30mmHE
+  targets: [WeaponTurretRAC30]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 1
+  cashCost: 9000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockAC35HE
+  product: Magazine35mmHE
+  targets: [WeaponTurretAC-35]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 1
+  cashCost: 6500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockLongbowSACLOS
+  product: Magazine140mmSACLOS
+  targets: [WeaponTurretLongbow]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 1
+  cashCost: 18000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockCharon
+  product: CharonSlugAmmo
+  targets: [WeaponTurretCharonReload]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: round
+  unitsPerPack: 3
+  cashCost: 7500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockCharonAPHE
+  product: CharonApheSlugAmmo
+  targets: [WeaponTurretCharonReload]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: round
+  unitsPerPack: 3
+  cashCost: 7500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockR300HE
+  product: R300ShellHE
+  targets: [WeaponTurretR300]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: round
+  unitsPerPack: 3
+  cashCost: 7500
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockVanquisher
+  product: VanquisherMagazine
+  targets: [WeaponTurretVanquisher]
+  kind: Gun
+  sources: [Stock]
+  unit: magazine
+  unitsPerPack: 1
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockVanyk
+  product: VanykMagazine
+  targets: [WeaponTurretVanyk]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 2
+  cashCost: 3000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockVanykAAM
+  product: VanykMagazineAAM
+  targets: [WeaponTurretVanyk]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 2
+  cashCost: 3000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockVesperaHE
+  product: MissileMagazine50mmHE
+  targets: [WeaponTurretVespera]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 2
+  cashCost: 5000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockVesperaAAM
+  product: MissileMagazine50mmAAM
+  targets: [WeaponTurretVespera]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 2
+  cashCost: 5000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockPaladinHE
+  product: PaladinMagazine
+  targets: [WeaponTurretPaladin]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 2
+  cashCost: 15000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockPaladinHV
+  product: PaladinMagazineHV
+  targets: [WeaponTurretPaladin]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: magazine
+  unitsPerPack: 2
+  cashCost: 25000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockTridentHE
+  product: Asm220TorpedoHE
+  targets: [WeaponTurretASM220]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: missile
+  unitsPerPack: 4
+  cashCost: 25000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockTridentSACLOS
+  product: Asm220TorpedoHESACLOS
+  targets: [WeaponTurretASM220]
+  kind: Gun
+  sources: [Purchase, Stock]
+  unit: missile
+  unitsPerPack: 4
+  cashCost: 25000
+  loadingFee: 0

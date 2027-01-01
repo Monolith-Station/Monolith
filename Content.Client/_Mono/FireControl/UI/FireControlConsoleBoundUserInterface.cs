@@ -1,6 +1,7 @@
 // Copyright Rane (elijahrane@gmail.com) 2025
 // All rights reserved. Relicensed under AGPL with permission
 
+using Content.Shared._Mono.Drill;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
 using JetBrains.Annotations;
@@ -23,6 +24,8 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
     {
         base.Open();
         _window = this.CreateWindow<FireControlWindow>();
+        _window.Weapons.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
+        _window.EnableSurvey(msg => SendMessage(msg));
 
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
@@ -31,13 +34,13 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
             SendMessage(new SensorsSetLockMessage { Target = net });
 
         _window.OnLock += msg => SendMessage(msg);
-        _window.OnRadarTrack += msg => SendMessage(msg);
+        _window.Weapons.OnRadarTrack += enabled => SendMessage(new SensorsSetRadarTrackMessage { Enabled = enabled });
         _window.Radar.OnLockTarget += net =>
             SendMessage(new SensorsSetLockMessage { Target = net });
         _window.Radar.OnClearLock += () =>
             SendMessage(new SensorsSetLockMessage { Target = null });
 
-        _window.OnServerRefresh += OnRefreshServer;
+        _window.Weapons.OnServerRefresh += OnRefreshServer;
 
         _window.Radar.OnRadarClick += coords =>
         {
@@ -52,10 +55,22 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
                 SendFireMessage(netCoords);
         };
 
-        _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
+        _window.Radar.OnRadarShieldRotate += (coords) =>
+        {
+            var netCoords = EntMan.GetNetCoordinates(coords);
+            if(_window != null && _window.Radar.IsShieldRotateKeyDown()){
+                SendMessage(new FireControlConsoleShieldRotateMessage(netCoords));
+            }
+        };
 
-        // Add event handler for when weapons are selected/deselected
-        _window.OnWeaponSelectionChanged += UpdateSelectedWeapons;
+        _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is SurveyUpdate survey)
+            _window?.ShowSurvey(survey);
     }
 
     private void OnRefreshServer()
@@ -63,35 +78,10 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new FireControlConsoleRefreshServerMessage());
     }
 
-    private void UpdateSelectedWeapons()
-    {
-        if (_window?.Radar is not FireControlNavControl navControl)
-            return;
-
-        var selectedWeapons = new HashSet<NetEntity>();
-        foreach (var (netEntity, button) in _window.WeaponsList)
-        {
-            if (button.Pressed)
-                selectedWeapons.Add(netEntity);
-        }
-
-        navControl.UpdateSelectedWeapons(selectedWeapons);
-    }
-
     private void SendFireMessage(NetCoordinates coordinates)
     {
-        if (_window == null)
-            return;
-
-        var selected = new List<NetEntity>();
-        foreach (var button in _window.WeaponsList)
-        {
-            if (button.Value.Pressed)
-                selected.Add(button.Key);
-        }
-
-        if (selected.Count > 0)
-            SendMessage(new FireControlConsoleFireMessage(selected, coordinates));
+        if (_window?.SelectedWeapons is { Count: > 0 } selected)
+            SendMessage(new FireControlConsoleFireMessage(new List<NetEntity>(selected), coordinates));
     }
 
     private void SendCursorUpdateMessage(NetCoordinates coordinates)
@@ -112,10 +102,8 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         if (_window?.Radar is FireControlNavControl navControl)
         {
             navControl.SetConsole(Owner);
-            navControl.UpdateControllables(Owner, castState.FireControllables);
+            navControl.UpdateControllables(castState.FireControllables);
             navControl.SetRadarLockState(castState.NavState.Lock);
-            // Update selected weapons when state updates
-            UpdateSelectedWeapons();
         }
     }
 }

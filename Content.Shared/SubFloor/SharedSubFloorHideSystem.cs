@@ -84,7 +84,8 @@ namespace Content.Shared.SubFloor
         private void OnInteractionAttempt(EntityUid uid, SubFloorHideComponent component, ref GettingInteractedWithAttemptEvent args)
         {
             // No interactions with entities hidden under floor tiles.
-            if (component.BlockInteractions && component.IsUnderCover)
+            // Mono
+            if (component.BlockInteractions && component.IsUnderCover && !IsPlumbingToolUse(uid, args.Uid, args.Used))
                 args.Cancelled = true;
         }
 
@@ -153,7 +154,7 @@ namespace Content.Shared.SubFloor
         private void SetUnderCover(Entity<SubFloorHideComponent> entity, bool value)
         {
             // If it's not undercover or it always has visible layers then normal visibility.
-            _visibility.SetLayer(entity.Owner, value && entity.Comp.VisibleLayers.Count == 0 ? (ushort)VisibilityFlags.Subfloor : (ushort)VisibilityFlags.Normal);
+            _visibility.SetLayer(entity.Owner, value && entity.Comp.VisibleLayers.Count == 0 ? (ushort)entity.Comp.CoveredLayer : (ushort)VisibilityFlags.Normal); // Mono
 
             if (entity.Comp.IsUnderCover == value)
                 return;

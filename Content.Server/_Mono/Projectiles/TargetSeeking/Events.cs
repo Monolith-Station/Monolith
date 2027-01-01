@@ -1,4 +1,6 @@
 
+using Content.Shared._Mono.Projectiles;
+
 namespace Content.Server._Mono.Projectiles.TargetSeeking;
 
 /// <summary>

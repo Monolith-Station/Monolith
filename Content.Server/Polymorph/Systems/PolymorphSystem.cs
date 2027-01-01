@@ -6,10 +6,10 @@ using Content.Shared.Nutrition;
 using Content.Server.Polymorph.Components;
 using Content.Shared.Actions;
 using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components; // Mono
 using Content.Shared.Damage;
 using Content.Shared.Destructible;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -23,7 +23,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Polymorph.Systems;
 
@@ -57,6 +56,7 @@ public sealed partial class PolymorphSystem : EntitySystem
         SubscribeLocalEvent<PolymorphedEntityComponent, MapInitEvent>(OnMapInit);
 
         SubscribeLocalEvent<PolymorphableComponent, PolymorphActionEvent>(OnPolymorphActionEvent);
+        InitializeConfiguredPolymorphs(); // Mono
         SubscribeLocalEvent<PolymorphedEntityComponent, RevertPolymorphActionEvent>(OnRevertPolymorphActionEvent);
 
         SubscribeLocalEvent<PolymorphedEntityComponent, BeforeFullyEatenEvent>(OnBeforeFullyEaten);
@@ -187,7 +187,8 @@ public sealed partial class PolymorphSystem : EntitySystem
     public EntityUid? PolymorphEntity(EntityUid uid, PolymorphConfiguration configuration)
     {
         // if it's already morphed, don't allow it again with this condition active.
-        if (!configuration.AllowRepeatedMorphs && HasComp<PolymorphedEntityComponent>(uid))
+        // Mono
+        if (TryComp<PolymorphedEntityComponent>(uid, out var current) && !CanRepeat(current.Configuration, configuration))
             return null;
 
         // If this polymorph has a cooldown, check if that amount of time has passed since the
@@ -208,7 +209,9 @@ public sealed partial class PolymorphSystem : EntitySystem
         // Mono End
 
         // mostly just for vehicles
-        _buckle.TryUnbuckle(uid, uid, true);
+        // Mono
+        if (TryComp<BuckleComponent>(uid, out var buckle))
+            _buckle.TryUnbuckle(uid, uid, buckle);
 
         var targetTransformComp = Transform(uid);
 
@@ -297,36 +300,48 @@ public sealed partial class PolymorphSystem : EntitySystem
         // Raise an event to inform anything that wants to know about the entity swap
         var ev = new PolymorphedEvent(uid, child, false);
         RaiseLocalEvent(uid, ref ev);
+        ShowPolymorphEffects(uid, child, configuration.EffectProto, configuration.EnterPopup); // Mono
 
         return child;
     }
 
+    // Mono Start
     /// <summary>
     /// Reverts a polymorphed entity back into its original form
     /// </summary>
     /// <param name="uid">The entityuid of the entity being reverted</param>
     /// <param name="component"></param>
     public EntityUid? Revert(Entity<PolymorphedEntityComponent?> ent)
+        => Revert(ent, null);
+
+    private EntityUid? Revert(Entity<PolymorphedEntityComponent?> ent, EntityCoordinates? destination)
     {
         var (uid, component) = ent;
         if (!Resolve(ent, ref component))
             return null;
 
-        if (Deleted(uid))
+        if (Deleted(uid) || component.Reverted)
             return null;
 
         var parent = component.Parent;
-        if (Deleted(parent))
+        if (TerminatingOrDeleted(parent))
             return null;
+
+        component.Reverted = true;
 
         var uidXform = Transform(uid);
         var parentXform = Transform(parent);
 
+        var coordinates = destination ?? uidXform.Coordinates;
         if (component.Configuration.ExitPolymorphSound != null)
-            _audio.PlayPvs(component.Configuration.ExitPolymorphSound, uidXform.Coordinates);
+            _audio.PlayPvs(component.Configuration.ExitPolymorphSound, coordinates);
 
-        _transform.SetParent(parent, parentXform, uidXform.ParentUid);
-        _transform.SetCoordinates(parent, parentXform, uidXform.Coordinates, uidXform.LocalRotation);
+        if (destination == null)
+            _transform.SetParent(parent, parentXform, uidXform.ParentUid);
+        var rotation = coordinates.EntityId == uidXform.ParentUid
+            ? uidXform.LocalRotation
+            : _transform.GetWorldRotation(uidXform) - _transform.GetWorldRotation(coordinates.EntityId);
+        _transform.SetCoordinates(parent, parentXform, coordinates, rotation);
 
         if (component.Configuration.TransferDamage &&
             TryComp<DamageableComponent>(parent, out var damageParent) &&
@@ -336,7 +351,9 @@ public sealed partial class PolymorphSystem : EntitySystem
             _damageable.SetDamage(parent, damageParent, damage);
         }
 
-        if (component.Configuration.Inventory == PolymorphInventoryChange.Transfer)
+        if (destination is { } dropAt && component.Configuration.Inventory is PolymorphInventoryChange.Transfer or PolymorphInventoryChange.Drop)
+            RescueFormItems(uid, parent, dropAt, component.Configuration.Inventory == PolymorphInventoryChange.Transfer);
+        else if (component.Configuration.Inventory == PolymorphInventoryChange.Transfer)
         {
             _inventory.TransferEntityInventories(uid, parent);
             foreach (var held in _hands.EnumerateHeld(uid))
@@ -368,20 +385,20 @@ public sealed partial class PolymorphSystem : EntitySystem
             polymorphableComponent.LastPolymorphEnd = _gameTiming.CurTime;
 
         // if an item polymorph was picked up, put it back down after reverting
-        _transform.AttachToGridOrMap(parent, parentXform);
+        if (destination == null)
+            _transform.AttachToGridOrMap(parent, parentXform);
 
         // Raise an event to inform anything that wants to know about the entity swap
         var ev = new PolymorphedEvent(uid, parent, true);
         RaiseLocalEvent(uid, ref ev);
 
-        _popup.PopupEntity(Loc.GetString("polymorph-revert-popup-generic",
-                ("parent", Identity.Entity(uid, EntityManager)),
-                ("child", Identity.Entity(parent, EntityManager))),
-            parent);
-        QueueDel(uid);
+        ShowPolymorphEffects(uid, parent, component.Configuration.EffectProto, component.Configuration.ExitPopup);
+        if (!TerminatingOrDeleted(uid))
+            QueueDel(uid);
 
         return parent;
     }
+    // Mono End
 
     /// <summary>
     /// Creates a sidebar action for an entity to be able to polymorph at will
@@ -397,24 +414,9 @@ public sealed partial class PolymorphSystem : EntitySystem
         if (!_proto.TryIndex(id, out var polyProto))
             return;
 
-        var entProto = _proto.Index(polyProto.Configuration.Entity);
-
-        EntityUid? actionId = default!;
-        if (!_actions.AddAction(target, ref actionId, RevertPolymorphId, target))
-            return;
-
-        target.Comp.PolymorphActions.Add(id, actionId.Value);
-
-        var metaDataCache = MetaData(actionId.Value);
-        _metaData.SetEntityName(actionId.Value, Loc.GetString("polymorph-self-action-name", ("target", entProto.Name)), metaDataCache);
-        _metaData.SetEntityDescription(actionId.Value, Loc.GetString("polymorph-self-action-description", ("target", entProto.Name)), metaDataCache);
-
-        if (!_actions.TryGetActionData(actionId, out var baseAction))
-            return;
-
-        baseAction.Icon = new SpriteSpecifier.EntityPrototype(polyProto.Configuration.Entity);
-        if (baseAction is InstantActionComponent action)
-            action.Event = new PolymorphActionEvent(id);
+        // Mono
+        if (AddPolymorphAction(target, polyProto.Configuration.Entity, new PolymorphActionEvent(id)) is { } action)
+            target.Comp.PolymorphActions.Add(id, action);
     }
 
     public void RemovePolymorphAction(ProtoId<PolymorphPrototype> id, Entity<PolymorphableComponent> target)
@@ -422,7 +424,11 @@ public sealed partial class PolymorphSystem : EntitySystem
         if (target.Comp.PolymorphActions == null)
             return;
 
-        if (target.Comp.PolymorphActions.TryGetValue(id, out var val))
+        // Mono
+        if (target.Comp.PolymorphActions.Remove(id, out var val))
+        {
             _actions.RemoveAction(target, val);
+            QueueDel(val);
+        }
     }
 }

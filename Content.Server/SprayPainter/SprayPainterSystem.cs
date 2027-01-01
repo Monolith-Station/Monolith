@@ -19,11 +19,16 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
     {
         base.Initialize();
 
+        // Mono Start
+        SubscribeLocalEvent<SprayPainterComponent, AfterInteractEvent>(OnPainterInteract);
+        SubscribeLocalEvent<SprayPainterComponent, SprayPaintObjectDoAfterEvent>(OnObjectDoAfter);
+        // Mono End
         SubscribeLocalEvent<SprayPainterComponent, SprayPainterPipeDoAfterEvent>(OnPipeDoAfter);
 
         SubscribeLocalEvent<AtmosPipeColorComponent, InteractUsingEvent>(OnPipeInteract);
     }
 
+    // Mono
     private void OnPipeDoAfter(Entity<SprayPainterComponent> ent, ref SprayPainterPipeDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled)
@@ -32,7 +37,9 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
         if (args.Args.Target is not {} target)
             return;
 
-        if (!TryComp<AtmosPipeColorComponent>(target, out var color))
+        if (!TryComp<AtmosPipeColorComponent>(target, out var color)
+            || color.Color == args.Color || !CanFinishPainting(ent, args.User, target)
+            || !CheckPaint(ent, args.User, ent.Comp.PipeCost, spend: true))
             return;
 
         Audio.PlayPvs(ent.Comp.SpraySound, ent);
@@ -50,8 +57,18 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
         if (!TryComp<SprayPainterComponent>(args.Used, out var painter) || painter.PickedColor is not {} colorName)
             return;
 
-        if (!painter.ColorPalette.TryGetValue(colorName, out var color))
+        // Mono
+        if (!painter.ColorPalette.TryGetValue(colorName, out var color)
+            || !CheckPaint(args.Used, args.User, painter.PipeCost))
             return;
+
+        // Mono
+        if (ent.Comp.Color == color)
+        {
+            args.Handled = true;
+            _popups.PopupEntity(Loc.GetString("mono-spray-already-painted"), ent, args.User);
+            return;
+        }
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.User, painter.PipeSprayTime, new SprayPainterPipeDoAfterEvent(color), args.Used, target: ent, used: args.Used)
         {

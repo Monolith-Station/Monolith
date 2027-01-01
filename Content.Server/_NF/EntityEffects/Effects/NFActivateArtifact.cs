@@ -1,4 +1,4 @@
-using Content.Server.Xenoarchaeology.XenoArtifacts;
+using Content.Server.Xenoarchaeology.Artifact;
 using Content.Shared.EntityEffects;
 using Robust.Shared.Prototypes;
 
@@ -13,12 +13,6 @@ public sealed partial class NFActivateArtifact : EntityEffect
     public float ProbabilityBase = 0.012f; // MONO: 0.05 >> 0.012 (1.2%)
 
     /// <summary>
-    /// Disintegrate chance bonus on grids that are not a station
-    /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
-    public float ProbabilityBonusOffStationGrid = 0.15f; // 15%
-
-    /// <summary>
     /// The range around the artifact that it will spawn the entity
     /// </summary>
     [DataField]
@@ -28,8 +22,7 @@ public sealed partial class NFActivateArtifact : EntityEffect
     {
         if (args is not EntityEffectReagentArgs reagentArgs)
             return;
-        var artifact = args.EntityManager.EntitySysManager.GetEntitySystem<ArtifactSystem>();
-        artifact.NFActivateArtifact(reagentArgs.TargetEntity, ProbabilityBase, ProbabilityBonusOffStationGrid, Range);
+        args.EntityManager.System<XenoArtifactSystem>().ApplyArtifexium(reagentArgs.TargetEntity, ProbabilityBase, Range);
     }
 
     protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys) =>

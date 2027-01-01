@@ -1,0 +1,143 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: PlumbingDuctBase
+  name: fluid duct
+  description: A duct for transporting reagents through the plumbing network.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Visibility
+    layer: 1
+  - type: Item
+    size: Normal
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+    drawdepth: ThinPipe
+  - type: Appearance
+  - type: PlumbingConnector
+    deployable: true
+    connected:
+      sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+      state: ductConnector
+    disconnected:
+      sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+      state: ductOpen
+    outletColor: "#73bcff"
+  - type: Clickable
+  - type: InteractionOutline
+  - type: SubFloorHide
+    coveredLayer: Plumbing
+  - type: CollideOnAnchor
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+  - type: NodeContainer
+    nodes:
+      duct: !type:PlumbingNode
+        nodeGroupID: Plumbing
+  - type: Physics
+    canCollide: false
+    bodyType: static
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+          params:
+            volume: -8
+      - !type:DoActsBehavior
+        acts: [Breakage]
+  - type: RCDDeconstructable
+    cost: 1
+    delay: 2
+    fx: EffectRCDDeconstruct2
+  - type: StaticPrice
+    price: 20
+
+- type: entity
+  parent: PlumbingDuctBase
+  id: PlumbingDuctStraight
+  name: straight fluid duct
+  components:
+  - type: PlumbingConnector
+    duct: Longitudinal
+  - type: Sprite
+    layers:
+    - state: ductStraight
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+      color: "#5999ff"
+  - type: Item
+    storedSprite:
+      sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+      state: storageStraight
+    shape:
+    - 0,0,0,2
+
+- type: entity
+  parent: PlumbingDuctBase
+  id: PlumbingDuctBend
+  name: fluid duct bend
+  components:
+  - type: PlumbingConnector
+    duct: SWBend
+  - type: Sprite
+    layers:
+    - state: ductBend
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+      color: "#5999ff"
+  - type: Item
+    size: Small
+    storedSprite:
+      sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+      state: storageBendSmall
+
+- type: entity
+  parent: PlumbingDuctBase
+  id: PlumbingDuctTJunction
+  name: fluid duct T-junction
+  components:
+  - type: PlumbingConnector
+    duct: TSouth
+  - type: Sprite
+    layers:
+    - state: ductTJunction
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+      color: "#5999ff"
+  - type: Item
+    storedSprite:
+      sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+      state: storageTjunction
+
+- type: entity
+  parent: PlumbingDuctBase
+  id: PlumbingDuctFourway
+  name: four-way fluid duct
+  components:
+  - type: PlumbingConnector
+    duct: Fourway
+  - type: Sprite
+    layers:
+    - state: ductFourway
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+      color: "#5999ff"
+  - type: Item
+    size: Small
+    storedSprite:
+      sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+      state: storageFourwaySmall

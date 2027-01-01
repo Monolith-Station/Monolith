@@ -123,13 +123,16 @@
     color: "#43ccb5"
 
 - type: entity
-  parent: BaseComputerAiAccess # Mono
+  parent: [BaseComputerAiAccess, BaseProspectingConsole] # Mono
   id: BaseComputerShuttle
   name: shuttle console
   description: Used to pilot a shuttle.
   abstract: true
   components:
   - type: ShuttleConsole
+  # Mono
+  - type: PacketNetwork
+    frequency: ShuttleFrequency
   - type: TargetSeekingTarget # Mono
   - type: ShipNpcTarget # Mono
     needPower: true
@@ -243,6 +246,8 @@
       path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg
       params:
         volume: 5
+    missileTone:
+      path: /Audio/_Mono/Effects/Alerts/kpv63_lock.ogg
   - type: TargetSeekerAlert # Mono
     targetGainSound:
       path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg
@@ -591,6 +596,9 @@
       state: generic_panel_open
   - type: ResearchClient
   - type: ResearchConsole
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActiveRadio
     channels:
     - Science
@@ -642,8 +650,10 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: ResearchClient
+  # Mono
   - type: AnalysisConsole
-    reportEntityId: PaperArtifactAnalyzer
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: DeviceList
   - type: DeviceNetwork
     deviceNetId: Wired
@@ -652,10 +662,11 @@
     ports:
       - ArtifactAnalyzerSender
   - type: ActivatableUI
-    key: enum.ArtifactAnalzyerUiKey.Key
+    key: enum.ArtifactAnalyzerUiKey.Key # Mono
   - type: UserInterface
     interfaces:
-      enum.ArtifactAnalzyerUiKey.Key:
+      # Mono
+      enum.ArtifactAnalyzerUiKey.Key:
         type: AnalysisConsoleBoundUserInterface
       enum.ResearchClientUiKey.Key:
         type: ResearchClientBoundUserInterface
@@ -671,7 +682,7 @@
     color: "#b53ca1"
   - type: GuideHelp
     guides:
-    - Xenoarchaeology
+    - AnalysisConsole # Mono
   # Mono
   - type: ShipRepairable
     repairTime: 4
@@ -789,7 +800,7 @@
   parent: BaseComputerAiAccess
   id: ComputerComms
   name: caelestinus communications computer # Mono
-  description: A computer used by Caelestinus to set the sector-wide DEFCON level and to make announcements. # Mono
+  description: A computer used by Caelestinus to make announcements. # Mono
   components:
   - type: Sprite
     layers:
@@ -806,7 +817,8 @@
   - type: AccessReader
     access: [["CaelestinusCommand"]] # Mono
   - type: CommunicationsConsole
-    title: comms-console-announcement-title-station
+    title: comms-console-announcement-title-caelestinus # Mono
+    color: "#279659" # Mono
     global: true #SR WILL NOT BE IGNORED
     canShuttle: false # Mono: lol, lmao even
   - type: DeviceNetwork

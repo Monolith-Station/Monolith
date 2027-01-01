@@ -1,6 +1,6 @@
 - type: entity
   name: NCI DP-29
-  parent: [BaseWeaponLightMachineGun, BaseGunWieldable]
+  parent: [BaseWeaponLightMachineGun, BaseGunWieldable, BaseFactionGearSDR]
   id: WeaponDP29
   description: A staple of USSP military doctrine, the DP-29 is a mass-produced light machine gun designed for reliability, ease of use, and battlefield endurance. Featuring a distinctive top-mounted pan magazine and a folding bipod, the DP-29 excels at providing suppressive fire in both urban and open combat scenarios. While its design dates back decades, its reliability and ease of maintenance make it a favorite among USSP infantry squads.
   components:
@@ -67,7 +67,7 @@
 
 - type: entity
   name: NCI AK-150 HAMMER (7.62x39mm)
-  parent: [BaseWeaponLightMachineGun, BaseGunWieldable]
+  parent: [BaseWeaponLightMachineGun, BaseGunWieldable, BaseFactionGearSDR]
   id: WeaponLMGHammer
   description: A modified old style AK from earth which has been improved with USSP engineering and new design philosophies. At a base level? It's been turned into an LMG with a box magazine attached alongside various recoil lessening upgrades and a stylized chassis. Hail The Commissariat.
   components:

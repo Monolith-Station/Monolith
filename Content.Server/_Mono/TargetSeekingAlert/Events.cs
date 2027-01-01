@@ -1,4 +1,5 @@
 using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Shared._Mono.Projectiles;
 
 namespace Content.Server._Mono.TargetSeekingAlert;
 

@@ -135,8 +135,7 @@
   suffix: Big
   components:
   - type: Item
-    shape:
-    - 0,0,1,1
+    size: Normal
   - type: BallisticAmmoProvider
     capacity: 240
     proto: Cartridge68x52mmCaseless

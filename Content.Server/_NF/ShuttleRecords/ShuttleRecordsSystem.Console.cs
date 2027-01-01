@@ -67,6 +67,7 @@ public sealed partial class ShuttleRecordsSystem
         var newState = new ShuttleRecordsConsoleInterfaceState(
             records: skipRecords ? null : dataComponent.ShuttleRecords.Values.ToList(),
             isTargetIdPresent: targetIdValid,
+            targetId: GetNetEntity(targetIdEntity),
             targetIdFullName: targetIdFullName,
             targetIdVesselName: targetIdVesselName,
             transactionPercentage: component.TransactionPercentage,
@@ -115,6 +116,7 @@ public sealed partial class ShuttleRecordsSystem
             var newState = new ShuttleRecordsConsoleInterfaceState(
                 records: records,
                 isTargetIdPresent: targetIdValid,
+                targetId: GetNetEntity(targetIdEntity),
                 targetIdFullName: targetIdFullName,
                 targetIdVesselName: targetIdVesselName,
                 transactionPercentage: component.TransactionPercentage,
@@ -140,6 +142,10 @@ public sealed partial class ShuttleRecordsSystem
             return;
         }
 
+        if (GetNetEntity(targetId) != args.TargetId || !HasComp<IdCardComponent>(targetId) ||
+            EntityManager.IsQueuedForDeletion(targetId))
+            return;
+
         // Check if the actor has access to the shuttle records console.
         if (!_access.IsAllowed(args.Actor, uid))
         {
@@ -150,7 +156,8 @@ public sealed partial class ShuttleRecordsSystem
 
         // Check if the shuttle record exists.
         var record = dataComponent.ShuttleRecords.Values.Select(record => record).FirstOrDefault(record => record.EntityUid == args.ShuttleNetEntity);
-        if (record == null)
+        if (record == null || !TryGetEntity(record.EntityUid, out var shuttle) ||
+            TerminatingOrDeleted(shuttle.Value) || EntityManager.IsQueuedForDeletion(shuttle.Value))
         {
             _popup.PopupEntity(Loc.GetString("shuttle-records-no-record-found"), args.Actor);
             _audioSystem.PlayPredicted(component.ErrorSound, uid, null, AudioParams.Default.WithMaxDistance(5f));
@@ -166,7 +173,7 @@ public sealed partial class ShuttleRecordsSystem
             return;
         }
 
-        AssignShuttleDeedProperties(record, targetId);
+        AssignShuttleDeedProperties(record, shuttle.Value, targetId);
 
         // Refreshing the state, so that the newly applied deed is shown in the UI.
         // We cannot do this client side because of the checks that we have to do serverside.
@@ -190,15 +197,9 @@ public sealed partial class ShuttleRecordsSystem
         RefreshState(uid, component, true);
     }
 
-    private void AssignShuttleDeedProperties(ShuttleRecord shuttleRecord, EntityUid targetId)
+    private void AssignShuttleDeedProperties(ShuttleRecord shuttleRecord, EntityUid shuttleEntity, EntityUid targetId)
     {
-        // Ensure that this is in fact a id card.
-        if (!_entityManager.TryGetComponent<IdCardComponent>(targetId, out _))
-            return;
-
         _entityManager.EnsureComponent<ShuttleDeedComponent>(targetId, out var deed);
-
-        var shuttleEntity = _entityManager.GetEntity(shuttleRecord.EntityUid);
 
         // Copy over the variables from the shuttle record to the deed.
         deed.ShuttleUid = shuttleEntity;

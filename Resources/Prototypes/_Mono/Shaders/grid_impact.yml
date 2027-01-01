@@ -1,0 +1,19 @@
+- type: shader
+  id: MonoHullSpall
+  kind: source
+  path: /Textures/_Mono/Shaders/hull_spall.swsl
+
+- type: shader
+  id: MonoShieldRipple
+  kind: source
+  path: /Textures/_Mono/Shaders/ship_shield_ripple.swsl
+
+- type: shader
+  id: MonoShipShieldField
+  kind: source
+  path: /Textures/_Mono/Shaders/ship_shield_field.swsl
+
+- type: shader
+  id: MonoExplosion
+  kind: source
+  path: /Textures/_Mono/Shaders/explosion.swsl

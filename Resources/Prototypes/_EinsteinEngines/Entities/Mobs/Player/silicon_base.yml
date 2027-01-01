@@ -5,6 +5,11 @@
   parent: [BaseMob, MobDamageable, MobCombat, MobAtmosExposed, MobFlammable]
   abstract: true
   components:
+  - type: Barotrauma # Monolith: We can't have nice things
+    damage:
+      types:
+        Blunt: 0.50
+        Heat: 0.1
   - type: ContentEye
   - type: CameraRecoil
   - type: Reactive
@@ -76,6 +81,11 @@
       types:
         Heat: 3 #per second, scales with temperature & other constants
     atmosTemperatureTransferEfficiency: 0.05
+  - type: TemperatureSpeed
+    thresholds:
+      293: 0.8
+      280: 0.6
+      260: 0.4
   - type: KillOnOverheat # GoobStation
   - type: Deathgasp
     prototype: SiliconDeathgasp

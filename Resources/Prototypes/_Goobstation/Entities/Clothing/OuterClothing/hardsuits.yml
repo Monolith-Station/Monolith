@@ -53,11 +53,11 @@
 # cybersun stealth
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearPDVT3 ] # Mono
   id: ClothingOuterHardsuitCybersunStealth
   suffix: stealth
-  name: stealth hardsuit
-  description: A hardsuit with stealth plating for operations, the shielding doesn't work while you're moving though! Needs the helmet on to finish the stealth field.
+  name: PDV CV-71 stealth hardsuit # Mono
+  description: A hardsuit with stealth plating used extensively by the Phaethon Dynasty Vanguard. The shielding doesn't work while you're moving though! Needs the helmet on to finish the stealth field. # Mono
   components:
   - type: Sprite
     sprite: _Goobstation/Clothing/OuterClothing/Hardsuits/cybersunstealth.rsi

@@ -1,4 +1,5 @@
-﻿using Content.Shared.Anomaly;
+﻿using Content.Server._Mono.Salvage; // Mono
+using Content.Shared.Anomaly;
 using Robust.Shared.Audio;
 
 namespace Content.Server.Anomaly.Components;
@@ -15,6 +16,8 @@ public sealed partial class AnomalyScannerComponent : Component
     /// </summary>
     [ViewVariables]
     public EntityUid? ScannedAnomaly;
+
+    public (TimeSpan Expires, WreckSurveyReading Reading)? Survey; // Mono
 
     /// <summary>
     /// How long the scan takes

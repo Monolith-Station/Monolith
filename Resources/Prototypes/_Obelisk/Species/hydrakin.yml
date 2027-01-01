@@ -30,6 +30,7 @@
     HeadTop: MobHumanoidAnyMarking
     HeadSide: MobHumanoidAnyMarking
     Tail: MobHumanoidAnyMarking
+    TailExtras: MobHumanoidAnyMarking
     # Eyes: MobHydrakinEyes
     LArm: MobHydrakinLArm
     RArm: MobHydrakinRArm
@@ -63,6 +64,9 @@
       points: 1
       required: true
       defaultMarkings: [ HydrakinTailDefault ]
+    TailExtras:
+      points: 1
+      required: false
     HeadTop:
       points: 1
       required: true

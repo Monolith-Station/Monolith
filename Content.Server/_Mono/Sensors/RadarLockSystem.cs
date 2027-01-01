@@ -6,6 +6,8 @@ using Content.Shared._Mono.Sensors;
 using Content.Shared.Coordinates;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Sensors;
@@ -19,6 +21,7 @@ public sealed partial class RadarLockSystem : EntitySystem
     private const float ChaffHardBreak = 0.55f;
 
     [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private RadarCountermeasureSystem _chaff = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -46,7 +49,7 @@ public sealed partial class RadarLockSystem : EntitySystem
             var q = EntityQueryEnumerator<GridSensorsComponent, TransformComponent>();
             while (q.MoveNext(out var otherGrid, out var otherSens, out _))
             {
-                if (otherGrid == ourGrid)
+                if (otherGrid == ourGrid || Transform(otherGrid).MapID != Transform(ourGrid).MapID)
                     continue;
                 if (!otherSens.DatalinkCodes.Contains(code))
                     continue;
@@ -69,7 +72,8 @@ public sealed partial class RadarLockSystem : EntitySystem
 
         var targetGrid = Transform(targetEntity).GridUid ?? targetEntity;
         var net = GetNetEntity(targetGrid);
-        if (!sensors.Contacts.TryGetValue(net, out var contact))
+        if (!sensors.LocallySensed.Contains(net) || Transform(ourGrid).MapID != Transform(targetGrid).MapID ||
+            !sensors.Contacts.TryGetValue(net, out var contact))
             return false;
 
         if ((contact.Flags & SensorContactFlags.ActiveRadar) == 0
@@ -149,7 +153,8 @@ public sealed partial class RadarLockSystem : EntitySystem
 
         var targetGrid = Transform(targetEntity).GridUid ?? targetEntity;
         var net = GetNetEntity(targetGrid);
-        if (!sensors.Contacts.TryGetValue(net, out contact))
+        if (!sensors.LocallySensed.Contains(net) || Transform(console).MapID != Transform(targetGrid).MapID ||
+            !sensors.Contacts.TryGetValue(net, out contact))
             return false;
 
         ourGrid = grid.Value;
@@ -312,8 +317,7 @@ public sealed partial class RadarLockSystem : EntitySystem
                 }
                 console.LockQuality = console.LockQuality < targetQ ? Math.Min(targetQ, console.LockQuality + QualityRecoverPerSec * frameTime) : Math.Max(targetQ, console.LockQuality - QualityDropPerSec * frameTime);
 
-                console.CoastPos = _xform.GetWorldPosition(target);
-                console.CoastVel = TryComp<PhysicsComponent>(target, out var tp) ? tp.LinearVelocity : Vector2.Zero;
+                (console.CoastPos, console.CoastVel) = GetTrackingPoint(target);
                 console.CoastUntil = _timing.CurTime + TimeSpan.FromSeconds(CoastSeconds);
             }
             else if (console.CoastUntil is { } until && _timing.CurTime < until)
@@ -325,6 +329,28 @@ public sealed partial class RadarLockSystem : EntitySystem
                 ClearLock(console);
             }
         }
+    }
+
+    public (Vector2 Position, Vector2 Velocity) GetTrackingPoint(EntityUid target)
+    {
+        var gridUid = Transform(target).GridUid ?? target;
+        if (TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            if (TryComp<PhysicsComponent>(gridUid, out var body))
+                return (Vector2.Transform(body.LocalCenter, _xform.GetWorldMatrix(gridUid)), _physics.GetMapLinearVelocity(gridUid, body));
+
+            return (Vector2.Transform(grid.LocalAABB.Center, _xform.GetWorldMatrix(gridUid)), Vector2.Zero);
+        }
+
+        return (_xform.GetWorldPosition(target), _physics.GetMapLinearVelocity(target));
+    }
+
+    public (Vector2 Position, Vector2 Velocity) GetCoastingPoint(FireControlConsoleComponent console)
+    {
+        var elapsed = console.CoastUntil is { } until
+            ? Math.Clamp(CoastSeconds - (float) (until - _timing.CurTime).TotalSeconds, 0f, CoastSeconds)
+            : 0f;
+        return (console.CoastPos + console.CoastVel * elapsed, console.CoastVel);
     }
 
     public RadarLockStateDto BuildLockState(EntityUid console, FireControlConsoleComponent consoleComp)
@@ -348,20 +374,7 @@ public sealed partial class RadarLockSystem : EntitySystem
         var live = CanLock(console, target);
         dto.Coasting = !live;
 
-        Vector2 tgtPos;
-        Vector2 tgtVel;
-        if (live)
-        {
-            tgtPos = _xform.GetWorldPosition(target);
-            tgtVel = TryComp<PhysicsComponent>(target, out var tp) ? tp.LinearVelocity : Vector2.Zero;
-        }
-        else
-        {
-            var dt = (float)(_timing.CurTime - (consoleComp.CoastUntil!.Value - TimeSpan.FromSeconds(CoastSeconds))).TotalSeconds;
-            dt = Math.Clamp(dt, 0f, CoastSeconds);
-            tgtPos = consoleComp.CoastPos + consoleComp.CoastVel * dt;
-            tgtVel = consoleComp.CoastVel;
-        }
+        var (tgtPos, tgtVel) = live ? GetTrackingPoint(target) : GetCoastingPoint(consoleComp);
 
         dto.TargetWorldPosition = tgtPos;
         dto.TargetWorldVelocity = tgtVel;
@@ -398,7 +411,7 @@ public sealed partial class RadarLockSystem : EntitySystem
         var track = Math.Clamp(q * atten, 0f, 1f);
         var jam = 1f - track;
 
-        var range = (tgtPos - ourGrid.ToCoordinates().Position).Length();
+        var range = (tgtPos - _xform.GetWorldPosition(ourGrid)).Length();
         var jitter = jam * Math.Clamp(range * 0.22f, 40f, 400f);
         if (atten < 0.55f)
             jitter *= 2f;

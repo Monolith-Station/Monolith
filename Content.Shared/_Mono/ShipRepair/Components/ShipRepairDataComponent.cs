@@ -1,27 +1,40 @@
+using Content.Shared.Atmos.Components;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Timing;
 using System.Numerics;
 
 namespace Content.Shared._Mono.ShipRepair.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class ShipRepairDataComponent : Component
 {
     /// <summary>
     /// N to use for the NxN chunks.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int ChunkSize = 5;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public Dictionary<Vector2i, ShipRepairChunk> Chunks = new();
 
     /// <summary>
     /// A map of index to EntProtoId to not have to store a whole string for each repairable entity.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public List<EntProtoId> EntityPalette = new();
+
+    /// <summary>
+    /// Identifies the snapshot that owns the chunk-local IDs and palette indices.
+    /// </summary>
+    public uint Revision;
+
+    /// <summary>
+    /// Requests at or before this tick need the full snapshot instead of identity changes.
+    /// </summary>
+    internal GameTick FullStateTick;
+    internal List<(GameTick Tick, ShipRepairUpdate Update)> Changes = new();
 }
 
 [DataDefinition, Serializable, NetSerializable]
@@ -44,7 +57,7 @@ public sealed partial class ShipRepairChunk
 }
 
 [DataDefinition, Serializable, NetSerializable]
-public sealed partial class ShipRepairEntitySpecifier
+public partial struct ShipRepairEntitySpecifier
 {
     /// <summary>
     /// Index pointing to <see cref="ShipRepairDataComponent.EntityPalette"/>.
@@ -60,6 +73,9 @@ public sealed partial class ShipRepairEntitySpecifier
 
     [DataField]
     public Angle Rotation;
+
+    [DataField]
+    public AtmosPipeLayer? PipeLayer;
 
     /// <summary>
     /// Original entity this was snapshotted from.

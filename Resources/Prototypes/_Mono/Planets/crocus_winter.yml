@@ -1,0 +1,61 @@
+- type: crocusWinter
+  id: Crocus
+  normalTemperature: 285.15
+  winterTemperature: 270.15
+  dockworkerCoat: ClothingOuterWinterCrocus
+  snowTiles:
+    FloorPlanetGrassCrocus: FloorPlanetSnowCrocus
+    FloorPlanetRedGrassCrocus: FloorPlanetSnowCrocus
+    FloorPlanetGrassCrocusNoEdge: FloorPlanetSnowCrocusNoEdge
+    FloorPlanetRedGrassCrocusNoEdge: FloorPlanetSnowCrocusNoEdge
+  snowTrees:
+    FloraTreeCrocusPine: FloraTreeCrocusPineSnow
+    FloraTreeCrocusPineRed: FloraTreeCrocusPineRedSnow
+  footprint:
+    sprite: _CorvaxNext/Effects/footprint.rsi
+    state: foot
+  footprintColor: "#4a627db0"
+  stepDistance: 0.5
+  footOffset: 0.0625
+  footprintLifetime: 10
+  maxFootprints: 1024
+  snowfallRates:
+    MonoSnowLight: 1.5
+    MonoSnow: 2
+    MonoBlizzard: 4
+
+- type: tile
+  id: FloorPlanetSnowCrocusNoEdge
+  parent: BaseFloorPlanet
+  name: tiles-snow
+  sprite: /Textures/Tiles/Planet/Snow/snow.png
+  variants: 13
+  placementVariants: [ 80, 1.66, 1.66, 1.66, 1.66, 1.66, 1.66, 1.66, 1.66, 1.66, 1.66, 1.16, 1.16 ]
+  baseTurf: FloorPlanetDirtCrocus
+  itemDrop: FloorTileItemSnow
+  deconstructTools: [ Digging ]
+  deconstructTimeMultiplier: 1
+  footstepSounds:
+    collection: FootstepSnow
+  barestepSounds:
+    collection: FootstepSnow
+  flammability: 0
+
+- type: tile
+  id: FloorPlanetSnowCrocus
+  parent: FloorPlanetSnowCrocusNoEdge
+  edgeSpritePriority: 2
+  edgeSprites:
+    South: /Textures/Tiles/Planet/Snow/snow_double_edge_south.png
+    East: /Textures/Tiles/Planet/Snow/snow_double_edge_east.png
+    North: /Textures/Tiles/Planet/Snow/snow_double_edge_north.png
+    West: /Textures/Tiles/Planet/Snow/snow_double_edge_west.png
+
+- type: entity
+  parent: ClothingOuterWinterColorBlack
+  id: ClothingOuterWinterCrocus
+  suffix: Crocus
+  components:
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.05

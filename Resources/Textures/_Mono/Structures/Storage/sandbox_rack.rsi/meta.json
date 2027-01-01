@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Plastitanium window frames from the Wallening by Kryson and /tg/station contributors, ported by Jacquerel and Smartkar. Connected states 4/12/8 and 2/3/1 from window_frame_plastitanium.dmi and frame_faces/window_frame_plastitanium.dmi at https://github.com/tgstation/tgstation/tree/7146a6bb1051b2d674f1156a215ee04a30de3ad4/icons/obj/smooth_structures/platform. Missile directions adapted from _Mono/Objects/Weapons/Guns/Ammunition/Explosives/sandbox.rsi by onezero00 and _starch_ (discord).",
+  "size": {
+    "x": 96,
+    "y": 96
+  },
+  "states": [
+    {
+      "name": "rack",
+      "directions": 4
+    },
+    {
+      "name": "8k30",
+      "directions": 4
+    },
+    {
+      "name": "8k35_bvk",
+      "directions": 4
+    },
+    {
+      "name": "8k35_bvcm",
+      "directions": 4
+    },
+    {
+      "name": "atlant",
+      "directions": 4
+    }
+  ]
+}

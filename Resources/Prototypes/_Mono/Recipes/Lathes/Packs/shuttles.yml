@@ -3,6 +3,10 @@
   recipes:
 #  - ShieldControlComputerCircuitboard
   - GunneryControlComputerCircuitboard
+  - ShuttleGunneryConsoleCircuitboard
+  - ShuttleGunneryConsoleCircuitboardTSFN
+  - ShuttleGunneryConsoleCircuitboardKPV63RWR
+  - ShuttleGunneryConsoleCircuitboardANALR67RWR
 #  - MachineShieldMS225Circuitboard
   - MachineDriveCTLA25Circuitboard
   - MachineDriveCTLA25sCircuitboard
@@ -10,9 +14,12 @@
   - MachineGCSLowCircuitboard
   - MachineGCSMediumCircuitboard
   - MachineGCSHighCircuitboard
+  - DronePointServerLowBoard
 #  - AdvancedRadarConsoleCircuitboard
   - ComputerIFFCircuitboard
   - MachineShieldMS100Circuitboard
   - MachineShieldMS250Circuitboard
   - MachineShieldMS500Circuitboard
+  - MachineShieldDS50Circuitboard
+  - MachineShieldDS150Circuitboard
   - LargeThrusterMachineCircuitboard

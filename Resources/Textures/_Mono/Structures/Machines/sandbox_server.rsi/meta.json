@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "Lumipharon for TerraGov Marine Corps, PR #14358. Converted rack and rack_on to RSI from https://github.com/tgstation/TerraGov-Marine-Corps/blob/b67ffb9cda312fb6e7a96233cd18522d29f0e1f0/icons/obj/structures/campaign/tall_structures.dmi. https://creativecommons.org/licenses/by-nc/4.0/",
+  "size": { "x": 32, "y": 64 },
+  "states": [
+    { "name": "rack" },
+    { "name": "rack_on", "delays": [[0.2, 0.2, 0.2, 0.2]] }
+  ]
+}

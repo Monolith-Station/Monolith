@@ -206,6 +206,8 @@ public sealed partial class NuclearReactorComponent : Component
     [DataField]
     public bool ApplyPrefab = false;
 
+    public bool RefreshDrydockVolume; // Mono
+
     /// <summary>
     /// Chance that a reactor slot is filled when applying the random prefab
     /// </summary>

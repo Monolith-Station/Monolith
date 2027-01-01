@@ -175,12 +175,14 @@ public sealed partial class NpcFactionSystem : EntitySystem
             RefreshFactions((ent, ent.Comp));
     }
 
-    public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range)
+    // Mono
+    public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range,
+        HashSet<Entity<NpcFactionMemberComponent>>? nearby = null)
     {
         if (!Resolve(ent, ref ent.Comp1, false))
             return Array.Empty<EntityUid>();
 
-        var hostiles = GetNearbyFactions(ent, range, ent.Comp1.HostileFactions)
+        var hostiles = GetNearbyFactions(ent, range, ent.Comp1.HostileFactions, nearby)
             // ignore mobs that have both hostile faction and the same faction,
             // otherwise having multiple factions is strictly negative
             .Where(target => !IsEntityFriendly((ent, ent.Comp1), target));
@@ -194,6 +196,49 @@ public sealed partial class NpcFactionSystem : EntitySystem
             .Where(target => !IsIgnored(faction, target));
     }
 
+    // Mono Start
+    public void CollectNearbyHostiles(EntityUid owner, float range, HashSet<EntityUid> results,
+        HashSet<Entity<NpcFactionMemberComponent>> nearby)
+    {
+        nearby.Clear();
+        if (!TryComp<NpcFactionMemberComponent>(owner, out var member))
+            return;
+
+        _exceptionQuery.TryGetComponent(owner, out var exceptions);
+        _lookup.GetEntitiesInRange(_xform.GetMapCoordinates(owner), range, nearby);
+        foreach (var (uid, other) in nearby)
+        {
+            if (uid == owner || exceptions?.Ignored.Contains(uid) == true)
+                continue;
+
+            var hostile = false;
+            foreach (var faction in other.Factions)
+            {
+                if (member.Factions.Contains(faction) || member.FriendlyFactions.Contains(faction))
+                {
+                    hostile = false;
+                    break;
+                }
+
+                hostile |= member.HostileFactions.Contains(faction);
+            }
+
+            if (hostile)
+                results.Add(uid);
+        }
+        nearby.Clear();
+
+        if (exceptions == null)
+            return;
+
+        foreach (var uid in exceptions.Hostiles)
+        {
+            if (!exceptions.Ignored.Contains(uid))
+                results.Add(uid);
+        }
+    }
+    // Mono End
+
     public IEnumerable<EntityUid> GetNearbyFriendlies(Entity<NpcFactionMemberComponent?> ent, float range)
     {
         if (!Resolve(ent, ref ent.Comp, false))
@@ -202,10 +247,15 @@ public sealed partial class NpcFactionSystem : EntitySystem
         return GetNearbyFactions(ent, range, ent.Comp.FriendlyFactions);
     }
 
-    private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>> factions)
+    // Mono
+    private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>> factions,
+        HashSet<Entity<NpcFactionMemberComponent>>? nearby = null)
     {
         var xform = Transform(entity);
-        foreach (var ent in _lookup.GetEntitiesInRange<NpcFactionMemberComponent>(_xform.GetMapCoordinates((entity, xform)), range))
+        nearby ??= new();
+        nearby.Clear();
+        _lookup.GetEntitiesInRange(_xform.GetMapCoordinates((entity, xform)), range, nearby);
+        foreach (var ent in nearby)
         {
             if (ent.Owner == entity)
                 continue;

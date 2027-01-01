@@ -11,4 +11,10 @@ public sealed partial class CleansForensicsComponent : Component
     /// </summary>
     [DataField]
     public float CleanDelay = 12.0f;
+
+    /// <summary>
+    /// Mono - How much stain it removes per wipe
+    /// </summary>
+    [DataField]
+    public byte StainRemoval;
 }

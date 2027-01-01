@@ -24,11 +24,17 @@ public sealed class SurveillanceCameraMonitorSystem : EntitySystem
     public void AddTimer(EntityUid uid, Action onFinish)
     {
         var comp = EnsureComp<ActiveSurveillanceCameraMonitorVisualsComponent>(uid);
+        comp.TimeLeft = ActiveSurveillanceCameraMonitorVisualsComponent.SwitchDuration; // Mono
         comp.OnFinish = onFinish;
     }
 
+    // Mono
     public void RemoveTimer(EntityUid uid)
     {
+        if (!TryComp<ActiveSurveillanceCameraMonitorVisualsComponent>(uid, out var comp))
+            return;
+
+        comp.OnFinish = null;
         RemCompDeferred<ActiveSurveillanceCameraMonitorVisualsComponent>(uid);
     }
 }

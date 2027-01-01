@@ -74,16 +74,10 @@ public sealed partial class IdExaminableSystem : EntitySystem
 
         // Get company information if available
         var companySuffix = string.Empty;
-        if (!string.IsNullOrWhiteSpace(id.CompanyName) && id.CompanyName != "None")
+        if (id.CompanyName.Id is not (null or "None") && // Mono
+            _prototypeManager.TryIndex<CompanyPrototype>(id.CompanyName, out var companyProto))
         {
-            if (_prototypeManager.TryIndex<CompanyPrototype>(id.CompanyName, out var companyProto))
-            {
-                companySuffix = $" - [color={companyProto.Color.ToHex()}]{companyProto.Name}[/color]";
-            }
-            else
-            {
-                companySuffix = $" - {id.CompanyName}";
-            }
+            companySuffix = $" - [color={companyProto.Color.ToHex()}]{companyProto.Name}[/color]";
         }
 
         var val = string.IsNullOrWhiteSpace(id.FullName)

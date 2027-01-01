@@ -7,13 +7,6 @@
   fallbacks:
   - DeputyClothingUniformJumpsuitDeputy
   - DeputyClothingUniformJumpskirtDeputy
-  
-- type: loadoutGroup
-  id: DeputyOuterClothing
-  name: loadout-group-contractor-outerclothing
-  minLimit: 0
-  loadouts:
-  - NfsdOuterClothing
 
 - type: loadoutGroup
   id: DeputyHead
@@ -24,7 +17,7 @@
 
 - type: loadoutGroup
   id: DeputyNeck
-  name: loadout-group-contractor-neck
+  name: loadout-group-contractor-misc
   hidden: true # No point in showing this, it gets auto-selected.
   loadouts:
   - DeputyClothingNeckBadgeDeputy

@@ -1,5 +1,6 @@
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
+using Robust.Shared.Prototypes; // Mono
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Chemistry
@@ -16,6 +17,28 @@ namespace Content.Shared.Chemistry
         public const string PillSolutionName = "food";
         public const string BottleSolutionName = "drink";
         public const uint LabelMaxLength = 50;
+
+        // Mono
+        public static string GenerateLabel(IReadOnlyList<ReagentQuantity>? reagents, IPrototypeManager prototypes)
+        {
+            if (reagents is not { Count: > 0 })
+                return string.Empty;
+
+            var least = reagents[0];
+            for (var i = 1; i < reagents.Count; i++)
+            {
+                var entry = reagents[i];
+                if (entry.Quantity < least.Quantity || entry.Quantity == least.Quantity &&
+                    string.CompareOrdinal(entry.Reagent.Prototype.Id, least.Reagent.Prototype.Id) < 0)
+                    least = entry;
+            }
+
+            if (!prototypes.TryIndex(least.Reagent.Prototype, out var reagent))
+                return string.Empty;
+
+            var label = reagent.LocalizedName;
+            return label.Length <= LabelMaxLength ? label : string.Empty;
+        }
     }
 
     [Serializable, NetSerializable]
@@ -61,14 +84,15 @@ namespace Content.Shared.Chemistry
         }
     }
 
+    // Mono
     [Serializable, NetSerializable]
     public sealed class ChemMasterCreatePillsMessage : BoundUserInterfaceMessage
     {
         public readonly uint Dosage;
         public readonly uint Number;
-        public readonly string Label;
+        public readonly string? Label;
 
-        public ChemMasterCreatePillsMessage(uint dosage, uint number, string label)
+        public ChemMasterCreatePillsMessage(uint dosage, uint number, string? label)
         {
             Dosage = dosage;
             Number = number;
@@ -76,13 +100,14 @@ namespace Content.Shared.Chemistry
         }
     }
 
+    // Mono
     [Serializable, NetSerializable]
     public sealed class ChemMasterOutputToBottleMessage : BoundUserInterfaceMessage
     {
         public readonly uint Dosage;
-        public readonly string Label;
+        public readonly string? Label;
 
-        public ChemMasterOutputToBottleMessage(uint dosage, string label)
+        public ChemMasterOutputToBottleMessage(uint dosage, string? label)
         {
             Dosage = dosage;
             Label = label;
@@ -197,14 +222,18 @@ namespace Content.Shared.Chemistry
 
         public readonly uint PillDosageLimit;
 
-        public readonly bool UpdateLabel;
-
         public readonly ChemMasterDrawSource DrawSource;
 
+        // Mono Start
+        public bool? ValveOpen;
+        public FixedPoint2 BufferCapacity;
+        // Mono End
+
+        // Mono
         public ChemMasterBoundUserInterfaceState(
             ChemMasterMode mode, ChemMasterSortingType sortingType, ContainerInfo? inputContainerInfo, ContainerInfo? outputContainerInfo,
             IReadOnlyList<ReagentQuantity> bufferReagents, FixedPoint2 bufferCurrentVolume,
-            uint selectedPillType, uint pillDosageLimit, bool updateLabel, ChemMasterDrawSource drawSource)
+            uint selectedPillType, uint pillDosageLimit, ChemMasterDrawSource drawSource)
         {
             InputContainerInfo = inputContainerInfo;
             OutputContainerInfo = outputContainerInfo;
@@ -214,7 +243,6 @@ namespace Content.Shared.Chemistry
             BufferCurrentVolume = bufferCurrentVolume;
             SelectedPillType = selectedPillType;
             PillDosageLimit = pillDosageLimit;
-            UpdateLabel = updateLabel;
             DrawSource = drawSource;
         }
     }

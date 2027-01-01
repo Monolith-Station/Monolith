@@ -11,6 +11,12 @@
   icon:
     sprite: _Goobstation/Structures/Piping/inlinegasfilter.rsi
     state: gasFilter
+  # Mono
+  layers:
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+    state: pipeTrinaryConnectors
+  - sprite: _Goobstation/Structures/Piping/inlinegasfilter.rsi
+    state: gasFilter
   conditions:
   - !type:NoUnstackableInTile
 
@@ -27,6 +33,15 @@
   icon:
     sprite: _Goobstation/Structures/Piping/inlineradiator.rsi
     state: heInlineStraight
+  # Mono Start
+  layers:
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+    state: pipeStraight
+  - sprite: _Goobstation/Structures/Piping/inlineradiator.rsi
+    state: heInlineStraight
+  conditions:
+  - !type:NoUnstackableInTile
+  # Mono End
 
 - type: construction
   id: HeatExchangerInlineBend
@@ -41,3 +56,12 @@
   icon:
     sprite: _Goobstation/Structures/Piping/inlineradiator.rsi
     state: heInlineBend
+  # Mono Start
+  layers:
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+    state: pipeBend
+  - sprite: _Goobstation/Structures/Piping/inlineradiator.rsi
+    state: heInlineBend
+  conditions:
+  - !type:NoUnstackableInTile
+  # Mono End

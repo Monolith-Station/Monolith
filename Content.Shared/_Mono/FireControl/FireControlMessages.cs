@@ -21,19 +21,24 @@ public sealed class FireControlConsoleBoundInterfaceState : BoundUserInterfaceSt
     /// <summary>
     /// Sensors tab state for this console's grid. Null if sensors system is unavailable.
     /// </summary>
-    public SensorsBuiState? Sensors;
+    public SensorsBuiState? Sensors => NavState.Sensors;
 
     public FireControlConsoleBoundInterfaceState(
         bool connected,
         FireControllableEntry[] fireControllables,
-        NavInterfaceState navState,
-        SensorsBuiState? sensors = null)
+        NavInterfaceState navState)
     {
         Connected = connected;
         FireControllables = fireControllables;
         NavState = navState;
-        Sensors = sensors;
     }
+}
+
+[Serializable, NetSerializable]
+public sealed class GunneryWeaponsState(bool connected, FireControllableEntry[] weapons)
+{
+    public bool Connected = connected;
+    public FireControllableEntry[] Weapons = weapons;
 }
 
 [Serializable, NetSerializable]
@@ -56,6 +61,16 @@ public sealed class FireControlConsoleFireMessage : BoundUserInterfaceMessage
     public FireControlConsoleFireMessage(List<NetEntity> selected, NetCoordinates coordinates)
     {
         Selected = selected;
+        Coordinates = coordinates;
+    }
+}
+
+[Serializable, NetSerializable]
+public sealed class FireControlConsoleShieldRotateMessage : BoundUserInterfaceMessage
+{
+    public NetCoordinates Coordinates;
+    public FireControlConsoleShieldRotateMessage(NetCoordinates coordinates)
+    {
         Coordinates = coordinates;
     }
 }

@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingModsuitBase
+  parent: [ ClothingModsuitBase, BaseFactionGearSDR ]
   id: ClothingModsuitUSSPVaryag
   name: USSP Varyag Modsuit Core
   description: The power and life-support core of the Varyag modsuit.
@@ -28,7 +28,7 @@
             - PowerCell
 
 - type: entity
-  parent: ClothingModsuitBase
+  parent: [ ClothingModsuitBase, BaseFactionGearSDR ]
   id: ClothingModsuitUSSPZastavnik
   name: USSP Zastavnik Modsuit Core
   description: The sealed backpack unit powering the Zastavnik suit’s life support and locking mechanisms.
@@ -57,7 +57,7 @@
             - PowerCell
 
 - type: entity
-  parent: ClothingModsuitBase
+  parent: [ ClothingModsuitBase, BaseC3SyndicateContrabandT2 ] # Mono
   id: ClothingModsuitRogue
   name: RX-01 hardsuit control unit
   description: Core control unit for the RX-01. Survives power spikes, hull breaches, and black market ingenuity. Somehow. Also has built in experimental voidboots.
@@ -97,7 +97,7 @@
 
 # Volta
 - type: entity
-  parent: ClothingModsuitBase
+  parent: [ ClothingModsuitBase, BaseFactionGearTSFT1 ] # Mono
   id: ClothingModsuitVolta
   name: TSF Volta Experimental Modsuit
   description: A modified sidegrade of the sapper modsuit model for TSFMC, featuring improved ballistic plates and explosion deflecting systems.

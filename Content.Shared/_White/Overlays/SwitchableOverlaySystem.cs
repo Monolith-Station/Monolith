@@ -93,12 +93,12 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
         args.State = new SwitchableVisionOverlayComponentState
         {
             Color = component.Color,
+            BlackHot = component is ThermalVisionComponent { BlackHot: true }, // Mono
             IsActive = component.IsActive,
             FlashDurationMultiplier = component.FlashDurationMultiplier,
             ActivateSound = component.ActivateSound,
             DeactivateSound = component.DeactivateSound,
             ToggleAction = component.ToggleAction,
-            LightRadius = component is ThermalVisionComponent thermal ? thermal.LightRadius : 0f,
         };
     }
 
@@ -108,6 +108,9 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
             return;
 
         component.Color = state.Color;
+        // Mono
+        if (component is ThermalVisionComponent thermal)
+            thermal.BlackHot = state.BlackHot;
         component.FlashDurationMultiplier = state.FlashDurationMultiplier;
         component.ActivateSound = state.ActivateSound;
         component.DeactivateSound = state.DeactivateSound;
@@ -119,9 +122,6 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
             if (component.ToggleAction != null)
                 _actions.AddAction(uid, ref component.ToggleActionEntity, component.ToggleAction);
         }
-
-        if (component is ThermalVisionComponent thermal)
-            thermal.LightRadius = state.LightRadius;
 
         if (component.IsActive == state.IsActive)
             return;
@@ -158,6 +158,14 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
 
     private void OnToggle(EntityUid uid, TComp component, TEvent args)
     {
+        // Mono Start
+        if (component is ThermalVisionComponent { PulseTime: > 0f } && _net.IsClient && !_timing.IsFirstTimePredicted)
+        {
+            args.Handled = true;
+            return;
+        }
+        // Mono End
+
         Toggle(uid, component, !component.IsActive);
         RaiseSwitchableOverlayToggledEvent(uid, args.Performer, component.IsActive);
         args.Handled = true;

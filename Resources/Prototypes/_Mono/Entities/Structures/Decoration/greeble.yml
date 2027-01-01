@@ -214,10 +214,16 @@
 - type: entity
   parent: GreebleElint1
   id: DebugPassiveRadar
+  categories: [ HideUnitReference ]
   name: debug passive radar
   placement:
     mode: SnapgridCenter
   components:
+  - type: PacketNetwork
+    frequency: TransmissionFrequency
+  - type: BasicRaycaster
+    maxRaycastAmount: 1
+    maxRange: 1000
   - type: ShipSensor
     sensorType: PassiveRadar
     sensitivity: 200.0
@@ -229,10 +235,16 @@
 - type: entity
   parent: GreebleElint1
   id: DebugActiveRadar
+  categories: [ HideUnitReference ]
   name: debug active radar
   placement:
     mode: SnapgridCenter
   components:
+  - type: PacketNetwork
+    frequency: TransmissionFrequency
+  - type: BasicRaycaster
+    maxRaycastAmount: 5
+    maxRange: 5000
   - type: ShipSensor
     sensorType: ActiveRadar
     sensitivity: 300.0
@@ -245,10 +257,16 @@
 - type: entity
   parent: GreebleElint1
   id: DebugInfraredSensor
+  categories: [ HideUnitReference ]
   name: debug ir sensor
   placement:
     mode: SnapgridCenter
   components:
+  - type: PacketNetwork
+    frequency: TransmissionFrequency
+  - type: BasicRaycaster
+    maxRaycastAmount: 1
+    maxRange: 1000
   - type: ShipSensor
     sensorType: Infrared
     sensitivity: 20.0

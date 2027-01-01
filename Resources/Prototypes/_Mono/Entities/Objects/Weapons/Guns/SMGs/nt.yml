@@ -1,9 +1,9 @@
 # Corpo War .45 Mag Vector
 - type: entity
   name: wayward HCLM-357 (.357 magnum)
-  parent: [BaseWeaponRevolver, BaseGunWieldable, BaseFactionGearOtherFactionT3]
+  parent: [BaseWeaponSubMachineGun, BaseGunWieldable, BaseFactionGearOtherFactionT3]
   id: WeaponSubMachineGunVectorNtsfHclm
-  description: An anomalous Heavy Caliber Light Machinegun. A very high-quality heavy SMG chambered in .357 magnum. While awkward to use and quick to run out of ammo, it can be very devastating.
+  description: A specialty modification of the vector to use the ludicrously large .357 rounds.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/SMGs/ntsf_hclm_45.rsi
@@ -20,7 +20,6 @@
   - type: Clothing
     sprite: _Mono/Objects/Weapons/Guns/SMGs/ntsf_hclm_45.rsi
   - type: Gun
-    damageModifier: 0.8
     fireRate: 6
     selectedMode: FullAuto
     soundGunshot:
@@ -30,21 +29,30 @@
     - FullAuto
   - type: ContainerContainer
     containers:
-      revolver-ammo: !type:Container
-  - type: RevolverAmmoProvider
-    whitelist:
-      tags:
-      - Cartridge357_magnumFMJ
-      - SpeedLoader357_magnumFMJ
-    mayTransfer: true
-    proto: Cartridge357_magnumFMJ
-    capacity: 18
-    chambers: [ True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True ]
-    ammoSlots: [ null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null ]
-    soundEject:
-      path: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
-    soundInsert:
-      path: /Audio/Weapons/Guns/MagIn/revolver_magin.ogg
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine357_magnumSubMachineGunFMJ
+        insertSound: /Audio/Weapons/Guns/MagIn/smg_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - Magazine357_magnumSubMachineGunFMJ
+      gun_chamber:
+        name: Chamber
+        startingItem: Cartridge357_magnumFMJ
+        priority: 1
+        whitelist:
+          tags:
+            - Cartridge357_magnumFMJ
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
   - type: Appearance
   - type: LaserPointer
     targetedColor: "#03c2fc"

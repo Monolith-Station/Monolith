@@ -79,6 +79,11 @@ namespace Content.Server.Construction
 
         private void HandleConstructionExamined(EntityUid uid, ConstructionComponent component, ExaminedEvent args)
         {
+            // Mono Start
+            if (component.HideExamineSteps)
+                return;
+            // Mono End
+
             using (args.PushGroup(nameof(ConstructionComponent)))
             {
                 if (GetTargetNode(uid, component) is {} target)

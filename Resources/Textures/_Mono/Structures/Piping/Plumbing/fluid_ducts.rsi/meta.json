@@ -1,0 +1,67 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "TGstation",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "ductBend",
+            "directions": 4,
+            "copyright": "TGStation via Starlight"
+        },
+        {
+            "name": "ductConnector",
+            "copyright": "TGStation via Starlight, with a pipeFourway flange edited by chromiumboy, combined for Monolith"
+        },
+        {
+            "name": "ductOpen",
+            "copyright": "TGStation pipeFourway edited by chromiumboy, flange adapted for Monolith"
+        },
+        {
+            "name": "previewLink",
+            "copyright": "TGStation pipeFourway edited by chromiumboy, flange scaled and recolored for Monolith"
+        },
+        {
+            "name": "ductFourway",
+            "directions": 4,
+            "copyright": "TGStation via Starlight, with the pipeFourway hub edited by chromiumboy, combined for Monolith"
+        },
+        {
+            "name": "ductStraight",
+            "directions": 4,
+            "copyright": "TGStation"
+        },
+        {
+            "name": "ductTJunction",
+            "directions": 4,
+            "copyright": "TGStation via Starlight, with the pipeTJunction hub edited by chromiumboy, combined for Monolith"
+        },
+        {
+            "name": "storageBend",
+            "copyright": "TGStation via Starlight, with flanges edited by chromiumboy, combined and recolored for Monolith"
+        },
+        {
+            "name": "storageFourway",
+            "copyright": "TGStation via Starlight, with hub and flanges edited by chromiumboy, combined and recolored for Monolith"
+        },
+        {
+            "name": "storageStraight",
+            "copyright": "TGStation via Starlight, with flanges edited by chromiumboy, combined and recolored for Monolith"
+        },
+        {
+            "name": "storageTjunction",
+            "copyright": "TGStation via Starlight, with hub and flanges edited by chromiumboy, combined and recolored for Monolith"
+        },
+        {
+            "name": "storageBendSmall",
+            "copyright": "TGStation via Starlight, with flanges edited by chromiumboy, cropped and centered from Monolith's storageBend"
+        },
+        {
+            "name": "storageFourwaySmall",
+            "copyright": "TGStation via Starlight, with hub and flanges edited by chromiumboy, cropped, scaled and centered from Monolith's storageFourway"
+        }
+    ]
+}

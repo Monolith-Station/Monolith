@@ -6,6 +6,12 @@
   description: They won’t see the steel until it’s too late.
   components:
   - type: Sharp
+  # Mono
+  - type: Reflect
+    reflects: [NonEnergy]
+    reflectProb: 0.15
+    soundOnReflect:
+      path: /Audio/Weapons/block_metal1.ogg
   - type: Execution
     doAfterDuration: 4.0
   - type: Sprite

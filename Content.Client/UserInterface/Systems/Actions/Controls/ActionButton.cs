@@ -308,7 +308,7 @@ public sealed class ActionButton : Control, IEntityControl
     {
         _controller ??= UserInterfaceManager.GetUIController<ActionUIController>();
         if (_action != null ||
-            _controller.IsDragging && GetPositionInParent() == Parent?.ChildCount - 1)
+            _controller.IsDragging && (Parent == null || GetPositionInParent() == Parent.ChildCount - 1)) // Mono - WizDen #45872
         {
             Button.Texture = _buttonBackgroundTexture;
         }

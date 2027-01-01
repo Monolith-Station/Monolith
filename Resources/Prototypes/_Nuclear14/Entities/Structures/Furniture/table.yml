@@ -56,6 +56,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/Tables/tables.rsi
     state: table_metal_round-2
+    noRot: true # Mono
 
 - type: entity
   parent: N14TableMetalRound
@@ -66,7 +67,16 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/Tables/tables.rsi
-    state: table_metal_round # N14TODO: There's a second sprite of this, need it to spawn a random one.
+    # Mono Start
+    layers:
+    - state: table_metal_round # N14TODO: There's a second sprite of this, need it to spawn a random one.
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        table_metal_round: ""
+        table_metal_round-1: ""
+  # Mono End
 
 - type: entity
   parent: N14FreeTableBase
@@ -129,6 +139,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/Tables/tables.rsi
     state: table_wood_square
+    noRot: true # Mono
   - type: Fixtures
     fixtures:
       fix1:
@@ -339,6 +350,7 @@
         - TableMask
         layer:
         - TableLayer
+        - LowImpassable # Mono
 
 - type: entity
   parent: N14TableCounter
@@ -413,6 +425,19 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/Tables/counters.rsi
     state: metal_counter
+  # Mono
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 55
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - LowImpassable
 
 - type: entity
   parent: N14TableCounterMetal
@@ -505,3 +530,17 @@
   - type: Construction
     graph: N14TableCounterBarRecipes
     node: start
+  # Mono
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 55
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - BulletImpassable
+        - LowImpassable

@@ -51,6 +51,14 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ComponentInit>(OnSalvageConsoleInit);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, EntParentChangedMessage>(OnSalvageConsoleParent);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ClaimSalvageMessage>(OnSalvageClaimMessage);
+        // Mono Start
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(ResetDistricts);
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, RequestDistrictChartMessage>(OnDistrictChart);
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, DistrictTravelMessage>(OnDistrictTravel);
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, DistrictDistressMessage>(OnDistrictDistress);
+        InitializeContracts();
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, BoundUIOpenedEvent>(OnDistrictConsoleOpened);
+        // Mono End
         SubscribeLocalEvent<SalvageExpeditionDataComponent, ExpeditionSpawnCompleteEvent>(OnExpeditionSpawnComplete); // Frontier: more gracefully handle expedition generation failures
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, FinishSalvageMessage>(OnSalvageFinishMessage); // Frontier: For early finish
 
@@ -58,6 +66,7 @@ public sealed partial class SalvageSystem
         // SubscribeLocalEvent<SalvageExpeditionDataComponent, EntityUnpausedEvent>(OnDataUnpaused); // Frontier
 
         SubscribeLocalEvent<SalvageExpeditionComponent, ComponentShutdown>(OnExpeditionShutdown);
+        SubscribeLocalEvent<FTLComponent, ComponentRemove>(OnOutboundFtlRemoved); // Mono
         // SubscribeLocalEvent<SalvageExpeditionComponent, EntityUnpausedEvent>(OnExpeditionUnpaused); // Frontier
         SubscribeLocalEvent<SalvageExpeditionComponent, ComponentGetState>(OnExpeditionGetState);
 
@@ -117,9 +126,51 @@ public sealed partial class SalvageSystem
         component.SelectedSong = _audio.ResolveSound(component.Sound);
     }
 
+    // Mono Start
+    private void OnOutboundFtlRemoved(Entity<FTLComponent> ent, ref ComponentRemove args)
+    {
+        _districtFlights.Remove(ent.Owner);
+        RefreshMissionButtons(ent.Owner);
+
+        var map = ent.Comp.TargetCoordinates.EntityId;
+        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) || expedition.OutboundShuttle != ent.Owner
+            || expedition.Stage != ExpeditionStage.Added || !TerminatingOrDeleted(ent) && Transform(ent).MapUid == map)
+            return;
+
+        QueueDel(map);
+    }
+
+    private void RefreshMissionButtons(EntityUid grid)
+    {
+        if (TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid) ||
+            _station.GetOwningStation(grid) is not { } station ||
+            !TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed || data.Cooldown ||
+            !TryComp<StationDataComponent>(station, out var stationData) || _station.GetLargestGrid((station, stationData)) != grid)
+            return;
+
+        var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var console, out var ui, out var xform))
+        {
+            if (!_ui.TryGetUiState<SalvageExpeditionConsoleState>((uid, ui), SalvageConsoleUiKey.Expedition, out var state) ||
+                !state.Cooldown || state.Missions.Count == 0 || _station.GetOwningStation(uid, xform) != station)
+                continue;
+
+            UpdateConsole((uid, console));
+        }
+    }
+    // Mono End
+
     private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ComponentShutdown args)
     {
         component.Stream = _audio.Stop(component.Stream);
+
+        // Mono
+        if (component.OutboundShuttle != null && component.Stage == ExpeditionStage.Added)
+        {
+            if (!TerminatingOrDeleted(component.Station))
+                RaiseLocalEvent(component.Station, new ExpeditionSpawnCompleteEvent(component.Station, false, component.MissionParams.Index));
+            return;
+        }
 
         foreach (var (job, cancelToken) in _salvageJobs.ToArray())
         {
@@ -154,6 +205,7 @@ public sealed partial class SalvageSystem
     {
         var currentTime = _timing.CurTime;
         _salvageQueue.Process();
+        UpdateDistrict(); // Mono
 
         foreach (var (job, cancelToken) in _salvageJobs.ToArray())
         {
@@ -172,8 +224,7 @@ public sealed partial class SalvageSystem
             if (comp.NextOffer > currentTime || comp.Claimed)
                 continue;
 
-            if (!HasComp<FTLComponent>(_station.GetLargestGrid((uid, Comp<StationDataComponent>(uid))))) // Frontier
-                comp.Cooldown = false;
+            comp.Cooldown = false; // Mono
             //comp.NextOffer += TimeSpan.FromSeconds(_cooldown); // Frontier
             comp.NextOffer = currentTime + TimeSpan.FromSeconds(_cooldown); // Frontier
             GenerateMissions(comp);
@@ -181,10 +232,10 @@ public sealed partial class SalvageSystem
         }
     }
 
+    // Mono
     private void FinishExpedition(SalvageExpeditionDataComponent component, EntityUid uid, SalvageExpeditionComponent expedition, EntityUid? shuttle)
     {
         component.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
-        Announce(uid, Loc.GetString("salvage-expedition-mission-completed"));
         // Finish mission cleanup.
         switch (expedition.MissionParams.MissionType)
         {
@@ -216,7 +267,7 @@ public sealed partial class SalvageSystem
         {
             Log.Debug($"Completed mission {expedition.MissionParams.MissionType} with seed {expedition.MissionParams.Seed}");
             component.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
-            Announce(uid, Loc.GetString("salvage-expedition-mission-completed"));
+            Announce(uid, Loc.GetString("salvage-expedition-completed"));
             GiveRewards(expedition);
         }
         else
@@ -301,9 +352,13 @@ public sealed partial class SalvageSystem
         }
     }
 
-    private SalvageExpeditionConsoleState GetState(SalvageExpeditionDataComponent component)
+    // Mono Start
+    private SalvageExpeditionConsoleState GetState(SalvageExpeditionDataComponent component, bool privateOffers = false)
     {
-        var missions = component.Missions.Values.ToList();
+        List<SalvageMissionParams> missions = privateOffers ? component.Missions.Values.ToList() : [];
+        if (!privateOffers && component.Claimed && component.Missions.TryGetValue(component.ActiveMission, out var active))
+            missions.Add(active);
+        // Mono End
         //return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.ActiveMission, missions);
         return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.CanFinish, component.ActiveMission, missions); // Frontier
     }
@@ -370,6 +425,7 @@ public sealed partial class SalvageSystem
         if (component.ActiveMission == ev.MissionIndex && !ev.Success)
         {
             component.ActiveMission = 0;
+            component.CanFinish = false; // Mono
             component.Cooldown = false;
             UpdateConsoles(uid, component);
         }

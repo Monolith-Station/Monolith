@@ -44,7 +44,8 @@ public sealed partial class AutoExtendRuleSystem : EntitySystem
             foreach (var entUid in extendRule.Entities)
             {
                 // this is copypasted and modified from NPCSystem
-                var xform = Transform(entUid);
+                if (!TryComp<TransformComponent>(entUid, out var xform))
+                    continue;
                 var ourCoords = xform.Coordinates;
                 // extend our check radius if we're a grid
                 var checkRadius = extendRule.PlayerCheckRadius;
