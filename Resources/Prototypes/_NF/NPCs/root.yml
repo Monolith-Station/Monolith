@@ -27,5 +27,11 @@
               key: Target
 
     - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: Target
+            deckFire: Stun
+
+    - tasks:
         - !type:HTNCompoundTask
           task: IdleSpinCompound

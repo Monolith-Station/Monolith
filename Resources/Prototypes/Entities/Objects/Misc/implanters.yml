@@ -43,7 +43,7 @@
       - MacroBombImplant
       - DeathAcidifierImplant
       - DeathRattleImplant
-      - MindShieldImplant
+    # - MindShieldImplant # Mono - it doesn't even work & ruins the point of mindshields if it's removable.
       - MedicalTrackingImplant # Mono
       - RadioImplantFreelance # Mono
       - TrackingImplant # Moved Down, This is the TSFMC Tracker - Mono

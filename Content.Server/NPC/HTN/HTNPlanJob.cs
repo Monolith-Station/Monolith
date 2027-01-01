@@ -1,8 +1,8 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Robust.Shared.CPUJob.JobQueues;
 using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.HTN.PrimitiveTasks.Operators; // Mono
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.NPC.HTN;
@@ -102,7 +102,30 @@ public sealed class HTNPlanJob : Job<HTNPlan>
                     }
                     break;
                 case HTNPrimitiveTask primitive:
-                    if (await WaitAsyncTask(PrimitiveConditionMet(primitive, _blackboard, appliedStates)))
+                    // Mono Start
+                    await SuspendIfOutOfTime();
+                    var valid = false;
+                    if (PrimitiveConditionMet(primitive, _blackboard))
+                    {
+                        var check = primitive.Operator is UtilityOperator utility
+                            ? utility.PlanTarget(_blackboard)
+                            : new(primitive.Operator.Plan(_blackboard, Cancellation));
+                        var result = check.IsCompletedSuccessfully ? check.Result : await WaitAsyncTask(check.AsTask());
+                        valid = result.Valid;
+                        if (valid)
+                        {
+                            _blackboard.ReadOnly = false;
+                            if (result.Effects != null)
+                            {
+                                foreach (var (key, value) in result.Effects)
+                                    _blackboard.SetValue(key, value);
+                            }
+                            appliedStates.Add(result.Effects);
+                        }
+                    }
+                    // Mono End
+
+                    if (valid) // Mono
                     {
                         primitiveCount++;
                         finalPlan.Add(primitive);
@@ -121,12 +144,18 @@ public sealed class HTNPlanJob : Job<HTNPlan>
             return null;
         }
 
-        var branchTraversalRecord = decompHistory.Reverse().Select(o => o.BranchTraversal).ToList();
+        // Mono Start
+        var branchTraversalRecord = new List<int>(decompHistory.Count);
+        foreach (var state in decompHistory)
+            branchTraversalRecord.Add(state.BranchTraversal);
+        branchTraversalRecord.Reverse();
+        // Mono End
 
         return new HTNPlan(finalPlan, branchTraversalRecord, appliedStates);
     }
 
-    private async Task<bool> PrimitiveConditionMet(HTNPrimitiveTask primitive, NPCBlackboard blackboard, List<Dictionary<string, object>?> appliedStates)
+    // Mono
+    private static bool PrimitiveConditionMet(HTNPrimitiveTask primitive, NPCBlackboard blackboard)
     {
         blackboard.ReadOnly = true;
 
@@ -137,23 +166,6 @@ public sealed class HTNPlanJob : Job<HTNPlan>
 
             return false;
         }
-
-        var (valid, effects) = await primitive.Operator.Plan(blackboard, Cancellation);
-
-        if (!valid)
-            return false;
-
-        blackboard.ReadOnly = false;
-
-        if (effects != null)
-        {
-            foreach (var (key, value) in effects)
-            {
-                blackboard.SetValue(key, value);
-            }
-        }
-
-        appliedStates.Add(effects);
 
         return true;
     }
@@ -227,14 +239,14 @@ public sealed class HTNPlanJob : Job<HTNPlan>
     }
 
     /// <summary>
-    /// Stores the state of an HTN Plan while planning it. This is so we can rollback if a particular branch is unsuitable.
+    /// Mono - Stores the state of an HTN Plan while planning it. This is so we can rollback if a particular branch is unsuitable.
     /// </summary>
-    private sealed class DecompositionState
+    private struct DecompositionState
     {
         /// <summary>
         /// Blackboard as at decomposition.
         /// </summary>
-        public NPCBlackboard Blackboard = default!;
+        public NPCBlackboard Blackboard;
 
         /// <summary>
         /// How many primitive tasks we've added since last decompositionstate.
@@ -244,7 +256,7 @@ public sealed class HTNPlanJob : Job<HTNPlan>
         /// <summary>
         /// The task that owns this decomposition.
         /// </summary>
-        public HTNCompoundTask CompoundTask = default!;
+        public HTNCompoundTask CompoundTask;
 
         // This may not be necessary for planning but may be useful for debugging so I didn't remove it.
         /// <summary>

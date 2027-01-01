@@ -1,0 +1,208 @@
+- type: dungeonConfig
+  id: FreightDistrict
+  reserveTiles: true
+  layers:
+  - !type:FreightDistrictDunGen
+    warehouse: FreightWarehouse
+    radius: 240
+    patrolStep: 6
+    gridExtent: 96
+    floorPalettes:
+    - RMCFloorHybrisaWood: FloorWoodLarge
+      RMCFloorHybrisaWoodGrey: FloorWoodTile
+      RMCFloorHybrisaBluePatternCarpet: RMCFloorHybrisaGreenCarpet
+      RMCFloorHybrisaBrownPatternCarpet: RMCFloorHybrisaRedCarpetFaded
+      RMCFloorHybrisaGreenCarpet: RMCFloorHybrisaBluePatternCarpet
+      RMCFloorHybrisaBlueSupermart: RMCFloorHybrisaBeigeSupermart
+      RMCFloorHybrisaBeigeSupermart: RMCFloorHybrisaBlueSupermart
+      RMCFloorHybrisaBeigeBigLight: FloorGrayConcreteSmooth
+      FloorGrayConcreteMono: FloorOldConcreteSmooth
+      FloorCarpetOffice: RMCFloorHybrisaBluePatternCarpet
+    - RMCFloorHybrisaWood: RMCFloorHybrisaWoodGrey
+      RMCFloorHybrisaWoodGrey: RMCFloorHybrisaWood
+      RMCFloorHybrisaBluePatternCarpet: RMCFloorHybrisaBrownPatternCarpet
+      RMCFloorHybrisaBrownPatternCarpet: RMCFloorHybrisaGreenCarpet
+      RMCFloorHybrisaGreenCarpet: RMCFloorHybrisaRedCarpetFaded
+      RMCFloorHybrisaRedCarpetFaded: RMCFloorHybrisaBluePatternCarpet
+      RMCFloorHybrisaBlueSupermart: RMCFloorHybrisaBeigeBigLight
+      RMCFloorHybrisaBeigeSupermart: RMCFloorHybrisaWood
+      RMCFloorHybrisaBeigeBigLight: RMCFloorHybrisaBeigeSupermart
+      FloorGrayConcreteMono: FloorOldConcreteMono
+      FloorCarpetOffice: RMCFloorHybrisaGreenCarpet
+    streetlightSpacing: 15
+    parkBlocks: 1
+    lawn: FloorPlanetGrassCrocus
+    tree: FloraTree
+    parkBench: WoodenBench
+    roadblocks: 3
+    roadblockBarrier: WoodenRoadBarrier
+    roadEdge: RMCDecalRoadEdgeHorizontal1
+    roadCorner: RMCDecalRoadEdgeCorner3
+    roadBend: RMCDecalRoadEdgeCorner5
+    stopLine: RMCDecalRoadStop1
+    skidStart: RMCDecalRoadTiremark1
+    skidEnd: RMCDecalRoadTiremark2
+    firstAidMark: StencilSymbolPlus
+    galleryLine: TrimlineSouth
+    laneLine: TrimlineNorth
+    standClear: StandClear
+    loadingBox: Box
+    drain: VentSmall
+    scuff: Damaged
+    threshold: ConcreteTrimLineN
+    bayNumbers: [ StencilNumber1, StencilNumber2, StencilNumber3, StencilNumber4, StencilNumber5, StencilNumber6, StencilNumber7, StencilNumber8, StencilNumber9 ]
+    loadingText: [ FloorTextLoading1, FloorTextLoading2, FloorTextLoading3 ]
+    markingColors:
+      TrimlineSouth: '#97764FF0'
+      TrimlineNorth: '#F3C551E0'
+      StencilSymbolPlus: '#D74133'
+      Damaged: '#BAB1A487'
+      StandClear: '#FFF1BDC8'
+      FloorTextLoading1: '#E9DAACD8'
+      FloorTextLoading2: '#E9DAACD8'
+      FloorTextLoading3: '#E9DAACD8'
+    canteenCup: PaperCup
+    spill: DirtMedium
+    cableOffcut: CableMVStack1
+    shrubs: [ BushAOne, BushATwo, BushCOne, BushCTwo, BushDThree ]
+    flowers: [ Flowerspv1, Flowerspv2, Flowersy1, Flowersy2, Flowersbr1, Grassa4, Grassb2 ]
+    stops:
+    - sign: SignEngineering
+      wall: WallSolid
+      floor: FloorSteel
+      bench: TableReinforced
+      cargo: CrateEngineeringToolbox
+      stock: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootToolsBasicEngineering, LootSpawnerIndustrial, SpawnDungeonLootCircuitBoardEngi ]
+    - sign: SignKitchen
+      wall: WallWood
+      floor: FloorLino
+      bench: TableCounterWood
+      cargo: CrateFoodMRE
+      stock: [ SpawnDungeonLootFood, SpawnDungeonLootClutterKitchen, FoodTinBeans, SpawnDungeonLootFood ]
+    - sign: SignScience
+      wall: WallSolid
+      floor: FloorSteelMono
+      bench: N14TableMetalGrate
+      cargo: CrateChemistryVials
+      stock: [ LootSpawnerScienceMinor, SpawnDungeonLootClutterScience, SpawnDungeonLootCircuitBoardScience ]
+    - sign: SignCargoDock
+      wall: WallConcrete
+      floor: FloorMetalDiamond
+      bench: TableCounterMetal
+      cargo: CrateMaterialRandom
+      stock: [ SpawnDungeonLootClutterSalvage, SpawnDungeonLootToolsSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull ]
+    salvage: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootClutterSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull, SpawnDungeonLootFood ]
+    scrapPile: WallRockScrapPile
+    veins: [ WallRockScrapPileIron, WallRockScrapPileCopper, WallRockScrapPileQuartz, WallRockScrapPileCoal ]
+    wreckage: [ ScrapGeneratorFrame, ScrapCanister1, ScrapCanister2, ScrapFirelock1, ScrapCloset, ScrapFaxMachine ]
+    miningKit: SpawnDistrictMiningKit
+    surplus: CrateMaterialRandom
+    clinicWalls: [ WallSolid, WallConcrete ]
+    housingWalls: [ WallWood ]
+    commercialWalls: [ WallConcrete, WallSolid ]
+    terraceWalls: [ WallSolid ]
+    industrialWalls: [ WallConcrete, WallSolid ]
+    foundryWalls: [ WallConcrete, WallSolid, WallSolid, WallReinforced ]
+    workPad: FloorGrayConcreteMono
+    trail: FloorPlanetDirtCrocusNoEdge
+    gym: FloorGym
+    matting: FloorBoxing
+    weightBench: N14FitnessWeightsBench1
+    punchingBag: N14FitnessPunchingBag
+    bookshelf: DistrictBookcase
+    displayShelf: N14Bookshelf
+    concourse: RMCFloorHybrisaBeigeBigLight
+    border: RMCFloorHybrisaDarkGrey
+    market: RMCFloorHybrisaBlueSupermart
+    diner: RMCFloorHybrisaBeigeSupermart
+    parquet: RMCFloorHybrisaWood
+    boards: RMCFloorHybrisaWoodGrey
+    lounge: RMCFloorHybrisaBluePatternCarpet
+    study: RMCFloorHybrisaBrownPatternCarpet
+    readingRoom: RMCFloorHybrisaGreenCarpet
+    booth: RMCFloorHybrisaRedCarpetFaded
+    benchLeft: RMCBenchLeft
+    benchRight: RMCBenchRight
+    armchair: CMChairComfyTeal
+    loungeChair: CMChairComfyOrange
+    coffee: DrinkCoffee
+    water: WaterCooler
+    towel: TowelColorWhite
+    gloves: ClothingHandsGlovesBoxingRed
+    weightRack: N14FitnessWeightLifter
+    groceries: FoodTinPeaches
+    dresser: Dresser
+    nightstand: CivicNightstand
+    coatRack: CivicCoatRack
+    linenHamper: CivicLinenHamper
+    parlorTable: CivicParlorTable
+    singleBed: Bed
+    librarySign: SignLibrary
+    receptionSign: SignReception
+    warmLamp: AlwaysPoweredLightWarmWhite
+    researchSign: SignScience
+    surplusSign: SignArmory
+    ward: FloorLino
+    treatment: FloorConcreteMonoCrocus
+    surgery: FloorWhitePlastic
+    reception: FloorCarpetOffice
+    quarters: FloorWoodLarge
+    canteen: FloorWoodTile
+    kitchen: FloorLino
+    medicalSign: N14SignClinic
+    bed: MedicalBed
+    bedSheet: BedsheetMedical
+    medicalLocker: LockerMedicine
+    medicalLoot: SpawnDungeonClutterMedical
+    glassDoor: N14DoorGlass
+    openCurtain: HospitalCurtainsOpen
+    counter: N14TableCounterMetal
+    counterBend: N14TableCounterMetalBend
+    counterIntersect: N14TableCounterMetalIntersect
+    counterCross: N14TableCounterMetalCross
+    instrumentTable: N14TableMetalGrate
+    defibrillator: DistrictCordonDefibrillator
+    operatingTable: OperatingTable
+    stretcher: CheapRollerBed
+    emptyMedkit: Medkit
+    patientCharts: BoxFolderClipboard
+    theatreSign: SignSurgery
+    resuscitationLots: 2
+    sink: SinkWide
+    bin: N14Trashbin
+    paper: N14DecorFloorPaper3
+    pantry: N14ClosetCabinetWood
+    dressings: [ Gauze1, Brutepack1, Ointment1, BrutepackAdvanced1, OintmentAdvanced1, Syringe, PillCanister ]
+    bunk: BunkBarracks
+    stool: Stool
+    locker: N14ClosetGrey1
+    footlocker: N14CrateFootlocker
+    evacuationFootlocker: DistrictEvacuationFootlocker
+    evacuationCabinet: DistrictEvacuationCabinet
+    evacuationPacking: WarehouseCardboard
+    vending: SpawnDistrictVendor
+    arcadeCabinets: [ BlockGameArcade, SpaceVillainArcade ]
+    tabletopGames: SpawnDistrictTabletop
+    barware: SpawnDistrictBarware
+    labEquipment: SpawnDistrictLabEquipment
+    researchDisk: ResearchDisk65000
+    weaponCase: SpawnDistrictWeaponCase
+    ammunition: SpawnDungeonLootAmmoLethal
+    labSalvage: [ LootSpawnerScienceMajor, SpawnDungeonLootCircuitBoardScience, SalvagePartsT3T4Spawner, SpawnDistrictResearchSample ]
+    surplusStock: [ SpawnDungeonLootArmoryRare, SpawnDungeonLootArmorMercenary, SpawnDungeonLootAmmoLethal, SpawnDungeonLootArmoryMelee ]
+    reading: SpawnDistrictReading
+    postalSupplies: SpawnDistrictPostalSupplies
+    parcels: SpawnDistrictParcels
+    gardenSupplies: SpawnDistrictGardenSupplies
+    kitchenSign: SignKitchen
+    fridge: N14ClosetFridgeDirty
+    freezer: LockerFreezerBase
+    stove: KitchenElectricRange
+    microwave: KitchenMicrowave
+    rations: FoodTinBeans
+    chair: ChairWood
+    evacuationChair: CMChair
+    industrialRack: MonoIndustrialSteelRack
+    foundrySalvageFrame: MachineFrameDestroyed
+    foundryWelder: WelderMini
+    dishes: [ FoodPlate, FoodPlateSmall, FoodTinBeansTrash, FoodTinPeachesTrash, FoodPlateTin ]

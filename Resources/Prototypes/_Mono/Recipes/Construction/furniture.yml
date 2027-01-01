@@ -135,6 +135,23 @@
     - !type:TileNotBlocked
 
 - type: construction
+  id: BunkBarracks
+  name: barracks bunk
+  description: A steel bunk with a thin mattress and a wool blanket.
+  graph: BunkBarracks
+  startNode: start
+  targetNode: bunk
+  category: construction-category-furniture
+  icon:
+    sprite: _CMSS13/Structures/Furniture/bunk_beds.rsi
+    state: zbunkbed
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: construction
   id: Handrail
   name: handrail
   graph: MonoSeat

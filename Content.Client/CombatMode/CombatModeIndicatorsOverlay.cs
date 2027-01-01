@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Overlays; // Mono
 using Content.Client.Hands.Systems;
 using Content.Shared._RMC14.CombatMode; // Mono
 using Content.Shared.Weapons.Ranged.Components;
@@ -29,6 +30,7 @@ public sealed class CombatModeIndicatorsOverlay : Overlay
     private readonly HandsSystem _hands = default!;
     private readonly RMCCombatModeSystem _rmcCombatMode; // Mono
     private readonly SpriteSystem _sprite; // Mono
+    private ThermalScopeSystem _thermalScope; // Mono
 
     private readonly Texture _gunSight;
     private readonly Texture _gunBoltSight;
@@ -59,11 +61,12 @@ public sealed class CombatModeIndicatorsOverlay : Overlay
 
         _rmcCombatMode = entMan.System<RMCCombatModeSystem>(); // Mono
         _sprite = entMan.System<SpriteSystem>(); // Mono
+        _thermalScope = entMan.System<ThermalScopeSystem>(); // Mono
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (!_combat.IsInCombatMode())
+        if (!_combat.IsInCombatMode() || _thermalScope.DisplayActive) // Mono
             return false;
 
         return base.BeforeDraw(in args);

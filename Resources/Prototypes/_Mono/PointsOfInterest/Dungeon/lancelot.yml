@@ -38,6 +38,7 @@
         - type: PersistentPoi
           persistenceKey: lancelot
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 850

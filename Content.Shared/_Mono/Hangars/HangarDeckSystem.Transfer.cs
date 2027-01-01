@@ -12,10 +12,43 @@ public abstract partial class HangarDeckSystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     private List<Entity<MapGridComponent>> _passingShips = new();
     private HashSet<EntityUid> _deckObjects = new();
+    private Dictionary<EntityUid, int> _firstDeck = new();
+    private List<(EntityUid Deck, int Next)> _deckLinks = new();
+
+    private void IndexDeck(EntityUid key, EntityUid deck)
+    {
+        var next = _firstDeck.GetValueOrDefault(key, -1);
+        _firstDeck[key] = _deckLinks.Count;
+        _deckLinks.Add((deck, next));
+    }
+
+    public bool TryGetDeckBelow(TransformComponent transform, out EntityUid deck, out Vector2i tile)
+    {
+        deck = default;
+        tile = default;
+        if ((transform.GridUid ?? transform.MapUid) is not { } key || !_firstDeck.TryGetValue(key, out var link))
+            return false;
+
+        var world = _transform.GetWorldPosition(transform);
+        while (link >= 0)
+        {
+            (deck, link) = _deckLinks[link];
+            if (!TryComp<HangarDeckComponent>(deck, out var hangar) || hangar.Index is not { } index ||
+                !TryComp<MapGridComponent>(deck, out var grid) || Transform(deck).MapUid != transform.MapUid)
+                continue;
+
+            tile = _maps.WorldToTile(deck, grid, world);
+            if (index.Tiles.Contains(tile))
+                return true;
+        }
+        return false;
+    }
 
     private void CollectDeckObjects(EntityUid hangar, MapGridComponent grid, HangarDeckComponent.DeckIndex index, Box2 bounds)
     {
         var xform = Transform(hangar);
+        if (xform.MapUid is { } map)
+            IndexDeck(map, hangar);
         var (_, _, world, inverse) = _transform.GetWorldPositionRotationMatrixWithInv(xform);
         _passingShips.Clear();
         _maps.FindGridsIntersecting(xform.MapID, world.TransformBox(bounds), ref _passingShips,
@@ -33,6 +66,7 @@ public abstract partial class HangarDeckSystem
             if (overlap.IsEmpty())
                 continue;
 
+            IndexDeck(ship.Owner, hangar);
             _deckObjects.Clear();
             _lookup.GetLocalEntitiesIntersecting(hangar, overlap, _deckObjects,
                 LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Approximate);

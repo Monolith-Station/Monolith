@@ -527,7 +527,9 @@ namespace Content.Server.Decals
                     previouslySent.Remove(netGrid);
 
                     // Was the grid deleted?
-                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value))
+                    // Mono
+                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value) &&
+                        !EntityManager.IsQueuedForDeletion(gridId.Value))
                     {
                         // no -> add it to the list of stale chunks
                         staleChunks[netGrid] = oldIndices;

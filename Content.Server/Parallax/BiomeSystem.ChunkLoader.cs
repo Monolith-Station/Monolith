@@ -275,6 +275,8 @@ public sealed partial class BiomeSystem
         }
     }
 
+    internal EntityUid UnloadingGrid { get; private set; } // Mono
+
     private void UnloadTiles(BiomeComponent component, EntityUid gridUid, MapGridComponent grid, Vector2i chunk, int seed, HashSet<Vector2i> modified, List<(Vector2i, Tile)> tiles)
     {
         ForEachTileInChunk(chunk, modified, indices =>
@@ -298,7 +300,18 @@ public sealed partial class BiomeSystem
         // Batch tile removal
         if (tiles.Count > 0)
         {
-            _mapSystem.SetTiles(gridUid, grid, tiles);
+            // Mono Start
+            var previous = UnloadingGrid;
+            UnloadingGrid = gridUid;
+            try
+            {
+                _mapSystem.SetTiles(gridUid, grid, tiles);
+            }
+            finally
+            {
+                UnloadingGrid = previous;
+            }
+            // Mono End
             tiles.Clear();
         }
     }

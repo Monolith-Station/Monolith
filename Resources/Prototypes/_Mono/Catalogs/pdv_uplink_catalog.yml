@@ -1717,6 +1717,21 @@
 # Misc
 
 - type: listing
+  id: UplinkPirateDataMiner
+  name: uplink-pirate-data-miner-name
+  description: uplink-pirate-data-miner-desc
+  productEntity: PDVDataMinerFlatpack
+  cost:
+    Doubloon: 10
+  categories:
+  - UplinkPirateUtility
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
   id: UplinkPirateFactionRDServer
   name: uplink-faction-server-name
   description: uplink-faction-server-desc

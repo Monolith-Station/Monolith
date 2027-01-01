@@ -1,0 +1,393 @@
+using System.Numerics;
+using Content.Server.Interaction;
+using Content.Server.NPC;
+using Content.Server.NPC.Components;
+using Content.Server.NPC.HTN;
+using Content.Server.NPC.Systems;
+using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Events;
+using Content.Shared.Movement.Systems;
+using Content.Shared.NPC;
+using Content.Shared.Physics;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
+using Robust.Shared.Timing;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal record struct ExpeditionStair(EntityUid From, EntityUid To, EntityUid Ramp, Vector2i Tile, Vector2i Step)
+{
+    public Vector2 Entrance => Tile - Step + new Vector2(0.5f);
+    public Vector2 Exit => Tile + Step + new Vector2(0.5f);
+    public ExpeditionStair Reverse() => new(To, From, Ramp, Tile, -Step);
+}
+
+public sealed partial class ExpeditionStairOperator : ExpeditionOperator
+{
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    [DataField]
+    public bool Crossing;
+
+    protected override bool CanPlan(NPCBlackboard blackboard)
+    {
+        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        return _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
+               (Crossing ? soldier.Crossing : Route(soldier, _entities.GetComponent<TransformComponent>(uid).ParentUid, _timing.CurTime) != null);
+    }
+
+    internal static ExpeditionStair? Route(ExpeditionSoldierComponent soldier, EntityUid from, TimeSpan now)
+    {
+        if (now < soldier.RetryStairsAt || now < soldier.HoldUntil || soldier.Covering?.Deadline > now)
+            return null;
+        if (now < soldier.AlertUntil)
+            return now >= soldier.DefensiveUntil ? soldier.Pursuit : null;
+        if (soldier.ReturnStairs is { Count: > 0 } trail)
+            return trail.Peek();
+        return now < soldier.DefensiveUntil || now < soldier.DisengagedUntil || soldier.StairTimeout <= TimeSpan.Zero
+            ? null
+            : soldier.Squad?.Patrol?.Roam?.Route(from, now);
+    }
+
+    public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
+    {
+        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
+        var status = _entities.System<ExpeditionSquadSystem>().UseStairs(uid, soldier);
+        if (status == HTNOperatorStatus.Failed)
+            soldier.StairDeadline = default;
+        return status;
+    }
+
+    public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
+    {
+        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+            return;
+
+        if (soldier.Crossing)
+        {
+            if (!_entities.HasComponent<ActorComponent>(uid) && _entities.TryGetComponent<InputMoverComponent>(uid, out var mover))
+            {
+                mover.CurTickWalkMovement = mover.CurTickSprintMovement = Vector2.Zero;
+                var ev = new SpriteMoveEvent(false);
+                _entities.EventBus.RaiseLocalEvent(uid, ref ev);
+            }
+            if (status != HTNOperatorStatus.Finished && soldier.StairDeadline > _timing.CurTime)
+                return;
+            soldier.Crossing = false;
+        }
+        else
+            _entities.System<NPCSteeringSystem>().Unregister(uid);
+
+        soldier.Approach = null;
+        if (status == HTNOperatorStatus.Failed)
+        {
+            soldier.Pursuit = null;
+            soldier.RetryStairsAt = _timing.CurTime + soldier.StairRetry;
+            if (soldier.Squad?.Patrol?.Roam != null && soldier.ReturnStairs is not { Count: > 0 } &&
+                _timing.CurTime >= soldier.AlertUntil)
+                soldier.RetryStairsAt += soldier.MoveInterval;
+        }
+    }
+}
+
+public sealed partial class ExpeditionSquadSystem
+{
+    [Dependency] private CESharedZLevelsSystem _levels = default!;
+    [Dependency] private SharedMoverController _mover = default!;
+
+    private void InitializeStairs()
+    {
+        SubscribeLocalEvent<MobStateComponent, CEZLevelMapMoveEvent>(OnFloorChange);
+    }
+
+    internal static void LoseContact(ExpeditionSoldierComponent soldier)
+    {
+        soldier.Contact = default;
+        soldier.LaneTarget = default;
+        soldier.LaneRounds = 0;
+        soldier.SuppressUntil = default;
+        soldier.GrenadeContact = default;
+        soldier.GrenadeSeen = default;
+        soldier.CornerLanding = null;
+        soldier.AssaultUntil = default;
+    }
+
+    internal bool LaneTargetOnFloor(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        return Exists(soldier.LaneTarget) && Transform(soldier.LaneTarget).MapID == Transform(uid).MapID;
+    }
+
+    private void OnFloorChange(Entity<MobStateComponent> mover, ref CEZLevelMapMoveEvent args)
+    {
+        if (Count<ExpeditionSoldierComponent>() == 0)
+            return;
+
+        var xform = Transform(mover);
+        var stair = GetStair(xform, args.Offset);
+        if (TryComp<ExpeditionSoldierComponent>(mover, out var soldier))
+        {
+            LoseContact(soldier);
+            var pursuing = soldier.Crossing && soldier.Pursuit != null && soldier.Pursuit == stair;
+            soldier.Pursuit = null;
+            soldier.AlertUntil = default;
+            soldier.LastKnown = default;
+            soldier.LastDirection = Vector2.Zero;
+            soldier.FocusTarget = default;
+            soldier.LastEnemy = default;
+            soldier.Threats.Clear();
+            soldier.ReportUntil = default;
+            soldier.IncomingUntil = default;
+            soldier.HeardDoor = null;
+            soldier.Refuge = null;
+            soldier.Covering = null;
+            soldier.FiringPosition = null;
+            soldier.Search = ExpeditionSearch.None;
+            if (stair is { } used && soldier.StairTimeout > TimeSpan.Zero && !ClaimedRecruit(mover))
+            {
+                if (pursuing)
+                {
+                    soldier.LastKnown = new MapCoordinates(used.Exit, xform.MapID);
+                    soldier.LastDirection = used.Step;
+                    soldier.AlertUntil = _timing.CurTime + soldier.ReportLifetime;
+                }
+                soldier.StairAwakeUntil = _timing.CurTime + soldier.MemoryLifetime + soldier.StairTimeout + soldier.StairRetry;
+                if (!pursuing && soldier.Crossing && soldier.Approach == used && soldier.ReturnStairs is not { Count: > 0 } &&
+                    soldier.Squad?.Patrol is { Roam: { } roam } patrol && roam.Route(used.From, _timing.CurTime) == used)
+                {
+                    if (patrol.Grid == used.From)
+                    {
+                        patrol.Grid = used.To;
+                        patrol.Advance(_timing.CurTime + soldier.MoveInterval, true);
+                        roam.Crossed(used, _timing.CurTime);
+                    }
+                }
+                else
+                {
+                    var trail = soldier.ReturnStairs ??= new();
+                    if (trail.TryPeek(out var back) && back.To == used.To)
+                        trail.Pop();
+                    else
+                        trail.Push(used.Reverse());
+                }
+            }
+            else
+                soldier.ReturnStairs?.Clear();
+        }
+
+        var query = EntityQueryEnumerator<ActiveNPCComponent, ExpeditionSoldierComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var observer, out var eye))
+        {
+            var witnessed = observer.Contact == mover.Owner;
+            if ((!witnessed && (observer.Contact.IsValid() || observer.LaneTarget != mover.Owner)) ||
+                eye.MapID == xform.MapID || HasComp<ActorComponent>(uid))
+                continue;
+
+            LoseContact(observer);
+            var now = _timing.CurTime;
+            if (!witnessed || stair is not { } link || eye.ParentUid != link.From ||
+                !(observer.PursueStairs ?? observer.Pursue) || observer.StairTimeout <= TimeSpan.Zero ||
+                now >= observer.AlertUntil || observer.Disengaged(observer.LastKnown, now) || Blinded(uid) ||
+                (now - observer.LastSample).TotalSeconds > 2 * NPCCombatSystem.UnoccludedCooldown ||
+                !observer.LastKnown.InRange(new MapCoordinates(link.Entrance, eye.MapID), observer.SearchDistance) ||
+                !TryComp<CEZPhysicsComponent>(uid, out var body) || !body.AutoStep || ShouldWithdraw(uid, observer))
+                continue;
+
+            observer.Pursuit = link;
+            observer.StairAwakeUntil = now + observer.StairTimeout;
+        }
+    }
+
+    private HashSet<Entity<CEZLevelHighGroundComponent>> _ramps = new();
+
+    internal bool TryRoamStairs(EntityUid leader, TransformComponent eye, ExpeditionPatrol patrol, ExpeditionRoam roam, TimeSpan now)
+    {
+        if (roam.Transfer is { } current && current.From == patrol.Grid && now < roam.TransferUntil)
+            return true;
+        if (now < roam.CheckStairsAt || roam.StairInterval <= TimeSpan.Zero ||
+            !TryComp<ExpeditionSoldierComponent>(leader, out var soldier) || ClaimedRecruit(leader) ||
+            now < soldier.AlertUntil || now < soldier.DefensiveUntil || now < soldier.DisengagedUntil ||
+            soldier.StairTimeout <= TimeSpan.Zero || eye.MapUid != patrol.Grid || !HasComp<CEZMapComponent>(patrol.Grid))
+            return false;
+
+        roam.CheckStairsAt = now + soldier.ManeuverInterval;
+        var origin = eye.LocalPosition;
+        var range = roam.StairRange;
+        var best = float.PositiveInfinity;
+        ExpeditionStair? choice = null;
+        for (var offset = -1; offset <= 1; offset += 2)
+        {
+            if (!_levels.TryMapOffset(patrol.Grid, offset, out var other))
+                continue;
+            var lower = offset > 0 ? patrol.Grid : other.Owner;
+            _ramps.Clear();
+            _lookup.GetEntitiesInRange(new EntityCoordinates(lower, origin), range, _ramps, LookupFlags.Static | LookupFlags.Approximate);
+            foreach (var (uid, slope) in _ramps)
+            {
+                if (!slope.Stick || slope.Corner || slope.HeightCurve is not [>= 1, .., < 1])
+                    continue;
+                var ramp = Transform(uid);
+                if (ramp.ParentUid != lower || !ramp.Anchored)
+                    continue;
+                var step = -ramp.LocalRotation.GetCardinalDir().ToIntVec() * offset;
+                var stair = new ExpeditionStair(patrol.Grid, other.Owner, uid, ramp.LocalPosition.Floored(), step);
+                var distance = Vector2.Distance(origin, stair.Entrance);
+                var score = distance + (roam.LastRamp == uid ? range : 0);
+                if (distance > range || score >= best || !roam.InBounds(stair.Exit) || patrol.Avoids(origin, stair.Entrance, now) ||
+                    !OpenStair(leader, soldier, stair))
+                    continue;
+                choice = stair;
+                best = score;
+            }
+        }
+        _ramps.Clear();
+        if (choice is not { } route)
+            return false;
+
+        patrol.Advance(now, true);
+        roam.Transfer = route;
+        roam.TransferUntil = now + soldier.StairTimeout + soldier.StairTimeout;
+        roam.CheckStairsAt = roam.TransferUntil + roam.StairInterval;
+        return true;
+    }
+
+    private ExpeditionStair? GetStair(TransformComponent xform, int offset)
+    {
+        if (offset is not (1 or -1) || xform.MapUid is not { } to || xform.ParentUid != to ||
+            !_levels.TryMapOffset(to, -offset, out var origin))
+            return null;
+
+        var from = origin.Owner;
+        var lower = offset > 0 ? from : to;
+        if (!TryComp<MapGridComponent>(lower, out var floor))
+            return null;
+        var tile = xform.LocalPosition.Floored();
+        foreach (var ramp in _map.GetAnchoredEntities(lower, floor, tile))
+        {
+            if (!TryComp<CEZLevelHighGroundComponent>(ramp, out var slope) || !slope.Stick || slope.Corner ||
+                slope.HeightCurve is not [>= 1, .., < 1])
+                continue;
+            var step = -Transform(ramp).LocalRotation.GetCardinalDir().ToIntVec();
+            return new ExpeditionStair(from, to, ramp, tile, offset > 0 ? step : -step);
+        }
+        return null;
+    }
+
+    private bool OpenStair(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionStair stair)
+    {
+        if (!HasComp<CEZLevelHighGroundComponent>(stair.Ramp))
+            return false;
+        var ramp = Transform(stair.Ramp);
+        if (!ramp.Anchored || ramp.LocalPosition.Floored() != stair.Tile ||
+            !TryComp<CEZMapComponent>(stair.From, out var map) || !TryComp<CEZMapComponent>(stair.To, out var other) ||
+            other.NetworkUid != map.NetworkUid || !TryComp<MapGridComponent>(stair.From, out var from) ||
+            !TryComp<MapGridComponent>(stair.To, out var to))
+            return false;
+        var up = other.Depth == map.Depth + 1;
+        var step = -ramp.LocalRotation.GetCardinalDir().ToIntVec();
+        return (up || other.Depth == map.Depth - 1) && ramp.ParentUid == (up ? stair.From : stair.To) &&
+               stair.Step == (up ? step : -step) &&
+               _map.GetTileRef(stair.From, from, stair.Tile).Tile.IsEmpty != up &&
+               _map.GetTileRef(stair.To, to, stair.Tile).Tile.IsEmpty == up &&
+               Safe(stair.From, from, stair.Tile - stair.Step) && Safe(stair.To, to, stair.Tile + stair.Step);
+
+        bool Safe(EntityUid grid, MapGridComponent floor, Vector2i tile) =>
+            !_map.GetTileRef(grid, floor, tile).Tile.IsEmpty && !_turf.IsTileBlocked(grid, tile, CollisionGroup.MobMask, floor) &&
+            !BurningTile(grid, floor, tile) && (!CloudTile(grid, floor, tile) || BreathingSafely(uid, soldier, true));
+    }
+
+    internal HTNOperatorStatus UseStairs(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        var now = _timing.CurTime;
+        var transform = Transform(uid);
+        if (ClaimedRecruit(uid) || !_mobs.IsAlive(uid) || !TryComp<CEZPhysicsComponent>(uid, out var body) || !body.AutoStep ||
+            !TryComp<InputMoverComponent>(uid, out var mover) || !mover.CanMove || transform.ParentUid != transform.MapUid)
+            return HTNOperatorStatus.Failed;
+
+        if (soldier.Crossing)
+        {
+            if (soldier.Approach is not { } route || now >= soldier.StairDeadline ||
+                transform.ParentUid != route.From && transform.ParentUid != route.To ||
+                !TryComp<MapGridComponent>(route.To, out var destination) ||
+                _map.GetTileRef(route.To, destination, route.Tile + route.Step).Tile.IsEmpty)
+                return HTNOperatorStatus.Failed;
+
+            if (transform.ParentUid == route.From)
+            {
+                if (!TryComp(route.Ramp, out TransformComponent? ramp) || !ramp.Anchored ||
+                    !TryComp<MapGridComponent>(route.From, out var source))
+                    return HTNOperatorStatus.Failed;
+
+                var up = ramp.ParentUid == route.From;
+                if (_map.GetTileRef(route.From, source, route.Tile).Tile.IsEmpty == up ||
+                    _map.GetTileRef(route.To, destination, route.Tile).Tile.IsEmpty != up)
+                    return HTNOperatorStatus.Failed;
+            }
+
+            var delta = route.Exit - transform.LocalPosition;
+            if (transform.ParentUid == route.To && delta.LengthSquared() <= soldier.StepTolerance * soldier.StepTolerance)
+                return HTNOperatorStatus.Finished;
+
+            if (delta.LengthSquared() <= float.Epsilon || delta.LengthSquared() > 9f)
+                return HTNOperatorStatus.Failed;
+            var rotation = _mover.GetParentGridAngle(mover);
+            mover.CurTickWalkMovement = (-rotation).RotateVec(Vector2.Normalize(delta));
+            mover.CurTickSprintMovement = Vector2.Zero;
+            mover.LastInputTick = _timing.CurTick;
+            mover.LastInputSubTick = ushort.MaxValue;
+            var ev = new SpriteMoveEvent(true);
+            RaiseLocalEvent(uid, ref ev);
+            return HTNOperatorStatus.Continuing;
+        }
+
+        if (ExpeditionStairOperator.Route(soldier, transform.ParentUid, now) is not { } stair)
+            return HTNOperatorStatus.Finished;
+        if (transform.ParentUid != stair.From)
+        {
+            soldier.ReturnStairs?.Clear();
+            return HTNOperatorStatus.Failed;
+        }
+        if (soldier.Approach != stair)
+        {
+            if (!OpenStair(uid, soldier, stair))
+                return HTNOperatorStatus.Failed;
+            soldier.Approach = stair;
+            soldier.StairDeadline = now + soldier.StairTimeout;
+            var goal = new EntityCoordinates(stair.From, stair.Entrance);
+            var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, goal);
+            steering.DirectMove = _interaction.InRangeUnobstructed(uid, goal, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
+            steering.ArriveOnLineOfSight = false;
+            steering.Range = soldier.StepTolerance;
+            steering.Status = SteeringStatus.Moving;
+        }
+        if (now >= soldier.StairDeadline || !TryComp<NPCSteeringComponent>(uid, out var path) || path.Status == SteeringStatus.NoPath)
+            return HTNOperatorStatus.Failed;
+        if (Vector2.DistanceSquared(transform.LocalPosition, stair.Entrance) > soldier.StepTolerance * soldier.StepTolerance)
+        {
+            if (path.DirectMove && now >= path.LastStuckTime + soldier.MoveInterval)
+                path.DirectMove = false;
+            return HTNOperatorStatus.Continuing;
+        }
+        if (soldier.Squad is { } squad)
+        {
+            foreach (var member in squad.Members)
+            {
+                if (member != uid && TryComp<ExpeditionSoldierComponent>(member, out var ally) && ally.Crossing &&
+                    ally.Approach?.Ramp == stair.Ramp && ally.StairDeadline > now)
+                    return HTNOperatorStatus.Continuing;
+            }
+        }
+        if (!OpenStair(uid, soldier, stair))
+            return HTNOperatorStatus.Failed;
+        EntityManager.System<NPCSteeringSystem>().Unregister(uid, path);
+        soldier.Crossing = true;
+        soldier.StairAwakeUntil = soldier.StairDeadline = now + soldier.StairTimeout;
+        return HTNOperatorStatus.Continuing;
+    }
+}

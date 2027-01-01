@@ -364,6 +364,12 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         var walls = EntityQueryEnumerator<WallRunoffComponent>();
         while (walls.MoveNext(out var uid, out var runoff))
         {
+            if (runoff.Marks.Count == 0)
+            {
+                oldest = uid;
+                break;
+            }
+
             var wet = runoff.Volume > 0;
             var end = runoff.Marks[^1].Expires;
             if (wet && !hasLiquid || wet == hasLiquid && end >= deadline)
@@ -377,9 +383,14 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         if (!oldest.IsValid())
             return false;
 
-        RemComp<ShotSplatterComponent>(oldest);
-        RemComp<WallRunoffComponent>(oldest);
+        ClearWall(oldest);
         return true;
+    }
+
+    internal void ClearWall(EntityUid uid)
+    {
+        RemComp<ShotSplatterComponent>(uid);
+        RemComp<WallRunoffComponent>(uid);
     }
 
     public void MarkFloor(FloorImpact impact)
@@ -614,8 +625,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
                 continue;
             }
 
-            RemComp<ShotSplatterComponent>(uid);
-            RemComp<WallRunoffComponent>(uid);
+            ClearWall(uid);
         }
     }
 
@@ -702,7 +712,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         DrainUnused(runoff);
     }
 
-    private void RemoveFace(WallRunoffComponent runoff, WallFaceRunoff face)
+    internal void RemoveFace(WallRunoffComponent runoff, WallFaceRunoff face)
     {
         for (var i = runoff.Marks.Count - 1; i >= 0; i--)
         {
@@ -749,10 +759,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         if (runoff.Marks.Count > 0)
             PublishWall(uid, runoff, mark, _prototypes.Index<ShotSplatterPrototype>("Default"));
         else
-        {
-            RemComp<ShotSplatterComponent>(uid);
-            RemComp<WallRunoffComponent>(uid);
-        }
+            ClearWall(uid);
     }
 
     private void OnShutdown(Entity<WallRunoffComponent> ent, ref ComponentShutdown args)

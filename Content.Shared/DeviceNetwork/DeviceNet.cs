@@ -81,7 +81,7 @@ public sealed class DeviceNet
     /// </summary>
     public bool Remove(DeviceNetworkComponent device)
     {
-        if (device.Address == null || !Devices.Remove(device.Address))
+        if (device.Address == null || Devices.GetValueOrDefault(device.Address) != device || !Devices.Remove(device.Address)) // Mono
             return false;
 
         if (device.ReceiveFrequency is not uint freq)

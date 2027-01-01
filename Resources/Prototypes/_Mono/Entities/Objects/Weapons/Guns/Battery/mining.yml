@@ -48,6 +48,7 @@
     miningMode: HMLLaser
     range: 8
     scanInterval: 0.75
+    scanRays: 12
     power: 3
   - type: ProjectileBatteryAmmoProvider
     proto: HMLLaser

@@ -1,4 +1,29 @@
 - type: entity
+  parent: Bed
+  id: BunkBarracks
+  name: barracks bunk
+  description: A thin mattress and wool blanket on a steel frame.
+  components:
+  - type: Sprite
+    sprite: _CMSS13/Structures/Furniture/bunk_beds.rsi
+    noRot: false
+    layers:
+    - state: zbunkbed
+      map: [ "base" ]
+  - type: RandomSprite
+    available:
+    - base:
+        zbunkbed: null
+        zbunkbed2: null
+        zbunkbed3: null
+        zbunkbed4: null
+  - type: Transform
+    noRot: false
+  - type: Construction
+    graph: BunkBarracks
+    node: bunk
+
+- type: entity
   name: bunk bed
   id: BunkBottom
   suffix: Bottom

@@ -14,12 +14,14 @@ public abstract class PathRequest
 {
     public EntityCoordinates Start;
 
+    internal CancellationToken Cancellation { get; } // Mono
     public Task<PathResult> Task => Tcs.Task;
     public readonly TaskCompletionSource<PathResult> Tcs;
 
     public List<PathPoly> Polys = new();
 
     public bool Started = false;
+    internal int PreviousExpansions; // Mono
 
     #region Pathfinding state
 
@@ -38,13 +40,28 @@ public abstract class PathRequest
 
     #endregion
 
+    // Mono Start
+    internal bool TrySeedFrontier(PathPoly origin)
+    {
+        if (PreviousExpansions > 0)
+            return CostSoFar.TryGetValue(origin, out var cost) && cost == 0f;
+
+        Frontier.Add((0f, origin));
+        CostSoFar[origin] = 0f;
+        return true;
+    }
+    // Mono End
+
     public PathRequest(EntityCoordinates start, PathFlags flags, int layer, int mask, CancellationToken cancelToken)
     {
         Start = start;
         Flags = flags;
         CollisionLayer = layer;
         CollisionMask = mask;
-        Tcs = new TaskCompletionSource<PathResult>(cancelToken);
+        // Mono Start
+        Cancellation = cancelToken;
+        Tcs = new TaskCompletionSource<PathResult>();
+        // Mono End
     }
 }
 
@@ -82,6 +99,8 @@ public sealed class BFSPathRequest : PathRequest
     /// How many nodes we're allowed to expand
     /// </summary>
     public int ExpansionLimit;
+
+    public EntityCoordinates? PreferredDestination; // Mono
 
     public BFSPathRequest(
         float expansionRange,

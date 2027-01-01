@@ -1,0 +1,9 @@
+- type: dungeonConfig
+  id: CQC
+  reserveTiles: true
+  layers:
+  - !type:CqcDunGen
+    warehouse: FreightWarehouse
+    bay: 9
+    doorChance: 0.55
+    windowChance: 0.25

@@ -105,7 +105,7 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    private sealed class GridLinks<T> : ITypeWriter<Dictionary<EntityUid, T>>
+    internal sealed class GridLinks<T> : ITypeWriter<Dictionary<EntityUid, T>>
     {
         public DataNode Write(ISerializationManager serializationManager, Dictionary<EntityUid, T> value,
             IDependencyCollection dependencies, bool alwaysWrite = false, ISerializationContext? context = null)

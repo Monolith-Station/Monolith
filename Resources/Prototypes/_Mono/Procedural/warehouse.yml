@@ -1,0 +1,273 @@
+- type: dungeonConfig
+  id: FreightWarehouse
+  reserveTiles: true
+  layers:
+  - !type:WarehouseDunGen
+    yard: FloorConcreteCrocus
+    hardstand: FloorConcreteMonoCrocus
+    road: FloorAsphalt
+    track: FloorPlanetDirtCrocus
+    verge: FloorDirt
+    stones: [ Rock01, Rock02, Rock03, Rock04, Rock05, Rock06, Rock07 ]
+    gravel: FloorFreightGravel
+    gravelChance: 0.09
+    pebbles: [ Rock06, Rock07 ]
+    pebbleChance: 0.095
+    grime: [ DirtLight, DirtMedium, Dirt, DirtHeavy ]
+    grimeChance: 0.13
+    aisle: FloorConcreteSmoothCrocus
+    receiving: FloorConcreteCrocus
+    plate: FloorMetalDiamond
+    storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]
+    office: [ FloorCarpetOffice, FloorWoodLarge, FloorWoodTile ]
+    matchingWood: [ FloorWoodLarge, FloorWoodTile ]
+    trim: WoodTrimThinLineN
+    trimFloors:
+    - FloorCarpetOffice
+    - RMCFloorHybrisaBluePatternCarpet
+    - RMCFloorHybrisaBrownPatternCarpet
+    - RMCFloorHybrisaGreenCarpet
+    - RMCFloorHybrisaRedCarpetFaded
+    - RMCFloorHybrisaBeigeSupermart
+    - RMCFloorHybrisaBlueSupermart
+    - FloorLino
+    - FloorWoodLarge
+    - FloorWoodTile
+    - RMCFloorHybrisaWood
+    - RMCFloorHybrisaWoodGrey
+    workshop: [ FloorOldConcreteSmooth, FloorOldConcreteMono, FloorGrayConcreteSmooth ]
+    wall: WallConcrete
+    window: Window
+    plating: Plating
+    grille: Grille
+    officeDoor: N14DoorWoodRoom
+    workshopDoor: N14DoorMetalReinforced
+    shutter: N14DoorShutterRoller
+    openShutter: WarehouseShutterOpen
+    stripe: WarningLine
+    loading: LoadingArea
+    slow: RoadSlow
+    stop: RoadStop
+    arrows: Arrows
+    cone: ClothingHeadHatCone
+    fence: N14WallFenceChain
+    bricks: N14DecorFloorBrickStack
+    rubble: WarehouseBrickRubble
+    machine: N14JunkMachine
+    trashCart: N14CrateTrashcart
+    refuse: [ N14DecorFloorTrashbags1, N14DecorFloorTrashbags2, N14DecorFloorTrashbags4, N14DecorFloorTrashbags5, N14DecorFloorTrashbags6 ]
+    tires: [ N14JunkTire1, N14JunkTire2, N14JunkTire3, N14JunkTire4, N14JunkTire5 ]
+    yardClutter:
+    - N14DecorFloorPaper
+    - N14DecorFloorBoard3
+    - N14DecorFloorBoard15
+    - N14DecorFloorBoard24
+    - N14DecorFloorGlass2
+    - N14DecorFloorGlass5
+    - WarehouseScraps
+    - WarehouseCardboard
+    dockSign: SignCargoDock
+    workshopSign: SignToolStorage
+    noticeBoard: NoticeBoard
+    mat: N14RugMatRubberSingle
+    racks: [ Rack ]
+    containers: [ WarehouseContainerBlue, WarehouseContainerRed, WarehouseContainerGreen ]
+    freight:
+    - N14DoubleGreyBarrels1
+    - N14DoubleMutedRedBarrels2
+    - N14DoubleYellowBarrels1
+    - N14TripleGreyBarrels1
+    - N14TripleRedBarrels2
+    - N14QuadYellowBarrels
+    - WarehousePalletStack
+    - N14TableWoodCabledrum
+    parts:
+    - CableMVStack1
+    - CableApcStack1
+    - CableHVStack1
+    - ToolboxMechanical
+    - ToolboxElectrical
+    - ScrapCamera
+    - ScrapIntercom
+    - ScrapFireExtinguisher
+    - ScrapBucket
+    - SheetSteel1
+    - Wrench
+    - Wirecutter
+    pallet: WarehousePallet
+    packing: [ WarehouseCardboard, WarehouseScraps, N14DecorFloorTrashbags3, N14DecorFloorPaper2 ]
+    crates:
+    - N14CrateBreakWood
+    - N14CrateBreakPlain
+    - N14CrateBreakPlainDamaged
+    - CrateGenericSteel
+    - CratePlastic
+    - CrateWood
+    desks: [ TableWood, TableCounterWood ]
+    chairs: [ ChairOfficeDark, ChairOfficeLight ]
+    benches: [ TableReinforced, TableCounterMetal ]
+    cabinets: [ ClosetTool, ClosetMaintenance, ClosetFire ]
+    stool: Stool
+    lamp: AlwaysPoweredLightLED
+    lightPost: LightPostSmall
+    monitor: ComputerTabletopBroken
+    plants: [ PottedPlant2, PottedPlant6, PottedPlant12, PottedPlant19 ]
+    amenities: [ WaterCooler, N14Trashbin, N14MagazineRack ]
+    endTable: N14TableWoodLow
+    drinks: [ DrinkMugBlack, DrinkMug, DrinkMugBlue, DrinkMugGreen, DrinkMugRed ]
+    sofaLeft: BenchSofaCorpLeft
+    sofaMiddle: BenchSofaCorpMiddle
+    sofaRight: BenchSofaCorpRight
+    filing: [ filingCabinet, filingCabinetTall, filingCabinetDrawer, N14Bookshelf, Bookshelf ]
+    stationery: [ BoxFolderClipboard, BoxFolderRed, BoxFolderBlue, BoxFolderBlack, BoxFolderYellow, PaperBin5, ScrapFaxMachine, HandLabeler, DeskBell, PaperOffice ]
+    officeClutter:
+    - N14DecorFloorPaper1
+    - N14DecorFloorPaper2
+    - N14DecorFloorPaper3
+    - N14DecorFloorBookPile2
+    - N14DecorFloorBookPile4
+    - N14DecorFloorBookstack1
+    tools: LootSpawnerIndustrial
+    foldingTable: TableFolding
+    foldingChair: ChairFolding
+    supplies: SpawnDungeonClutterMedipens
+
+- type: tile
+  id: FloorFreightGravel
+  parent: FloorPlanetDirtCrocusNoEdge
+  name: tiles-dirt-crocus
+  sprite: /Textures/Tiles/cavedrought.png
+  variants: 8
+  placementVariants: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
+
+- type: salvageDungeonMod
+  id: FreightWarehouse
+  desc: salvage-dungeon-mod-freight-warehouse
+  proto: FreightWarehouse
+  biomes:
+  - Grasslands
+  - Snow
+  - Desert
+
+- type: entity
+  parent: N14DoorShutterRoller
+  id: WarehouseShutterOpen
+  suffix: Open
+  components:
+  - type: Door
+    state: Open
+  - type: Physics
+    canCollide: false
+  - type: Occluder
+    enabled: false
+  - type: Airtight
+    airBlocked: false
+
+- type: entity
+  parent: N14DecorFloorPallet
+  id: WarehousePallet
+  components:
+  - type: Sprite
+    enableOverrideDir: true
+    overrideDir: South
+    offset: 0, 0.25
+
+- type: entity
+  parent: N14DecorFloorPalletStack
+  id: WarehousePalletStack
+  components:
+  - type: Sprite
+    enableOverrideDir: true
+    overrideDir: South
+    offset: 0, 0.25
+
+- type: entity
+  parent: N14DecorFloorCardboard
+  id: WarehouseCardboard
+  components:
+  - type: Sprite
+    enableOverrideDir: true
+    overrideDir: South
+    offset: 0, 0.25
+
+- type: entity
+  parent: N14DecorFloorScrapwood
+  id: WarehouseScraps
+  components:
+  - type: Sprite
+    enableOverrideDir: true
+    overrideDir: South
+    offset: 0, 0.25
+
+- type: entity
+  parent: N14DecorFloorBrickrubble
+  id: WarehouseBrickRubble
+  components:
+  - type: Sprite
+    enableOverrideDir: true
+    overrideDir: South
+    offset: 0, 0.25
+
+- type: entity
+  parent: RMCContainerBase
+  id: WarehouseContainerBase
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.5,-0.5,2.5,1.5"
+        density: 190
+        layer: [ WallLayer ]
+  - type: Occluder
+    polygon:
+    - "-1.5,1.5"
+    - "2.5,1.5"
+    - "2.5,-0.5"
+    - "-1.5,-0.5"
+
+- type: entity
+  parent: WarehouseContainerBase
+  id: WarehouseContainerBlue
+  suffix: Blue
+  components:
+  - type: Sprite
+    layers:
+    - state: bluecontainerleft
+      offset: -1, 0
+    - state: bluecontainermiddle
+    - state: bluecontainermiddle
+      offset: 1, 0
+    - state: bluecontainerright
+      offset: 2, 0
+
+- type: entity
+  parent: WarehouseContainerBase
+  id: WarehouseContainerGreen
+  suffix: Green
+  components:
+  - type: Sprite
+    layers:
+    - state: greencontainerleft
+      offset: -1, 0
+    - state: greencontainermiddle
+    - state: greencontainermiddle
+      offset: 1, 0
+    - state: greencontainerright
+      offset: 2, 0
+
+- type: entity
+  parent: WarehouseContainerBase
+  id: WarehouseContainerRed
+  suffix: Red
+  components:
+  - type: Sprite
+    layers:
+    - state: redcontainerleft
+      offset: -1, 0
+    - state: redcontainercenter
+    - state: redcontainercenter
+      offset: 1, 0
+    - state: redcontainerright
+      offset: 2, 0

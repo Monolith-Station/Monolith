@@ -1,0 +1,39 @@
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictRepairStock
+  name: repair stock spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ SheetSteel1, SheetRGlass1, PartRodMetal1, CableMVStack1 ]
+    rarePrototypes: [ CapacitorStockPart, MicroManipulatorStockPart, ShipRepairDeviceAmmo ]
+    rareChance: 0.09
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictEvacuationStock
+  name: evacuation stock spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: DistrictEvacuationCacheStock
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictTriageStock
+  name: triage supplies spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
+    rarePrototypes: [ BrutepackAdvanced1, OintmentAdvanced1, EmergencyMedipen ]
+    rareChance: 0.2
+    chance: 1

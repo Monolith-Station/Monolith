@@ -1,8 +1,10 @@
 using System.Linq;
+using Content.Client._Mono.Expeditions; // Mono
 using Content.Client.Computer;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.CCVar;
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared._NF.CCVar; // Frontier
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Salvage;
@@ -32,6 +34,17 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
 
     public event Action<ushort>? ClaimMission;
     public event Action? FinishMission; // Frontier
+    // Mono Start
+    private DistrictMapSystem _maps;
+    private TimeSpan? _chartDeadline;
+    public event Action<TimeSpan>? RequestChart;
+    public event Action<DistrictTravel>? Travel;
+    public event Action<DistrictTravel>? Distress;
+    public event Action<int>? CollectReward;
+    private int _payout;
+    private DistrictTravel? _district;
+    private int _seconds = -1;
+    // Mono End
     private bool _claimed;
     private bool _cooldown;
     private TimeSpan _nextOffer;
@@ -39,14 +52,118 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     public SalvageExpeditionWindow()
     {
         RobustXamlLoader.Load(this);
+        // Mono Start
+        _maps = IoCManager.Resolve<IEntityManager>().System<DistrictMapSystem>();
+        Chart.OnPressed += _ =>
+        {
+            if (_chartDeadline is { } deadline && !_maps.ShowCached(this, deadline))
+                RequestChart?.Invoke(deadline);
+        };
+        DistrictPanel.PanelOverride = new StyleBoxFlat(new Color(30, 30, 34));
+        OrdersTitle.FontColorOverride = StyleNano.NanoGold;
+        Pending.FontColorOverride = StyleNano.NanoGold;
+        Collect.OnPressed += _ => CollectReward?.Invoke(_payout);
+        SendDistress.OnPressed += _ =>
+        {
+            if (_district is { Returning: true } trip)
+                Distress?.Invoke(trip);
+        };
+        DistrictJump.OnPressed += _ =>
+        {
+            if (_district is { } trip)
+                Travel?.Invoke(trip);
+        };
+        Finish.OnPressed += _ =>
+        {
+            Finish.Disabled = true;
+            FinishMission?.Invoke();
+        };
+        // Mono End
         _cfgManager = IoCManager.Resolve<IConfigurationManager>();
         _timing = IoCManager.Resolve<IGameTiming>();
         _prototype = IoCManager.Resolve<IPrototypeManager>();
         _salvage = IoCManager.Resolve<IEntityManager>().EntitySysManager.GetEntitySystem<SharedSalvageSystem>();
     }
 
+    // Mono
+    public void ShowChart(DistrictChart chart)
+    {
+        if (chart.Deadline == _chartDeadline)
+            _maps.Show(this, chart);
+    }
+
     public void UpdateState(SalvageExpeditionConsoleState state)
     {
+        // Mono Start
+        _district = state.District;
+        _chartDeadline = state.ChartDeadline;
+        Chart.Visible = _chartDeadline != null;
+        _maps.CheckDeadline(this, _chartDeadline);
+        DistrictTitle.Text = Loc.GetString(state.ContractDistrict switch
+        {
+            DistrictLayout.Freight => "expedition-district-title",
+            DistrictLayout.Industrial => "expedition-district-industrial",
+            DistrictLayout.Evacuation => "expedition-district-evacuation",
+            DistrictLayout.Cordon => "expedition-district-cordon",
+            _ => state.DistrictPayout > 0 ? "expedition-district-orders" : "expedition-district-idle",
+        });
+        _seconds = -1;
+        PrivatePanel.Visible = state.Missions.Count > 0 && _district is not { Returning: true };
+        DistrictRow.Visible = DistrictJump.Visible = _district != null && !state.Claimed;
+        SendDistress.Visible = DistrictRow.Visible && _district is { Returning: true };
+        _payout = state.DistrictPayout;
+        Orders.Visible = state.ContractDistrict != null;
+        DistrictPanel.Visible = !PrivatePanel.Visible || Orders.Visible || DistrictRow.Visible || _payout > 0;
+        Collect.Visible = _payout > 0 && state.CanCollect;
+        Pending.Visible = _payout > 0 && !state.CanCollect;
+        if (Collect.Visible)
+            Collect.Text = Loc.GetString("expedition-contract-collect", ("reward", _payout));
+        if (Pending.Visible)
+            Pending.Text = Loc.GetString("expedition-contract-pending", ("reward", _payout));
+        NoOrders.Visible = state.Orders == DistrictOrders.None;
+        if (Orders.Visible)
+        {
+            SetOrder(LabOrder, DistrictOrders.North, state.NorthReward, state.NorthRisks);
+            SetOrder(SurplusOrder, DistrictOrders.South, state.SouthReward, state.SouthRisks);
+            SetOrder(FreightOrder, DistrictOrders.Warehouse, state.WarehouseReward, state.WarehouseRisks);
+
+            void SetOrder(RichTextLabel label, DistrictOrders site, int reward, byte risks)
+            {
+                var order = state.Orders & site;
+                label.Visible = order != DistrictOrders.None;
+                if (!label.Visible)
+                    return;
+                var task = Loc.GetString(order switch
+                {
+                    DistrictOrders.Lab => "expedition-district-lab",
+                    DistrictOrders.Surplus => "expedition-district-surplus",
+                    DistrictOrders.Freight => "expedition-district-freight",
+                    DistrictOrders.Relay => "expedition-district-relay",
+                    DistrictOrders.Override => "expedition-district-override",
+                    DistrictOrders.Jammer => "expedition-district-jammer",
+                    DistrictOrders.Safe => "expedition-district-safe",
+                    DistrictOrders.Disarm => "expedition-district-disarm",
+                    _ => throw new ArgumentOutOfRangeException(nameof(order)),
+                });
+                var location = Loc.GetString(site switch
+                {
+                    DistrictOrders.North => "expedition-contract-north",
+                    DistrictOrders.South => "expedition-contract-south",
+                    _ => "expedition-contract-warehouse",
+                });
+                var text = Loc.GetString("expedition-district-job", ("location", location), ("reward", reward), ("task", task));
+                if (risks > 0)
+                    text += "\n" + Loc.GetString("expedition-contract-hidden", ("count", (int) risks));
+                label.SetMessage(FormattedMessage.FromMarkupPermissive(text));
+            }
+        }
+        if (_district is { } trip)
+        {
+            DistrictJump.Text = Loc.GetString(trip.Returning ? "expedition-district-return" : "expedition-district-launch");
+            DistrictJourney.Text = Loc.GetString("expedition-district-travel", ("seconds", Math.Ceiling(trip.Journey.TotalSeconds)));
+            UpdateDistrictClock(trip);
+        }
+        // Mono End
         _claimed = state.Claimed;
         _cooldown = state.Cooldown;
         _nextOffer = state.NextOffer;
@@ -59,9 +176,11 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
             var mission = _salvage.GetMission(missionParams.MissionType, missionParams.Difficulty, missionParams.Seed);
 
             // Mission title
-            var missionStripe = new StripeBack()
+            // Mono
+            var missionStripe = new PanelContainer
             {
-                Margin = new Thickness(0f, -5f, 0f, 0f)
+                PanelOverride = new StyleBoxFlat(Color.FromHex("#404044")),
+                Margin = new Thickness(0f, 0f, 0f, 5f),
             };
 
             missionStripe.AddChild(new Label()
@@ -173,7 +292,7 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
 
             lBox.AddChild(new Label
             {
-                Text = Loc.GetString(_prototype.Index<SalvageBiomeModPrototype>(biome).ID),
+                Text = Loc.GetString(_prototype.Index<SalvageBiomeModPrototype>(biome).Description), // Mono
                 FontColorOverride = StyleNano.NanoGold,
                 HorizontalAlignment = HAlignment.Left,
                 Margin = new Thickness(0f, 0f, 0f, 5f),
@@ -278,19 +397,37 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         }
 
         // Frontier
-        Finish.OnPressed += _ =>
-        {
-            Finish.Disabled = true;
-            FinishMission?.Invoke();
-        };
-
         Finish.Disabled = !state.CanFinish;
         // Frontier
+    }
+
+    // Mono
+    private void UpdateDistrictClock(DistrictTravel trip)
+    {
+        var now = _timing.CurTime;
+        var seconds = (int) Math.Max(0, Math.Ceiling((trip.Deadline - now).TotalSeconds));
+        DistrictJump.Disabled = !trip.Returning && now >= trip.BoardingEnds;
+        if (_seconds == seconds)
+            return;
+        _seconds = seconds;
+        var boarding = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling((trip.BoardingEnds - now).TotalSeconds)));
+        var remaining = $"{seconds / 60:00}:{seconds % 60:00}";
+        DistrictTime.Text = Loc.GetString("expedition-district-exit-time", ("time", remaining));
+        DistrictBoarding.Visible = !trip.Returning;
+        if (!trip.Returning)
+            DistrictBoarding.Text = Loc.GetString("expedition-district-entry-time", ("boarding", $"{boarding.Minutes:00}:{boarding.Seconds:00}"));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+
+        // Mono Start
+        if (_district is { } trip)
+            UpdateDistrictClock(trip);
+        if (!PrivatePanel.Visible)
+            return;
+        // Mono End
 
         if (_claimed)
         {

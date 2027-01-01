@@ -219,7 +219,7 @@
     titleOverride: Vagrant
     iconOverride: JobIconContractor
     manifestJob: Contractor
-    job: PirateCaptain
+    job: PDVTarkhan
   - type: Sprite
     sprite: _Mono/Objects/Misc/id_cards.rsi
     layers:
