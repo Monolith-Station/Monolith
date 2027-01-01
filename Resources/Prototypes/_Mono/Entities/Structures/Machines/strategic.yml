@@ -118,3 +118,20 @@
         type: StrategicResourcePadBoundUserInterface
   - type: ActivatableUI
     key: enum.StrategicResourcePadUiKey.Key
+
+- type: entity
+  id: MachineCryoSleepPodPOI
+  parent: MachineCryoSleepPod
+  suffix: POI
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
