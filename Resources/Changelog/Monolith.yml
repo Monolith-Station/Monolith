@@ -29425,3 +29425,12 @@ Entries:
   id: 3104
   time: '2027-01-01T12:27:13.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5406
+- author: kasature90
+  changes:
+    - type: Tweak
+      message: >-
+        Improved the loot on expeds, and stuff can generate in the containers
+        now.
+  id: 3105
+  time: '2027-01-01T14:13:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5405
