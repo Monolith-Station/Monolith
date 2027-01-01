@@ -47,6 +47,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     private bool _wipedAll;
     private Task<Dictionary<string, SectorPersistentPoi>?>? _loading;
     private Dictionary<string, EntityUid> _restoredGrids = new();
+    private Dictionary<string, bool> _gridFallbacks = new();
     private Dictionary<string, SectorPoiPayload> _payloads = new();
     private HashSet<string> _skipSave = new();
     private BeforeEntityReadEvent? _migrations;
@@ -73,6 +74,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             _payloads.Clear();
             _migrations = null;
             _restoredGrids.Clear();
+            _gridFallbacks.Clear();
             _loading = LoadAsync(ServerId);
         });
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
@@ -126,7 +128,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     hull.RepairProgress is < 0 or > 1 || !Enum.IsDefined(hull.Security)))
                 throw new JsonException("Missing or invalid stored hull data.");
 
-            ValidateLoading(payload);
+            ValidateLoading(key, payload);
             SlotMachineSystem.ValidateCasino(payload.CasinoV1);
             if (payload.CasinoV1 is { } casino && (row.Balance < 0 || casino.Owner != row.OwnerCompany))
                 throw new JsonException("Invalid POI casino treasury or owner.");
@@ -160,6 +162,10 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             !TryComp(ent, out StrategicOutpostComponent? outpost))
             return;
 
+        var gridFallback = _gridFallbacks.TryGetValue(key, out var fallbackApplied);
+        if (fallbackApplied)
+            return;
+
         if (HasComp<CasinoHouseComponent>(ent))
         {
             _skipSave.Add(key);
@@ -176,13 +182,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         var (row, payload) = state;
         var expectsGrid = ent.Comp.PersistGrid && !string.IsNullOrWhiteSpace(payload.GridYaml) &&
             (string.IsNullOrWhiteSpace(payload.LayoutVersion) || payload.LayoutVersion == ent.Comp.LayoutVersion);
-        if (expectsGrid && _restoredGrids.GetValueOrDefault(key) != ent.Owner || !HasRequiredStorage(ent, payload))
+        if (!gridFallback && ((expectsGrid && _restoredGrids.GetValueOrDefault(key) != ent.Owner) || !HasRequiredStorage(ent, payload)))
         {
             Log.Error($"Missing POI grid or storage for '{key}'. Preserving previous save.");
             return;
         }
 
-        outpost.Balance = row.Balance;
         outpost.BuyEnabled = row.BuyEnabled;
         outpost.SellEnabled = row.SellEnabled;
         var owner = ParseCompany(row.OwnerCompany);
@@ -190,6 +195,16 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             Log.Warning($"POI '{row.PersistenceKey}': missing company '{row.OwnerCompany}', reverting to unclaimed.");
 
         _depot.ResetClaim(outpost, owner);
+        _transit.SetBusStopOverride(ent, payload.BusStopOverride);
+        if (gridFallback)
+        {
+            _gridFallbacks[key] = true;
+            Dirty(ent, outpost);
+            Log.Info($"Loaded ownership and settings for POI '{key}' on the base layout. Saved assets remain in its snapshot.");
+            return;
+        }
+
+        outpost.Balance = row.Balance;
         outpost.ControlSeconds.Clear();
         if (payload.ControlSeconds != null)
         {
@@ -199,7 +214,6 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     outpost.ControlSeconds[id] = seconds;
             }
         }
-        _transit.SetBusStopOverride(ent, payload.BusStopOverride);
         if (payload.StationUpgrades != null)
             EntityManager.System<StrategicControlSystem>().RestoreUpgrades(ent, outpost, payload.StationUpgrades);
         outpost.Defenses.Clear();
@@ -433,7 +447,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         while (query.MoveNext(out var uid, out var poi, out var outpost))
         {
             var key = poi.PersistenceKey;
-            if (string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) || TerminatingOrDeleted(uid) ||
+            if (string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) || _gridFallbacks.ContainsKey(key) || TerminatingOrDeleted(uid) ||
                 EntityManager.IsQueuedForDeletion(uid))
                 continue;
 
@@ -474,8 +488,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 DataVersion = SectorPoiPayload.CurrentVersion,
                 UpdatedAt = DateTime.UtcNow,
             };
-            var payload = BuildPayload(uid, outpost);
-            var snapshot = poi.PersistGrid ? CaptureGrid(uid, payload) : null;
+            var payload = BuildPayload(key, uid, outpost);
+            var snapshot = poi.PersistGrid ? CaptureGrid(key, uid, payload) : null;
             payload.LayoutVersion = poi.PersistGrid ? poi.LayoutVersion : null;
             row.Payload = await Task.Run(() =>
             {
@@ -516,7 +530,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         }
     }
 
-    private SectorPoiPayload BuildPayload(EntityUid uid, StrategicOutpostComponent outpost)
+    private SectorPoiPayload BuildPayload(string key, EntityUid uid, StrategicOutpostComponent outpost)
     {
         _depot.AccrueControl(outpost);
         var payload = new SectorPoiPayload
@@ -571,7 +585,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             }
         }
 
-        ValidateLoading(payload);
+        ValidateLoading(key, payload);
         return payload;
     }
 

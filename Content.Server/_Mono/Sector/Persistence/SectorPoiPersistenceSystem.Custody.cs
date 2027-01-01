@@ -185,8 +185,8 @@ public sealed partial class SectorPoiPersistenceSystem
 
     internal ReturnBerth? FindReturnBerth(StoredCharacter stored)
     {
-        if (!CustodyAllowed(stored.PersistenceKey) || stored.ServerId != ServerId || stored.State != "stored" ||
-            stored.PayloadVersion != 1 || stored.BerthKey == Guid.Empty)
+        if (!CustodyAllowed(stored.PersistenceKey) || _gridFallbacks.ContainsKey(stored.PersistenceKey) ||
+            stored.ServerId != ServerId || stored.State != "stored" || stored.PayloadVersion != 1 || stored.BerthKey == Guid.Empty)
             return null;
 
         ReturnBerth? found = null;
@@ -226,8 +226,8 @@ public sealed partial class SectorPoiPersistenceSystem
     {
         attempt = null;
         var grid = Transform(berth).ParentUid;
-        if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !TryComp<StrategicOutpostComponent>(grid, out var site) ||
-            !CustodyAllowed(poi.PersistenceKey))
+        if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.ReadyToSave ||
+            !TryComp<StrategicOutpostComponent>(grid, out var site) || !CustodyAllowed(poi.PersistenceKey))
             return Task.FromResult<bool?>(false);
 
         if (berth.Comp.BerthKey == Guid.Empty)

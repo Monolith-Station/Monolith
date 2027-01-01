@@ -32,8 +32,9 @@ public sealed partial class SectorPoiPersistenceSystem
 {
     [Dependency] private DrydockSystem _loadingDock = default!;
 
-    private void ValidateLoading(SectorPoiPayload payload)
+    private void ValidateLoading(string key, SectorPoiPayload payload)
     {
+        var resets = 0;
         var ids = new HashSet<string>();
         foreach (var hull in payload.Hulls)
         {
@@ -43,23 +44,67 @@ public sealed partial class SectorPoiPersistenceSystem
                 continue;
             if (string.IsNullOrWhiteSpace(hull.Id) || hull.Personal && string.IsNullOrWhiteSpace(hull.OwnerCkey) ||
                 !_prototypes.HasIndex<VesselPrototype>(hull.Vessel) || hull.Hardpoints == null ||
-                !RestoreHardpoints(hull.Hardpoints).SequenceEqual(hull.Hardpoints) ||
-                !_loadingDock.ValidLoading(load, hull.Hardpoints))
+                !RestoreHardpoints(hull.Hardpoints).SequenceEqual(hull.Hardpoints))
                 throw new JsonException("Invalid stored hull contents.");
+            if (_loadingDock.ValidLoading(load, hull.Hardpoints))
+                continue;
+
+            var arms = load.Arms.Select(ResetArm).ToList();
+            var recovered = new HullLoading(arms, load.Engineering);
+            if (!_loadingDock.ValidLoading(recovered, hull.Hardpoints))
+                throw new JsonException("Invalid stored hull contents.");
+            hull.LoadingV1 = recovered;
         }
 
-        if (payload.LoadingStockV1 is not { } stock)
-            return;
-        var owners = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (stock.Company != null && !_loadingDock.ValidRack(stock.Company, payload.CompanyGuns) ||
-            payload.PersonalGuns.Keys.Any(key => !owners.Add(key)))
-            throw new JsonException("Invalid drydock stock.");
-        owners.Clear();
-        foreach (var (owner, rack) in stock.Personal)
+        if (payload.LoadingStockV1 is { } stock)
         {
-            if (string.IsNullOrWhiteSpace(owner) || !owners.Add(owner) || rack == null ||
-                !_loadingDock.ValidRack(rack, payload.PersonalGuns.GetValueOrDefault(owner) ?? new()))
-                throw new JsonException("Invalid personal drydock stock.");
+            var owners = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (payload.PersonalGuns.Keys.Any(owner => !owners.Add(owner)))
+                throw new JsonException("Invalid drydock stock.");
+            var company = stock.Company == null ? null : RecoverRack(stock.Company, payload.CompanyGuns);
+            Dictionary<string, LoadingRack>? personal = null;
+            owners.Clear();
+            foreach (var (owner, rack) in stock.Personal)
+            {
+                if (string.IsNullOrWhiteSpace(owner) || !owners.Add(owner) || rack == null)
+                    throw new JsonException("Invalid personal drydock stock.");
+                var recovered = RecoverRack(rack, payload.PersonalGuns.GetValueOrDefault(owner) ?? new());
+                if (!ReferenceEquals(recovered, rack))
+                    (personal ??= new(stock.Personal))[owner] = recovered;
+            }
+            if (!ReferenceEquals(company, stock.Company) || personal != null)
+                payload.LoadingStockV1 = new LoadingStock(company, personal ?? stock.Personal);
+        }
+
+        if (resets != 0)
+            Log.Warning($"POI '{key}': reset {resets} incompatible drydock armament entries to prototype ammo defaults.");
+
+        LoadItem ResetItem(LoadItem item)
+        {
+            var reset = _loadingDock.ResetInvalidPersistedArmItem(item);
+            if (!ReferenceEquals(item, reset))
+                resets++;
+            return reset;
+        }
+
+        ArmState ResetArm(ArmState arm)
+        {
+            if (arm?.Item is not { } item)
+                return arm!;
+
+            var reset = ResetItem(item);
+            return ReferenceEquals(item, reset) ? arm : arm with { Item = reset };
+        }
+
+        LoadingRack RecoverRack(LoadingRack rack, Dictionary<string, int> counts)
+        {
+            if (_loadingDock.ValidRack(rack, counts))
+                return rack;
+
+            var recovered = new LoadingRack(rack.Guns.Select(ResetItem).ToList(), rack.Ammo.Select(ResetItem).ToList(), rack.Supplies);
+            if (!_loadingDock.ValidRack(recovered, counts))
+                throw new JsonException("Invalid drydock stock.");
+            return recovered;
         }
     }
 

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Linq;
 using Content.Server._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._FarHorizons.Materials;
@@ -95,13 +94,13 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    internal MachineState CapturePoiReactor(EntityUid uid, Vector2i tile)
+    internal MachineState? CapturePoiReactor(EntityUid uid, Vector2i tile)
     {
-        var host = MetaData(uid).EntityPrototype ?? throw new InvalidDataException("Missing POI reactor prototype.");
+        if (MetaData(uid).EntityPrototype is not { } host)
+            return null;
+
         var state = new MachineState { Key = new LoadKey(EngineeringReactor, tile.X, tile.Y, host.ID, "0"), Present = true };
-        if (!CaptureEngineeringReactor(uid, state, includeStaged: false))
-            throw new InvalidDataException($"Couldn't save the reactor at {tile}.");
-        return state;
+        return CaptureEngineeringReactor(uid, state, includeStaged: false) ? state : null;
     }
 
     internal bool RestorePoiReactor(EntityUid uid, MachineState state)
@@ -167,7 +166,7 @@ public sealed partial class DrydockSystem
         var visited = new bool[state.Width, state.Height];
         foreach (var cell in state.Cells)
         {
-            if ((uint) cell.X >= state.Width || (uint) cell.Y >= state.Height || visited[cell.X, cell.Y])
+            if (cell == null || (uint) cell.X >= state.Width || (uint) cell.Y >= state.Height || visited[cell.X, cell.Y])
                 return false;
             visited[cell.X, cell.Y] = true;
             if (cell.Part is not { } saved)
