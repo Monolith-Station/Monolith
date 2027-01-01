@@ -169,7 +169,7 @@
 - type: entity
   parent: [ ClothingOuterArmorBPVestLight, BaseFactionGearTSFT1 ]
   id: ClothingOuterArmorBPVestMilitary
-  name: TSFMC QBZ-89 bulletproof vest
+  name: TSFMC QGF-89 bulletproof vest
   description: A modern TSFMC prototype aiming to improve upon the armour of the light bulletproof vest without sacrificing the manueovrability.
   components:
   - type: Sprite
@@ -190,7 +190,7 @@
   parent: [ BaseFactionGearSDRT1, ClothingOuterArmorBPVestMilitary ]
   id: ClothingOuterArmorBPVestMilitaryGreen
   name: SDR green bulletproof vest
-  description: A TSFMC QBZ-89 stolen by the Speyer Demokratische Republiik. Painted a tasteful green, in the colour of the Revolution.
+  description: A TSFMC QGF-89 stolen by the Speyer Demokratische Republiik. Painted a tasteful green, in the colour of the Revolution.
   components:
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier_green.rsi
@@ -201,7 +201,7 @@
   parent: ClothingOuterArmorBPVestMilitaryGreen
   id: ClothingOuterArmorBPVestMilitaryTan
   name: SDR tan bulletproof vest
-  description: A TSFMC QBZ-89 stolen by the Speyer Demokratische Republiik. Painted a tasteful tan, in the colour of the Revolution.
+  description: A TSFMC QGF-89 stolen by the Speyer Demokratische Republiik. Painted a tasteful tan, in the colour of the Revolution.
   components:
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier_tan.rsi

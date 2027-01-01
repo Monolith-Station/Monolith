@@ -46,6 +46,8 @@
         - type: VesselInfo
           description: "A rickety old station that has been cobbled together over many many cycles..."
         - type: DeleteNearbyDrones
+        - type: Company
+          companyName: SDR
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Freeport Camelot'
@@ -70,6 +72,86 @@
             #Mercenary: [0, -1]
           tags:
           - SDRCommand
+        - type: StationCargoBountyDatabase
+          availableBounties:
+          - SDRBountyArtifact
+          - SDRBountyBread
+          - SDRBountySoup
+          - SDRBountyPizza
+          - SDRBountyVodka
+          - SDRBountyCivilianMech
+          - SDRBountyPotato
+          - SDRBountyBiomass
+          - SDRBountyMilitaryMech
+          - SDRKevlarVest
+          - SDRVT7
+          - SDRBountyLaserGun
+        - type: StationDeadDrop
+          maxDeadDrops: 12
+        - type: TradeCrateDestination
+          destinationProto: CargoF
+
+# Non-SDR version
+- type: pointOfInterest
+  id: Camelot
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'Freeport Camelot'
+  minimumDistance: 0
+  maximumDistance: 1700
+  posX: 6500
+  posY: -6900
+  spawnGamePreset: [ MonoChimeraTsf, MonoChimeraPdv, MonoRogueTSF ]
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/camelot.yml
+  addComponents:
+  - type: IFF
+    color: "#ccaa55"
+  - type: WorldGenDistanceCarver
+    distanceThresholds:
+    # Dead zone
+    - maxDistance: 800
+      prob: 0.0
+    - maxDistance: 1500
+      prob: 0.3
+  - type: StationTransit
+
+- type: gameMap
+  id: Camelot
+  mapName: 'Freeport Camelot'
+  mapPath: /Maps/_Mono/POI/camelot.yml
+  minPlayers: 0
+  stations:
+    Camelot:
+      stationProto: RecordsFrontierOutpostCargo
+      gridComponents:
+        - type: DataMiningGrid
+        - type: VesselMusic
+          ambientMusicPrototype: CamelotMusic
+        - type: VesselInfo
+          description: "A rickety old station that has been cobbled together over many many cycles..."
+        - type: DeleteNearbyDrones
+        - type: GridModifier
+          modifications:
+          - NoSdr
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Freeport Camelot'
+        - type: ExtraStationInformation
+          icon: /Textures/_Mono/Interface/Misc/LateJoin/freeport.png
+          stationSubtext: 'frontier-lobby-camelot-subtext'
+          stationDescription: 'frontier-lobby-camelot-description-no-sdr'
+          lobbySortOrder: 4
+        - type: StationJobs
+          availableJobs:
+            VGCommander: [1, 1]
+            VGLieutenant: [2, 2]
+            VGInfanteer: [-1, -1]
+            Contractor: [-1, -1]
+            TsfCivilian: [ -1, -1 ]
+            #Pilot: [0, -1]
+            #Mercenary: [0, -1]
+          tags:
+          - ViperCommand
         - type: StationCargoBountyDatabase
           availableBounties:
           - SDRBountyArtifact

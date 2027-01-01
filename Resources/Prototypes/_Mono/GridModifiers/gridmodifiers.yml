@@ -296,3 +296,112 @@
         components:
         - Thruster
       replaceWith: MachineFrameDestroyed
+
+- type: gridModifier
+  id: NoSdr
+  modifiers:
+    - !type:GridModEntityReplace
+      comp: Lathe
+      data:
+      - chance: 1
+        toReplace: SDRLathe
+        replaceWith: MercenaryTechFab
+      - chance: 1
+        toReplace: SDRLatheImmmovable
+        replaceWith: MercenaryTechFab
+    - !type:GridModEntityReplace
+      comp: TechnologyDatabase
+      data:
+      - chance: 1
+        toReplace: ResearchAndDevelopmentServerSdr
+        replaceWith: ResearchAndDevelopmentServerViper
+    - !type:GridModEntityReplace
+      comp: VendingMachine
+      data:
+      - chance: 1
+        toReplace: VendingMachineSDR
+        replaceWith: VendingMachineAmmoPOIMercenary
+    - !type:GridModEntityReplace
+      comp: Door
+      data:
+      - chance: 1
+        toReplace: AirlockSDR
+        replaceWith: AirlockSecurity
+      - chance: 1
+        toReplace: AirlockSDRSecure
+        replaceWith: AirlockSecurity
+      - chance: 1
+        toReplace: AirlockSDRCommand
+        replaceWith: AirlockSecurity
+      - chance: 1
+        toReplace: AirlockSDRGlass
+        replaceWith: AirlockSecurityGlass
+      - chance: 1
+        toReplace: AirlockSDRSecureGlass
+        replaceWith: AirlockSecurityGlass
+      - chance: 1
+        toReplace: AirlockSDRCommandGlass
+        replaceWith: AirlockSecurityGlass
+      - chance: 1
+        toReplace: AirlockHatchSDR
+        replaceWith: AirlockHatchSyndicate
+      - chance: 1
+        toReplace: AirlockHatchSDRSecure
+        replaceWith: AirlockHatchSyndicate
+      - chance: 1
+        toReplace: AirlockHatchSDRCommand
+        replaceWith: AirlockHatchSyndicate
+      - chance: 1
+        toReplace: AirlockHeavySDRLocked
+        replaceWith: AirlockHeavySDR
+      - chance: 1
+        toReplace: AirlockHeavySDRSecureLocked
+        replaceWith: AirlockHeavySDR
+      - chance: 1
+        toReplace: AirlockHeavySDRCommandLocked
+        replaceWith: AirlockHeavySDR
+      - chance: 1
+        toReplace: HighSecSDRLocked
+        replaceWith: HighSecDoor
+      - chance: 1
+        toReplace: HighSecSDRSecureLocked
+        replaceWith: HighSecDoor
+      - chance: 1
+        toReplace: HighSecSDRCommandLocked
+        replaceWith: HighSecDoor
+      - chance: 1
+        toReplace: AirlockExternalSDRLocked
+        replaceWith: AirlockExternal
+      - chance: 1
+        toReplace: AirlockExternalGlassSDRLocked
+        replaceWith: AirlockExternalGlass
+      - chance: 1
+        toReplace: AirlockExternalShuttleSDRLocked
+        replaceWith: AirlockShuttleSyndicate
+      - chance: 1
+        toReplace: AirlockExternalGlassShuttleSDRLocked
+        replaceWith: AirlockGlassShuttleSyndicate
+      - chance: 1
+        toReplace: AirlockShuttleSDROutpostLocked
+        replaceWith: AirlockShuttleOutpost
+      - chance: 1
+        toReplace: AirlockGlassShuttleSDROutpostLocked
+        replaceWith: AirlockGlassShuttleOutpost
+    - !type:GridModEntityReplace
+      comp: EntityStorage
+      data:
+      - chance: 1
+        toReplace: SuitStorageSdr
+        replaceWith: SuitStorageBase
+      - chance: 1
+        toReplace: SuitStorageSdrL10
+        replaceWith: SuitStorageBase
+      - chance: 1
+        toReplace: SuitStoragePolitoffizier
+        replaceWith: SuitStorageBase
+      - chance: 1
+        toReplace: SuitStorageWallmountSdr
+        replaceWith: SuitStorageBase
+      - chance: 1
+        toReplace: SuitStorageWallmountSdrL10
+        replaceWith: SuitStorageBase

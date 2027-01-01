@@ -8,6 +8,12 @@ frontier-lobby-camelot-description = Freeport Camelot is the shared home of mult
    - [bold]Freeport Camelot runs on a [color=red]nuclear reactor which must be set up manually[/color] before it becomes operational.[/bold]
    - [bold]Additionally, the station's maintenance and abandoned areas contain several [color=red]shotgun traps and hostile fauna[/color].[/bold]
    For these reasons, it is not recommended for new players and those who choose to weather its difficulties are advised to pack a firearm to defend themselves with.
+frontier-lobby-camelot-description-no-sdr = Freeport Camelot is the shared home of multiple groups.
+   It is called home by the [bold]Viper Group[/bold].
+
+   - [bold]Freeport Camelot runs on a [color=red]nuclear reactor which must be set up manually[/color] before it becomes operational.[/bold]
+   - [bold]Additionally, the station's maintenance and abandoned areas contain several [color=red]shotgun traps and hostile fauna[/color].[/bold]
+   For these reasons, it is not recommended for new players and those who choose to weather its difficulties are advised to pack a firearm to defend themselves with.
 
 frontier-lobby-zvezda-subtext = A crumbling old habitat "operated" by vagrants.
 frontier-lobby-zvezda-description = Originally built as a potential civilian habitat by the SDR before their destruction, Zvezda finds itself half-abandoned and decaying.

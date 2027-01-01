@@ -144,6 +144,23 @@
     - NavalWeaponry
 
 - type: entity
+  id: ResearchAndDevelopmentServerViper
+  parent: ResearchAndDevelopmentServerSdr
+  name: VG R&D server
+  description: Contains the collective knowledge of the Viper Group in this sector.
+  components:
+  - type: TechnologyDatabase
+    supportedDisciplines:
+    - ViperGroup
+    - FactionUniversal
+    - Industrial
+    - Arsenal
+    - Experimental
+    - CivilianServices
+    - MechaEngineering
+    - NavalWeaponry
+
+- type: entity
   id: ResearchAndDevelopmentServerMMC
   parent: BaseRdServerFaction
   name: MMC R&D server
