@@ -29434,3 +29434,12 @@ Entries:
   id: 3105
   time: '2027-01-01T14:13:17.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5405
+- author: tonotom1
+  changes:
+    - type: Tweak
+      message: >-
+        HealthScaleEffect chems (Adv cryochems) now properly calculate limb
+        damage
+  id: 3106
+  time: '2027-01-01T14:13:39.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5407
