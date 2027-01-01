@@ -1,4 +1,5 @@
 using Content.Client.UserInterface.Controls;
+using Content.Shared._Mono.SafetyDepositBox; // Mono
 using Content.Shared._WF.SafetyDepositBox.BUI;
 using Content.Shared._WF.SafetyDepositBox.Events;
 using Robust.Client.UserInterface;
@@ -28,6 +29,7 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
         _window.OnPurchasePressed += OnPurchasePressed;
         _window.OnDepositPressed += OnDepositPressed;
         _window.OnWithdrawPressed += OnWithdrawPressed;
+        _window.OnRecoverPressed += OnRecoverPressed; // Mono
         _window.OnReclaimPressed += OnReclaimPressed;
         // Mono
         if (_state != null)
@@ -51,6 +53,12 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new SafetyDepositWithdrawMessage(boxId));
     }
 
+    // Mono
+    private void OnRecoverPressed(Guid boxId, Guid token)
+    {
+        SendMessage(new SafetyDepositRecoverMessage(boxId, token));
+    }
+
     private void OnReclaimPressed(Guid boxId)
     {
         SendMessage(new SafetyDepositReclaimMessage(boxId));
@@ -60,6 +68,15 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
+        // Mono Start
+        if (message is SafetyDepositRecoveryOfferedMessage offer)
+        {
+            _window?.OfferRecovery(offer.BoxId, offer.Token);
+            if (_state != null)
+                _window?.UpdateState(_state);
+            return;
+        }
+        // Mono End
         if (message is not SafetyDepositConsoleState state)
             return;
 

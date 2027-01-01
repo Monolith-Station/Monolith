@@ -2,7 +2,10 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Database;
+using Content.Server._Mono.SafetyDepositBox;
+using Content.Shared._Mono.SafetyDepositBox;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WF.SafetyDepositBox.BUI;
 using Content.Shared._WF.SafetyDepositBox.Components;
 using Content.Shared._WF.SafetyDepositBox.Events;
 using Content.Shared.Database;
@@ -18,6 +21,9 @@ public sealed partial class SafetyDepositBoxSystem
 {
     [Dependency] private MetaDataSystem _metadata = default!;
     private HashSet<EntityUid> _purchasing = new();
+    private Dictionary<(EntityUid Console, EntityUid Player), RecoveryOffer> _recoveryOffers = new();
+
+    private sealed record RecoveryOffer(Viewer Viewer, Guid BoxId, Guid Token, HashSet<int> ItemIds);
 
     private async void OnPurchase(EntityUid uid, SafetyDepositConsoleComponent component, SafetyDepositPurchaseMessage args)
     {
@@ -140,7 +146,8 @@ public sealed partial class SafetyDepositBoxSystem
         // Check if there's a box in the slot
         if (component.BoxSlot.Item is not { } box || !IsLive(box) ||
             !TryComp<SafetyDepositBoxComponent>(box, out var info) || info.BoxId != args.BoxId ||
-            !TryComp<StorageComponent>(box, out var storage) || !TryPrototype(box, out var prototype))
+            !TryComp<StorageComponent>(box, out var storage) || !TryComp<SafetyDepositFilterComponent>(box, out var filter) ||
+            !TryPrototype(box, out var prototype))
         {
             Notify(viewer, "safety-deposit-invalid-box");
             return;
@@ -160,6 +167,7 @@ public sealed partial class SafetyDepositBoxSystem
 
         var fallback = Transform(uid).Coordinates;
         var saved = false;
+        string? rejected = null;
         try
         {
             // Serialize each item in the box - store prototype + component data
@@ -167,8 +175,12 @@ public sealed partial class SafetyDepositBoxSystem
             foreach (var item in storage.Container.ContainedEntities)
             {
                 using var writer = new StringWriter();
-                if (!IsLive(item) || !_loader.TrySaveEntity(item, writer) || writer.GetStringBuilder().Length == 0)
+                if (!TrySaveDepositItem(filter, item, writer, out var restricted) || writer.GetStringBuilder().Length == 0)
+                {
+                    if (restricted && IsLive(item))
+                        rejected = Name(item);
                     return;
+                }
                 data.Add(writer.ToString());
             }
 
@@ -204,7 +216,10 @@ public sealed partial class SafetyDepositBoxSystem
                 if (IsLive(box) && !Transform(box).ParentUid.IsValid())
                     ReturnBox(viewer, box, fallback);
                 _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{viewer.Session:actor} failed to deposit safety deposit box {id}");
-                Notify(viewer, component.BoxSlot.Item == box ? "safety-deposit-save-failed" : "safety-deposit-returned");
+                if (rejected != null)
+                    Notify(viewer, "safety-deposit-restricted", false, ("item", rejected));
+                else
+                    Notify(viewer, component.BoxSlot.Item == box ? "safety-deposit-save-failed" : "safety-deposit-returned");
             }
             if (IsCurrent(viewer))
                 UpdateUI(uid, component, viewer.Player);
@@ -214,7 +229,22 @@ public sealed partial class SafetyDepositBoxSystem
     private void OnWithdraw(EntityUid uid, SafetyDepositConsoleComponent component, SafetyDepositWithdrawMessage args)
     {
         if (TryViewer(uid, component, args.Actor, out var viewer))
+        {
+            _recoveryOffers.Remove((uid, args.Actor));
             _ = WithdrawBoxAsync(viewer, args.BoxId, false);
+        }
+    }
+
+    private void OnRecover(EntityUid uid, SafetyDepositConsoleComponent component, SafetyDepositRecoverMessage args)
+    {
+        var key = (uid, args.Actor);
+        if (!TryViewer(uid, component, args.Actor, out var viewer) ||
+            !_recoveryOffers.TryGetValue(key, out var offer) || offer.Viewer != viewer ||
+            offer.BoxId != args.BoxId || offer.Token != args.Token || _pendingBoxes.Contains(args.BoxId))
+            return;
+
+        _recoveryOffers.Remove(key);
+        _ = WithdrawBoxAsync(viewer, args.BoxId, false, offer);
     }
 
     private void OnReclaim(EntityUid uid, SafetyDepositConsoleComponent component, SafetyDepositReclaimMessage args)
@@ -223,7 +253,7 @@ public sealed partial class SafetyDepositBoxSystem
             _ = WithdrawBoxAsync(viewer, args.BoxId, true);
     }
 
-    private async Task WithdrawBoxAsync(Viewer viewer, Guid boxId, bool reclaim)
+    private async Task WithdrawBoxAsync(Viewer viewer, Guid boxId, bool reclaim, RecoveryOffer? recovery = null)
     {
         if (!_pendingBoxes.Add(boxId))
             return; // already being processed
@@ -233,6 +263,9 @@ public sealed partial class SafetyDepositBoxSystem
         var id = reclaim ? Guid.NewGuid() : boxId;
         var outcome = "rejected";
         var fallback = Transform(viewer.Console).Coordinates;
+        var overflow = new List<EntityUid>();
+        var overflowCount = 0;
+        var skipped = 0;
         try
         {
             // Get box from database
@@ -254,6 +287,12 @@ public sealed partial class SafetyDepositBoxSystem
                 return;
             }
 
+            if (recovery != null && !recovery.ItemIds.SetEquals(box.Items.Select(item => item.Id)))
+            {
+                Notify(viewer, "safety-deposit-unavailable");
+                return;
+            }
+
             staged = Spawn(box.ProtoId);
             // Use current character name instead of stored name in case they changed it
             SetOwner(staged.Value, viewer, id, Name(viewer.Player));
@@ -261,38 +300,53 @@ public sealed partial class SafetyDepositBoxSystem
             if (!string.IsNullOrEmpty(box.Nickname))
                 _label.Label(staged.Value, box.Nickname);
 
-            if (!RestoreItems(staged.Value, box.Items))
+            if (!RestoreItems(staged.Value, box, recovery != null, overflow, out skipped))
             {
                 outcome = "restore failed";
+                if (!reclaim && recovery == null && IsCurrent(viewer) && HasComp<StorageComponent>(staged.Value))
+                {
+                    var offer = new RecoveryOffer(viewer, boxId, Guid.NewGuid(), box.Items.Select(item => item.Id).ToHashSet());
+                    _recoveryOffers[(viewer.Console, viewer.Player)] = offer;
+                    _uiSystem.ServerSendUiMessage(viewer.Console, SafetyDepositConsoleUiKey.Key,
+                        new SafetyDepositRecoveryOfferedMessage(boxId, offer.Token), viewer.Player);
+                }
                 Notify(viewer, "safety-deposit-restore-failed");
                 return;
             }
 
+            overflowCount = overflow.Count;
+            foreach (var item in overflow)
+                Freeze(item);
             Freeze(staged.Value);
-            if (!IsCurrent(viewer) || !IsLive(staged.Value) ||
+            if (!CanDeliverWithdrawal(viewer, staged.Value, overflow) ||
                 !await _dbManager.TryWithdrawSafetyDepositBox(box, viewer.RoundId, reclaim ? id : null))
             {
                 Notify(viewer, "safety-deposit-unavailable");
                 return;
             }
 
-            issued = true;
-            if (!IsCurrent(viewer) || !IsLive(staged.Value))
+            if (!CanDeliverWithdrawal(viewer, staged.Value, overflow))
             {
-                outcome = "delivery interrupted";
-                var data = box.Items.Select(item => item.EntityData).ToList();
-                if (await _dbManager.DepositSafetyDepositBoxItems(id, box.OwnerUserId, box.CharacterIndex,
-                        box.ProtoId, viewer.RoundId, data, box.Nickname))
-                {
-                    issued = false;
-                    outcome = "returned to storage";
-                }
+                outcome = await RestoreInterruptedWithdrawal(box, id, viewer.RoundId)
+                    ? "returned to storage" : "storage changed during rollback";
+                Notify(viewer, "safety-deposit-unavailable");
                 return;
             }
 
+            issued = true;
             Deliver(staged.Value, viewer.Player);
-            outcome = "issued";
-            Notify(viewer, reclaim ? "safety-deposit-reclaimed" : "safety-deposit-retrieved", true);
+            if (recovery == null)
+            {
+                outcome = "issued";
+                Notify(viewer, reclaim ? "safety-deposit-reclaimed" : "safety-deposit-retrieved", true);
+            }
+            else
+            {
+                outcome = "recovered";
+                DropOverflow(overflow, _transform.GetMoverCoordinates(viewer.Player));
+                overflow.Clear();
+                Notify(viewer, "safety-deposit-recovered", true, ("dropped", overflowCount), ("skipped", skipped));
+            }
         }
         catch (Exception ex)
         {
@@ -304,14 +358,83 @@ public sealed partial class SafetyDepositBoxSystem
         {
             _pendingBoxes.Remove(boxId);
             if (!issued)
+            {
                 Del(staged);
-            else if (staged is { } box && IsLive(box) && !Transform(box).ParentUid.IsValid())
-                ReturnBox(viewer, box, fallback);
+                foreach (var item in overflow)
+                    Del(item);
+            }
+            else
+            {
+                if (overflow.Count > 0)
+                {
+                    var at = IsLive(viewer.Console) && Transform(viewer.Console).MapUid != null
+                        ? _transform.GetMoverCoordinates(viewer.Console)
+                        : fallback;
+                    DropOverflow(overflow, at);
+                }
 
-            _adminLogger.Add(LogType.Action, LogImpact.Medium,
-                $"{viewer.Session:actor} safety deposit {(reclaim ? "reclaim" : "withdrawal")} {boxId} as {id}: {outcome}");
+                if (staged is { } box && IsLive(box) && !Transform(box).ParentUid.IsValid())
+                    ReturnBox(viewer, box, fallback);
+            }
+
+            var action = reclaim ? "reclaim" : recovery != null ? "recovery" : "withdrawal";
+            var details = issued && recovery != null ? $" ({overflowCount} overflow, {skipped} unloadable)" : string.Empty;
+            _adminLogger.Add(LogType.Action, issued && skipped > 0 ? LogImpact.High : LogImpact.Medium,
+                $"{viewer.Session:actor} safety deposit {action} {boxId} as {id}: {outcome}{details}");
             if (IsCurrent(viewer))
                 UpdateUI(viewer.Console, viewer.Component, viewer.Player);
+        }
+    }
+
+    private async Task<bool> RestoreInterruptedWithdrawal(WayfarerSafetyDepositBox snapshot, Guid id, int roundId)
+    {
+        var data = snapshot.Items.Select(item => item.EntityData).ToList();
+        var delay = 1;
+        while (true)
+        {
+            try
+            {
+                if (await _dbManager.DepositSafetyDepositBoxItems(id, snapshot.OwnerUserId, snapshot.CharacterIndex,
+                        snapshot.ProtoId, roundId, data, snapshot.Nickname))
+                    return true;
+
+                var current = await _dbManager.GetSafetyDepositBox(id);
+                if (current != null && current.Id == snapshot.Id && current.LastWithdrawn == null &&
+                    current.Items.Select(item => item.EntityData).Order().SequenceEqual(data.Order()))
+                    return true;
+
+                Log.Error($"Safety deposit box {id} changed during rollback. Refusing to overwrite it.");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Couldn't restore safety deposit box {id}. Retrying in {delay}s: {ex}");
+                await Robust.Shared.Timing.Timer.Delay(TimeSpan.FromSeconds(delay));
+                delay = Math.Min(delay * 2, 60);
+            }
+        }
+    }
+
+    private bool CanDeliverWithdrawal(Viewer viewer, EntityUid box, List<EntityUid> overflow)
+    {
+        return IsCurrent(viewer) && IsLive(box) && Transform(viewer.Player).MapUid != null && overflow.TrueForAll(IsLive);
+    }
+
+    private void DropOverflow(List<EntityUid> overflow, EntityCoordinates at)
+    {
+        foreach (var item in overflow)
+        {
+            if (!IsLive(item) || Transform(item).ParentUid.IsValid())
+                continue;
+
+            if (!IsLive(at.EntityId) || Transform(at.EntityId).MapUid == null)
+            {
+                Log.Error($"No drop location for recovered safety deposit item {ToPrettyString(item)}.");
+                continue;
+            }
+
+            _transform.SetCoordinates(item, at);
+            _transform.SetLocalRotation(item, Angle.Zero);
         }
     }
 

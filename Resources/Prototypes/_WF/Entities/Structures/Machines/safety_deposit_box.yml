@@ -12,36 +12,50 @@
         base:
           True: { state: icon-open }
           False: { state: icon }
-  - type: Storage
-    blacklist:
+  # Mono Start
+  - type: SafetyDepositFilter
+    maxDepth: 6
+    maxEntities: 128
+    maxPayoutPerTile: 2.5
+    reagents:
+    - Letoferol
+    - NaturalLetoferol
+    - ProtoLetoferol
+    - Vestine
+    - Stimulants
+    - Ichor
+    - Romerol
+    reagentEffects:
+    - CauseZombieInfection
+    restricted:
       components:
       - IdCard # Fuckery, abusable
+      - Access
+      - ShuttleDeed
+      - WreckDeed
       - Currency # Balance
-      - Store # Balance
+      - Uplink
+      - RingerUplink
       - EncryptionKey # Balance
-      - Headset # Ditto
-      - SubdermalImplant # Mono - Prevent recursion
+      - RadioImplant
       - Storage # Prevent recursion
+      - EntityStorage
       - SafetyDepositBox # Prevent recursion
+      - MobState
+      - MindContainer
       - ShipyardVoucher # Mfw 6 T4 vouchers in one box
-      - SecretStash # WL bypass
-      - Implanter # WL bypass
+      - NFShipyardVoucher
       - OverwatchConsole # Requested by staff
       - GhostRoleMobSpawner # Reinforcement radios
       - DoorRemote # Requested by staff
-      - SolutionContainerManager # Requested by staff + lets you do crazy crazy shit that shouldn't be allowed gameplay wise (such as storing 6ku of letoferol)
       - NukeDisk # Might be abusable in some way, who knows.
-      - Contraband # items exchangeable for FMC or DC. this also includes a large portion of faction gear which shouldn't be persistent for balance reasons
       - ThiefUndeterminedBackpack # no stashing an entire fucking judge/overseer modsuit or spasaka/TARKHAN/MARSOC kit
-      - AccessOverrider # Access configs can bypass the ID card storage.
-      - Pda # Mono - See above
-      - Pill # Bypasses reagent storage
       - MachineBoard # lets you lockbox TSF servers and shit :face_holding_back_tears:
       - Flatpack # ditto
-      - ContainerContainer # WL bypass.
       tags:
       - Unstashable
       - SafetyDepositBlacklist
+  # Mono End
   - type: SafetyDepositBox
   - type: Appearance
   - type: Tag
