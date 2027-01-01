@@ -11,7 +11,8 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
-    private async Task<bool> GenerateLevels(WarehousePlan.Storeys decks, WarehouseDunGen style)
+    private async Task<bool> GenerateLevels(WarehousePlan.Storeys decks, WarehouseDunGen style,
+        SharedDistrictDunGen shared, Random lootRandom)
     {
         var random = new Random(_seed);
         var caves = new Random(_seed);
@@ -98,7 +99,10 @@ public sealed partial class DungeonJob
             var grid = _entManager.GetComponent<MapGridComponent>(map);
             foreach (var (tile, prototype, angle) in Floor(depth).Objects)
             {
-                _entManager.SpawnAttachedTo(prototype, _maps.GridTileToLocal(map, grid, tile), rotation: angle);
+                var coords = _maps.GridTileToLocal(map, grid, tile);
+                var entity = _entManager.SpawnAttachedTo(prototype, coords, rotation: angle);
+                if (shared.Stock.TryGetValue(prototype, out var table))
+                    StockDistrictFixture(table, lootRandom, entity, coords);
                 await SuspendDungeon();
                 if (!ValidateResume() || grid.Deleted)
                     return false;

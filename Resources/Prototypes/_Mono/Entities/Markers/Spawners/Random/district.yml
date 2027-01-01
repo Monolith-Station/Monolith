@@ -46,7 +46,9 @@
     state: green
   - type: RandomSpawner
     offset: 0.08
-    prototypes: [ BoxCardboard, BoxCardboard, BoxFolderWhite, BoxFolderYellow, BoxFolderRed ]
+    prototypes: [ BoxLatexGloves, BoxMouthSwab, BoxSyringe, BoxVial, SpawnDungeonLootPowerCell, SpawnDungeonLootSpesos, SpawnDungeonLootMaterialsBasicFull ]
+    rarePrototypes: [ BriefcaseBrownFilled, SpawnDungeonLootToolsAdvancedEngineering, SpawnDungeonLootMaterialsValuableFull ]
+    rareChance: 0.08
     chance: 1
 
 - type: entity
