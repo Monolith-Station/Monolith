@@ -275,7 +275,8 @@ public sealed partial class ExpeditionSquadSystem
             else
             {
                 var enemies = listener.HostileFactions;
-                if (!enemies.Overlaps(source.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, source)))
+                if (!enemies.Overlaps(source.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, source)) ||
+                    _factions.IsIgnored(uid, actor))
                     continue;
             }
 

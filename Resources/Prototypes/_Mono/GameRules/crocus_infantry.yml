@@ -1,0 +1,56 @@
+- type: entity
+  id: MobCrocusTsfRifleman
+  parent: MobExpeditionTsfRifleman
+  suffix: Crocus, TSF
+  components:
+  - type: CrocusInfantry
+    tsf: true
+
+- type: entity
+  id: MobCrocusTsfSuppressor
+  parent: MobExpeditionTsfSuppressor
+  suffix: Crocus, TSF
+  components:
+  - type: CrocusInfantry
+    tsf: true
+
+- type: entity
+  id: MobCrocusPdvRifleman
+  parent: MobExpeditionPdvRifleman
+  suffix: Crocus, PDV
+  components:
+  - type: CrocusInfantry
+
+- type: entity
+  id: MobCrocusPdvSuppressor
+  parent: MobExpeditionPdvSuppressor
+  suffix: Crocus, PDV
+  components:
+  - type: CrocusInfantry
+
+- type: entity
+  id: SpawnCrocusTsf
+  parent: SpawnExpeditionTsf
+  suffix: Crocus
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobCrocusTsfRifleman, MobCrocusTsfRifleman, MobCrocusTsfRifleman, MobCrocusTsfSuppressor ]
+    roam: &approach
+      radius: 14
+      legRange: 14
+      minProgress: 4
+      nodes: 240
+      attempts: 3
+      stairInterval: 45
+      stairRange: 5
+      stairChance: 1
+      floorVisit: 18
+
+- type: entity
+  id: SpawnCrocusPdv
+  parent: SpawnExpeditionPdv
+  suffix: Crocus
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobCrocusPdvRifleman, MobCrocusPdvRifleman, MobCrocusPdvRifleman, MobCrocusPdvSuppressor ]
+    roam: *approach

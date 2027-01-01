@@ -383,7 +383,7 @@ public sealed partial class ExpeditionSquadSystem
             if (HasComp<ActiveTimerTriggerComponent>(other) && point.InRange(_transform.GetMapCoordinates(other), clearance))
                 return false;
             if (other == uid || !HasComp<NpcFactionMemberComponent>(other) || _mobs.IsDead(other) ||
-                !_factions.IsEntityFriendly(uid, other))
+                !_factions.IsEntityFriendly(uid, other) && !_factions.IsIgnored(uid, other))
                 continue;
             if (point.InRange(_transform.GetMapCoordinates(other), clearance))
                 return false;

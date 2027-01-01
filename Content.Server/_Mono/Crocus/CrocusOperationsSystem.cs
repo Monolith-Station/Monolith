@@ -11,6 +11,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.RoundEnd;
 using Content.Server.Thief.Components;
 using Content.Shared._Mono.Crocus;
+using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
@@ -54,6 +55,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         SubscribeLocalEvent<CrocusTargetComponent, InteractUsingEvent>(OnDeliver);
         SubscribeLocalEvent<CrocusTargetComponent, CrocusRelayEvent>(OnCapture);
         InitializeTacticalMaps();
+        SubscribeLocalEvent<CrocusInfantryComponent, DamageChangedEvent>(OnInfantryHit);
     }
 
     private void OnStarted(RoundStartedEvent args)
@@ -182,6 +184,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
 
             var target = SpawnAtPosition(ops.Relay, new EntityCoordinates(map.Owner, ops.Site.Position));
             ops.Target = target;
+            RedirectSquads(ops);
             Comp<CrocusTargetComponent>(target).Rule = uid;
             var pointers = EntityQueryEnumerator<CrocusRelayTrackerComponent, PinpointerComponent>();
             while (pointers.MoveNext(out var pointer, out _, out var comp))
@@ -329,8 +332,16 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     protected override void ActiveTick(EntityUid uid, CrocusOperationsComponent ops, GameRuleComponent rule, float frameTime)
     {
         var now = Timing.CurTime;
-        if ((ops.NextCheck > now && ops.Deadline > now && ops.EvacuationAt > now) ||
-            ops.Deadline == default || GameTicker.RunLevel != GameRunLevel.InRound)
+        if (ops.Deadline == default || GameTicker.RunLevel != GameRunLevel.InRound)
+            return;
+
+        if (now >= ops.NextWave && ops.Target != null && now < ops.Deadline)
+        {
+            ops.NextWave = now + ops.WaveInterval;
+            Reinforce(uid, ops);
+        }
+
+        if (ops.NextCheck > now && ops.Deadline > now && ops.EvacuationAt > now)
             return;
 
         if (now >= ops.EvacuationAt)

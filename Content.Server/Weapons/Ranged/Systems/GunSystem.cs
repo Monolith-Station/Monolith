@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Crocus; // Mono
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Server.Cargo.Systems;
@@ -219,6 +220,8 @@ public sealed partial class GunSystem : SharedGunSystem
         {
             var fired = new ArmorGunFiredEvent();
             RaiseLocalEvent(firingUser, ref fired);
+            if (TryComp<CrocusDockworkerComponent>(firingUser, out var worker))
+                EntityManager.System<CrocusOperationsSystem>().DockworkerShot((firingUser, worker), fromMap, mapDirection);
         }
         // Mono End
 

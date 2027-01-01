@@ -19,6 +19,8 @@ public sealed partial class CrocusOperationsSystem
             args.JobId != _prototypes.Index(civilians.Site).Job.Id))
             return;
 
+        if (!infantry)
+            RegisterDockworker(uid, args.Mob);
         EnsureComp<CrocusObjectivesComponent>(args.Mob);
         if (infantry && ops.Target != null)
             ChatManager.DispatchServerMessage(args.Player, Orders(uid, ops));
