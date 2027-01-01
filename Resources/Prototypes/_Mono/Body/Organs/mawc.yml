@@ -1,0 +1,9 @@
+- type: entity
+  parent: OrganMMCShirase
+  id: OrganMAWCNeuroglia
+  name: M-EC AR-I "Neuroglia"
+  description: A spinally mounted neural augment placed on the neck, near the base of the neck and the back of the skull. It provides the user with an AR system that is assisted via an external vision device, usually a Cataract.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/neuroglia.rsi
+    state: icon

@@ -1,0 +1,9 @@
+- type: entity
+  parent: BaseAutosurgeon
+  id: AutosurgeonMAWCNeuroglia
+  name: MAWC autosurgeon (M-EC AR-I Neuroglia)
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Head
+    targetOrgan: neural
+    newPartProto: OrganMAWCNeuroglia
