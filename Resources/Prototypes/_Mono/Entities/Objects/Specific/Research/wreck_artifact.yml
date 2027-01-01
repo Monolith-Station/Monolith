@@ -1,0 +1,50 @@
+- type: entity
+  parent: SimpleXenoArtifactItem
+  id: WreckSurveyArtifact
+  name: conductive artifact
+  description: The two contacts on the surface measure the conductivity of anything pressed against them.
+  components:
+  - type: WreckSurveyArtifact
+  - type: XenoArtifact
+    nodeCount: { min: 3, max: 4 }
+    priceMultiplier: 0
+    nodesPerSegmentLayer: { min: 1, max: 2 }
+    triggerWeights: WreckConductivityTriggers
+
+- type: weightedRandomXenoArchTrigger
+  id: WreckConductivityTriggers
+  weights:
+    WreckInsulator: 1
+    WreckPoorConductor: 1
+    WreckMixedConductor: 1
+    WreckConductor: 1
+
+- type: xenoArchTrigger
+  id: WreckInsulator
+  tip: wreck-artifact-insulator
+  components:
+  - type: XATConductivity
+    max: 2.5
+
+- type: xenoArchTrigger
+  id: WreckPoorConductor
+  tip: wreck-artifact-poor-conductor
+  components:
+  - type: XATConductivity
+    min: 2.5
+    max: 3.25
+
+- type: xenoArchTrigger
+  id: WreckMixedConductor
+  tip: wreck-artifact-mixed-conductor
+  components:
+  - type: XATConductivity
+    min: 3.25
+    max: 4.5
+
+- type: xenoArchTrigger
+  id: WreckConductor
+  tip: wreck-artifact-conductor
+  components:
+  - type: XATConductivity
+    min: 4.5

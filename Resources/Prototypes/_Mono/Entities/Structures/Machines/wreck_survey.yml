@@ -1,0 +1,156 @@
+- type: entity
+  parent: BaseStructure
+  id: WreckSurveyTerminal
+  name: wreck survey terminal
+  description: Lists wreck survey contracts and pays for recovered logs.
+  components:
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: computer
+    - state: generic_keyboard
+    - state: telesci
+      shader: unshaded
+    - state: telesci_key
+      shader: unshaded
+  - type: WreckSurveyTerminal
+  - type: ActivatableUI
+    key: enum.WreckSurveyUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.WreckSurveyUiKey.Key:
+        type: WreckSurveyBoundUserInterface
+  - type: EmitSoundOnUIOpen
+    sound:
+      collection: Keyboard
+
+- type: entity
+  id: WreckSurveyRecorder
+  name: flight recorder
+  description: A crash-proof drive with a socket for emergency power.
+  save: false
+  abstract: true
+  components:
+  - type: PoiTransient
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Machines/server.rsi
+    layers:
+    - state: server
+    - state: variant-crew
+    - state: server-off
+      shader: unshaded
+  - type: PointLight
+    color: "#ffa749"
+    radius: 2
+    energy: 1.25
+    castShadows: false
+  - type: WreckSurveyRecorder
+
+- type: entity
+  parent: WreckSurveyRecorder
+  id: WreckFlightRecorder
+  components:
+  - type: Damageable
+    damageContainer: Inorganic
+    damage:
+      types:
+        Blunt: 25
+  - type: Repairable
+    qualities: [Screwing]
+    doAfterDelay: 4
+  - type: WreckSurveyRecorder
+    charge: 100
+
+- type: entity
+  parent: WreckSurveyRecorder
+  id: WreckAnomalyRecorder
+  name: anomaly recorder
+  description: Records particle tests from a handheld anomaly scanner.
+  components:
+  - type: Sprite
+    layers:
+    - state: server
+    - state: variant-research
+    - state: server-on
+      shader: unshaded
+
+- type: entity
+  id: WreckSurveySource
+  name: pulsing anomaly
+  save: false
+  components:
+  - type: PoiTransient
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Appearance
+  - type: AnimationPlayer
+  - type: Physics
+    bodyType: Static
+    bodyStatus: InAir
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        layer: [Opaque]
+  - type: WreckSurveySource
+    scanLifetime: 120
+  - type: Anomaly
+    currentBehavior: Balanced
+    initialStabilityRange: [0.30, 0.47]
+    initialSeverityRange: [0.10, 0.35]
+    growthThreshold: 0.5
+    minContituty: 0
+    maxContituty: 0
+    pulseStabilityVariation: 0, 0
+    minPointsPerSecond: 0
+    maxPointsPerSecond: 0
+    minPulseLength: 12
+    maxPulseLength: 18
+    offset: 0, 0.15
+  - type: Sprite
+    sprite: Structures/Specific/anomaly.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: anom4
+      map: ["enum.AnomalyVisualLayers.Base"]
+    - state: anom4-pulse
+      map: ["enum.AnomalyVisualLayers.Animated"]
+      visible: false
+  - type: PointLight
+    color: "#00ccff"
+    radius: 3
+    energy: 2
+    castShadows: false
+
+- type: entity
+  parent: BaseItem
+  id: WreckSurveyRecord
+  name: recovered log
+  description: A sealed data disk from a wreck's recorder.
+  save: false
+  components:
+  - type: PoiTransient
+  - type: WreckSurveyRecord
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    layers:
+    - state: datadisk_base
+      color: "#ffab45"
+    - state: datadisk_label
+    - state: datadisk_encrypted
+      shader: unshaded
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [Unstashable, SafetyDepositBlacklist]
+  - type: StaticPrice
+    price: 0
