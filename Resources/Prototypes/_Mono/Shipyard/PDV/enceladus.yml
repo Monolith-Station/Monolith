@@ -1,0 +1,43 @@
+- type: vessel
+  id: Enceladus
+  parent: BaseVesselIFFDisabled
+  name: HSS Enceladus
+  description: A prototype ship quickly cobbled together as a counter to the Luda, what it might lack in strike potential well makes up for its secondary missile armament and sheer utility.
+  limit: 1
+  hyperwarLimit: 2
+  hyperwarTimelock: 3600
+  price: 680000
+  category: Large
+  purchasable: false # voucher only - T4
+  group: BlackMarket
+  shuttlePath: /SharedMaps/_Mono/Shuttles/PDV/enceladus.yml
+  guidebookPage: Null
+  class:
+  - AntiShipMissileCarrier
+  - MechCarrier
+  - EarlyWarning
+  - Frigate
+  engine:
+  - AME
+
+- type: gameMap
+  id: Enceladus
+  mapName: 'PDV Enceladus'
+  mapPath: /SharedMaps/_Mono/Shuttles/PDV/enceladus.yml
+  minPlayers: 0
+  stations:
+    Enceladus:
+      stationProto: StandardFrontierSecurityVessel
+      gridComponents:
+      - type: VesselInfo
+        description: "A low electronic buzz and an orchestra of maintenance tones can constantly be heard."
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Enceladus PDV{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+            Pirate: [ 0, 0 ]
+            PdvBorg: [ 0, 0 ]

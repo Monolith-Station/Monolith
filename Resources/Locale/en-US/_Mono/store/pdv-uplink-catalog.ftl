@@ -416,8 +416,8 @@ uplink-pdv-t1-layak-voucher-desc = A small card that contains the data for the p
 uplink-pdv-t2-europa-voucher-name = PDV Europa LPC [T2]
 uplink-pdv-t2-europa-voucher-desc = A small card that contains the data for the procurement of a Europa-class cruiser from the flagship's reserves.
 
-uplink-pdv-t2-ganymede-voucher-name = PDV Ganymede LPC [T2]
-uplink-pdv-t2-ganymede-voucher-desc = A small card that contains the data for the procurement of a Ganymede-class "frigate" from the flagship's reserves.
+uplink-pdv-t3-ganymede-voucher-name = PDV Ganymede LPC [T3]
+uplink-pdv-t3-ganymede-voucher-desc = A small card that contains the data for the procurement of a Ganymede-class heavy "corvette" from the flagship's reserves.
 
 uplink-pdv-t2-vulture-voucher-name = PDV Vulture LPC [T2]
 uplink-pdv-t2-vulture-voucher-desc = A small card that contains the data for the procurement of a Vulture-class mining rig from the flagship's reserves.
@@ -436,6 +436,9 @@ uplink-pdv-t3-kortik-voucher-desc = A small card that contains the data for the 
 
 uplink-pdv-t4-saturn-voucher-name = PDV Saturn LPC [T4]
 uplink-pdv-t4-saturn-voucher-desc = A small card that authorizes the procurement of the Saturn.
+
+uplink-pdv-t4-enceladus-voucher-name = PDV Enceladus LPC [T4]
+uplink-pdv-t4-enceladus-voucher-desc = A small card that authorizes the procurement of the Enceladus.
 
 uplink-HardBomb-PDV-name = PDV "Adam" Bunker Buster
 uplink-HardBomb-PDV-desc = A high-power explosive device.

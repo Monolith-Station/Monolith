@@ -1869,12 +1869,42 @@
       - FactionStaticUplinkPdv
 
 - type: listing
+  id: UplinkPirateT3VoucherGanymede
+  name:  uplink-pdv-t3-ganymede-voucher-name
+  description: uplink-pdv-t3-ganymede-voucher-desc
+  productEntity: ShipVoucherGanymedeT3
+  cost:
+    Doubloon: 400 # 250 off due to being a direct purchase as well as having a massive weakpoint on the entire left side, if its too cheap, bring it up to 450-500 DC
+  categories:
+  - UplinkPdvVouchers
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - FactionStaticUplinkPdv
+
+- type: listing
   id: UplinkPirateT4VoucherSaturn
   name:  uplink-pdv-t4-saturn-voucher-name
   description: uplink-pdv-t4-saturn-voucher-desc
   productEntity: ShipVoucherSaturn
   cost:
     Doubloon: 1250 # +100 tax from mat cost since no research cost
+  categories:
+  - UplinkPdvVouchers
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - FactionStaticUplinkPdv
+
+- type: listing
+  id: UplinkPirateT4VoucherEnceladus
+  name:  uplink-pdv-t4-enceladus-voucher-name
+  description: uplink-pdv-t4-enceladus-voucher-desc
+  productEntity: ShipVoucherEnceladus
+  cost:
+    Doubloon: 900 # cheaper compared to saturn due to being weaker, however it carries a sandbox missile launcher and a shitton of other missiles
   categories:
   - UplinkPdvVouchers
   conditions:
