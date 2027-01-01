@@ -138,7 +138,12 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
     }
 
     #region Server Bans
+    // Mono Start
     public async void CreateServerBan(NetUserId? target, string? targetUsername, NetUserId? banningAdmin, (IPAddress, int)? addressRange, ImmutableTypedHwid? hwid, uint? minutes, NoteSeverity severity, string reason)
+        => await CreateServerBanAsync(target, targetUsername, banningAdmin, addressRange, hwid, minutes, severity, reason);
+
+    public async Task CreateServerBanAsync(NetUserId? target, string? targetUsername, NetUserId? banningAdmin, (IPAddress, int)? addressRange, ImmutableTypedHwid? hwid, uint? minutes, NoteSeverity severity, string reason)
+    // Mono End
     {
         DateTimeOffset? expires = null;
         if (minutes > 0)

@@ -64,6 +64,8 @@ namespace Content.Server.Administration.Managers
         /// <seealso cref="ReloadAdmin"/>
         void ReloadAdminsWithRank(int rankId);
 
+        bool IsAdminDataLoaded(ICommonSession session); // Mono
+
         void Initialize();
 
         void PromoteHost(ICommonSession player);

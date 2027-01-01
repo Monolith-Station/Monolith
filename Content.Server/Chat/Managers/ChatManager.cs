@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Content.Server._Mono.Administration; // Mono
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
@@ -295,6 +296,11 @@ internal sealed partial class ChatManager : IChatManager
         {
             return;
         }
+
+        // Mono Start
+        if (_entityManager.System<AutoModSystem>().Blocked(player, message))
+            return;
+        // Mono End
 
         Color? colorOverride = null;
         var wrappedMessage = Loc.GetString("chat-manager-send-ooc-wrap-message", ("playerName",player.Name), ("message", FormattedMessage.EscapeText(message)));

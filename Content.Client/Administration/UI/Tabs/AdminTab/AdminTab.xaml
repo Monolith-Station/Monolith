@@ -19,6 +19,8 @@
             <cc:CommandButton Command="timetransferpanel" Text="{Loc admin-player-actions-window-time-transfer}"/>
             <!-- Mono -->
             <cc:CommandButton Command="economyadmin" Text="{Loc economy-admin-title}"/>
+            <!-- Mono -->
+            <cc:CommandButton Command="automod" Text="{Loc automod-title}"/>
         </GridContainer>
     </BoxContainer>
 </Control>

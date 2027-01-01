@@ -75,6 +75,10 @@ public sealed partial class CritMobActionsSystem : EntitySystem
                 {
                     lastWords = lastWords.Substring(0, MaxLastWordsLength);
                 }
+                // Mono Start
+                if (_chat.BlockedSpeech(uid, actor.PlayerSession, lastWords))
+                    return;
+                // Mono End
                 lastWords += "...";
 
                 _chat.TrySendInGameICMessage(uid, lastWords, InGameICChatType.Whisper, ChatTransmitRange.Normal, checkRadioPrefix: false, ignoreActionBlocker: true);
