@@ -29478,3 +29478,12 @@ Entries:
   id: 3109
   time: '2027-01-01T18:00:36.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5390
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed ships sometimes showing up with their raw ID instead of track ID
+        in the EMCON list.
+  id: 3110
+  time: '2027-01-01T18:32:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5414
