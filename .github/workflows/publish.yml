@@ -9,7 +9,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # Mono Start
+  package:
+    name: Package ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+        - target: win-x64
+          archive: SS14.Server_win-x64.zip
+        - target: linux-x64
+          archive: SS14.Server_linux-x64.zip
+        - target: osx-x64
+          archive: SS14.Server_osx-x64.zip
+        - target: linux-arm64
+          archive: SS14.Server_linux-arm64.zip
+        - target: client
+          archive: SS14.Client.zip
+
+    steps:
+    - uses: actions/checkout@v4.2.2
+      with:
+        submodules: 'recursive'
+    - name: Setup .NET Core
+      uses: actions/setup-dotnet@v4.1.0
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Build Packaging
+      run: dotnet build Content.Packaging --configuration Debug /m
+
+    - name: Package server
+      if: matrix.target != 'client'
+      env:
+        TARGET: ${{ matrix.target }}
+      run: dotnet run --project Content.Packaging --configuration Debug --no-build -- server --platform "$TARGET"
+
+    - name: Package client
+      if: matrix.target == 'client'
+      run: dotnet run --project Content.Packaging --configuration Debug --no-build -- client
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: publish-${{ matrix.target }}
+        path: release/${{ matrix.archive }}
+        if-no-files-found: error
+        compression-level: 0
+        overwrite: true
+        retention-days: 7
+
+  publish:
+    needs: package
     runs-on: ubuntu-latest
 
     steps:
@@ -19,33 +69,33 @@ jobs:
     - uses: actions/checkout@v4.2.2
       with:
         submodules: 'recursive'
-    - name: Setup .NET Core
-      uses: actions/setup-dotnet@v4.1.0
+
+    - uses: actions/download-artifact@v4
       with:
-        dotnet-version: 10.0.x
+        pattern: publish-*
+        path: release
+        merge-multiple: true
 
-    - name: Get Engine Tag
+    - name: Verify release packages
+      shell: bash
       run: |
-        cd RobustToolbox
-        git fetch --depth=1
-
-    - name: Install dependencies
-      run: dotnet restore
-
-    - name: Build Packaging
-      run: dotnet build Content.Packaging --configuration Release --no-restore /m
-
-    - name: Package server
-      run: dotnet run --project Content.Packaging server --platform win-x64 --platform linux-x64 --platform osx-x64 --platform linux-arm64
-
-    - name: Package client
-      run: dotnet run --project Content.Packaging client --no-wipe-release
+        expected=(
+          SS14.Client.zip
+          SS14.Server_linux-arm64.zip
+          SS14.Server_linux-x64.zip
+          SS14.Server_osx-x64.zip
+          SS14.Server_win-x64.zip
+        )
+        diff -u <(printf '%s\n' "${expected[@]}") <(find release -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
+        for archive in "${expected[@]}"; do
+          unzip -tq "release/$archive"
+        done
 
     - name: Publish version
       run: Tools/publish_multi_request.py
       env:
         PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-        GITHUB_REPOSITORY: ${{ vars.GITHUB_REPOSITORY }}
+    # Mono End
 
     - name: Publish changelog (Discord)
       continue-on-error: true
