@@ -109,7 +109,7 @@
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineFlatpackVend]
+  parent: [BaseStructure, VendingMachineFlatpackVend] #Mono
   id: VendingMachineExpeditionaryFlatpackVend
   name: Expeditionary FlatpackVend
   description: Essential tech for the spaceman on an expedition.
@@ -630,7 +630,7 @@
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, BaseStructureIndestructible, VendingMachineCredit]
+  parent: [BaseStructure, BaseStructureIndestructible, VendingMachineCredit] #Mono
   id: VendingMachineFuelVend
   name: FuelVend
   description: A vendor selling fuel for ship engines. Smells like ozone.
