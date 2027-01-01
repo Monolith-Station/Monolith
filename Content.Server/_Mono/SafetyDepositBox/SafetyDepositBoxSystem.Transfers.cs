@@ -174,16 +174,13 @@ public sealed partial class SafetyDepositBoxSystem
             var data = new List<string>(storage.Container.ContainedEntities.Count);
             foreach (var item in storage.Container.ContainedEntities)
             {
-                if (!CanDepositItem(filter, item))
+                using var writer = new StringWriter();
+                if (!TrySaveDepositItem(filter, item, writer, out var restricted) || writer.GetStringBuilder().Length == 0)
                 {
-                    if (IsLive(item))
+                    if (restricted && IsLive(item))
                         rejected = Name(item);
                     return;
                 }
-
-                using var writer = new StringWriter();
-                if (!_loader.TrySaveEntity(item, writer) || writer.GetStringBuilder().Length == 0)
-                    return;
                 data.Add(writer.ToString());
             }
 

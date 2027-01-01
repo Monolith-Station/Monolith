@@ -1,3 +1,4 @@
+using System.IO;
 using Content.Server._Mono.SafetyDepositBox;
 using Content.Shared._WF.SafetyDepositBox.Components;
 using Content.Shared.Chemistry.Components;
@@ -6,7 +7,9 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Contraband;
 using Content.Shared.Item;
+using Content.Shared.PDA;
 using Content.Shared.Stacks;
+using Content.Shared.Store.Components;
 using Content.Shared.Storage;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
@@ -44,13 +47,57 @@ public sealed partial class SafetyDepositBoxSystem
         return CheckDepositTree(filter, item, filter.MaxDepth, ref remaining, out _);
     }
 
+    private record struct PdaLinks(PdaComponent Pda, EntityUid? Owner, StoreComponent Store, EntityUid? Map);
+
+    internal bool TrySaveDepositItem(SafetyDepositFilterComponent filter, EntityUid item, TextWriter writer, out bool restricted)
+    {
+        var links = new List<PdaLinks>();
+        var remaining = filter.MaxEntities;
+        restricted = !CheckDepositTree(filter, item, filter.MaxDepth, ref remaining, out _, links: links);
+        if (restricted)
+            return false;
+
+        try
+        {
+            foreach (var link in links)
+            {
+                link.Pda.PdaOwner = null;
+                link.Store.StartingMap = null;
+            }
+            return _loader.TrySaveEntity(item, writer);
+        }
+        finally
+        {
+            foreach (var link in links)
+            {
+                link.Pda.PdaOwner = link.Owner;
+                link.Store.StartingMap = link.Map;
+            }
+        }
+    }
+
     private bool CheckDepositTree(SafetyDepositFilterComponent filter, EntityUid uid, int depth, ref int remaining, out long payout,
-        int? stackCount = null)
+        int? stackCount = null, List<PdaLinks>? links = null)
     {
         payout = 0;
         if (depth < 0 || --remaining < 0 || !IsLive(uid) || !TryComp(uid, out TransformComponent? transform) ||
             _whitelist.IsBlacklistPass(filter.Restricted, uid))
             return false;
+
+        if (TryComp<StoreComponent>(uid, out var store))
+        {
+            if (!TryComp<PdaComponent>(uid, out var pda) || store.LoadoutUplink || store.AccountOwner != null ||
+                store.BalanceSpent.Count != 0 || store.BoughtEntities.Count != 0)
+                return false;
+
+            foreach (var balance in store.Balance.Values)
+            {
+                if (balance != 0)
+                    return false;
+            }
+
+            links?.Add(new PdaLinks(pda, pda.PdaOwner, store, store.StartingMap));
+        }
 
         if (TryComp<SolutionComponent>(uid, out var solution) && !CanDepositSolution(filter, solution.Solution))
             return false;
@@ -76,7 +123,7 @@ public sealed partial class SafetyDepositBoxSystem
         var children = transform.ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (!CheckDepositTree(filter, child, depth - 1, ref remaining, out var childPayout))
+            if (!CheckDepositTree(filter, child, depth - 1, ref remaining, out var childPayout, links: links))
                 return false;
             payout += childPayout;
         }

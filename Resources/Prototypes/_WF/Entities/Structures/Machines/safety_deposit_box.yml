@@ -34,11 +34,10 @@
       - ShuttleDeed
       - WreckDeed
       - Currency # Balance
-      - Store # Balance
       - Uplink
+      - RingerUplink
       - EncryptionKey # Balance
-      - Headset # Ditto
-      - SubdermalImplant # Mono - Prevent recursion
+      - RadioImplant
       - Storage # Prevent recursion
       - EntityStorage
       - SafetyDepositBox # Prevent recursion
@@ -46,14 +45,11 @@
       - MindContainer
       - ShipyardVoucher # Mfw 6 T4 vouchers in one box
       - NFShipyardVoucher
-      - Implanter # WL bypass
       - OverwatchConsole # Requested by staff
       - GhostRoleMobSpawner # Reinforcement radios
       - DoorRemote # Requested by staff
       - NukeDisk # Might be abusable in some way, who knows.
       - ThiefUndeterminedBackpack # no stashing an entire fucking judge/overseer modsuit or spasaka/TARKHAN/MARSOC kit
-      - AccessOverrider # Access configs can bypass the ID card storage.
-      - Pda # Mono - See above
       - MachineBoard # lets you lockbox TSF servers and shit :face_holding_back_tears:
       - Flatpack # ditto
       tags:
