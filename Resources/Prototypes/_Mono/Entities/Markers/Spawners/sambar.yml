@@ -1,0 +1,33 @@
+- type: entity
+  parent: MarkerBase
+  id: SpawnVehicleSambarTSF
+  name: Sambar respawn point
+  suffix: TSF
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: _Mono/Vehicles/sambar.rsi
+      state: hull
+      scale: 0.25,0.25
+  - type: ArmoredVehicleSpawn
+    vehicle: VehicleSambarTSF
+    respawnDelay: 120
+    abandonDelay: 300
+    checkInterval: 2
+    homeRadius: 4
+    clearance: 2,3.8
+
+- type: entity
+  parent: SpawnVehicleSambarTSF
+  id: SpawnVehicleSambarPDV
+  suffix: PDV
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _Mono/Vehicles/sambar_pdv.rsi
+      state: hull
+      scale: 0.25,0.25
+  - type: ArmoredVehicleSpawn
+    vehicle: VehicleSambarPDV
