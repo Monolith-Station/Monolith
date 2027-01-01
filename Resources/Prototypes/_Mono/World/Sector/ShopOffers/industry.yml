@@ -161,18 +161,6 @@
   resourceCost: { Parts: 45, Fuel: 10 }
 
 - type: strategicShopOffer
-  id: StrategicArcFurnaceFlatpack
-  product: IndustrialFurnaceEconomyFlatpack
-  cashCost: 350000
-  resourceCost: { Parts: 45, Fuel: 20 }
-
-- type: strategicShopOffer
-  id: StrategicPrecisionAssemblerFlatpack
-  product: PrecisionAssemblerEconomyFlatpack
-  cashCost: 425000
-  resourceCost: { Parts: 60, Fuel: 15 }
-
-- type: strategicShopOffer
   id: StrategicPlatePressBoard
   product: IndustrialPressEconomyPlatesMachineCircuitboard
   cashCost: 175000

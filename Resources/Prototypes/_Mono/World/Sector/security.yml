@@ -55,12 +55,15 @@
     - { category: strategic-category-power, prototype: NuclearReactorMonitor, price: 25000, seconds: 7200 }
     - { category: strategic-category-power, prototype: GasTurbineMonitor, price: 25000, seconds: 7200 }
     - { category: strategic-category-services, prototype: WreckSurveyTerminal, price: 100000, seconds: 0, menuOnly: true }
+    - { category: strategic-category-services, prototype: MachineCryoSleepPod, price: 125000, seconds: 0, menuOnly: true }
     - { category: strategic-category-services, prototype: ComputerStrategicControlTerminal, price: 2000000, seconds: 32400 }
     - { category: strategic-category-services, prototype: ComputerStrategicStockpileTerminal, price: 500000, seconds: 14400 }
     - { category: strategic-category-services, prototype: ComputerStrategicDrydockTerminal, price: 1500000, seconds: 27000 }
     - { category: strategic-category-services, prototype: ComputerStrategicMaterialStorage, price: 500000, seconds: 14400 }
     - { category: strategic-category-services, prototype: ComputerStrategicResourcePad, price: 350000, seconds: 10800 }
     - { category: strategic-category-services, prototype: StrategicResourcePad, price: 150000, seconds: 7200 }
+    - { category: strategic-category-industry, prototype: IndustrialFurnaceEconomyPOI, size: '2,1', price: 350000, seconds: 14400, menuOnly: true }
+    - { category: strategic-category-industry, prototype: PrecisionAssemblerEconomyPOI, size: '2,1', price: 425000, seconds: 18000, menuOnly: true }
     - { category: strategic-category-industry, prototype: StrategicReclaimer, price: 875000, seconds: 21600, rotatable: false }
     - { category: strategic-category-industry, prototype: StrategicCondenser, price: 875000, seconds: 21600, rotatable: false }
     - { category: strategic-category-industry, prototype: StrategicFoundry, price: 1000000, seconds: 25200, rotatable: false }

@@ -855,6 +855,48 @@
     - MonoTradeCratesPrecisionAssemblerMMC
 
 - type: entity
+  id: IndustrialFurnaceEconomyPOI
+  parent: IndustrialFurnaceEconomy
+  suffix: POI
+  components:
+  - type: Sprite
+    offset: -0.5,0
+  - type: EntityStorage
+    enteringOffset: -0.5,0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  id: PrecisionAssemblerEconomyPOI
+  parent: PrecisionAssemblerEconomy
+  suffix: POI
+  components:
+  - type: Sprite
+    offset: -0.5,0
+  - type: EntityStorage
+    enteringOffset: -0.5,0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
   id: CentrifugeLathe
   parent: [BaseStructureDisableToolUse, BaseLatheLube]
   name: industrial uranium processing centrifuge
