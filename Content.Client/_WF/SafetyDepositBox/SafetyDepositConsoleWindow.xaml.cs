@@ -21,6 +21,16 @@ public sealed partial class SafetyDepositConsoleWindow : FancyWindow
     public event Action<Guid>? OnWithdrawPressed;
     public event Action<Guid>? OnReclaimPressed;
 
+    // Mono Start
+    public event Action<Guid, Guid>? OnRecoverPressed;
+    private (Guid BoxId, Guid Token)? _recoveryOffer;
+
+    public void OfferRecovery(Guid boxId, Guid token)
+    {
+        _recoveryOffer = (boxId, token);
+    }
+    // Mono End
+
     public SafetyDepositConsoleWindow()
     {
         RobustXamlLoader.Load(this);
@@ -165,12 +175,39 @@ public sealed partial class SafetyDepositConsoleWindow : FancyWindow
                 }
                 else
                 {
-                    actionButton.OnPressed += _ => OnWithdrawPressed?.Invoke(boxId);
+                    // Mono Start
+                    actionButton.OnPressed += _ =>
+                    {
+                        _recoveryOffer = null;
+                        UpdateState(state);
+                        OnWithdrawPressed?.Invoke(boxId);
+                    };
+                    // Mono End
                 }
 
                 rowContainer.AddChild(boxIdLabel);
                 rowContainer.AddChild(statusLabel);
                 rowContainer.AddChild(actionButton);
+                // Mono Start
+                if (box.IsDeposited && _recoveryOffer is { } offer && offer.BoxId == boxId)
+                {
+                    var recover = new ConfirmButton
+                    {
+                        Text = Loc.GetString("safety-deposit-recover-button"),
+                        ConfirmationText = Loc.GetString("safety-deposit-recover-confirm"),
+                        ResetTime = TimeSpan.FromSeconds(6),
+                        MinWidth = 100,
+                        Margin = new Thickness(4, 0, 0, 0),
+                    };
+                    recover.OnPressed += _ =>
+                    {
+                        _recoveryOffer = null;
+                        UpdateState(state);
+                        OnRecoverPressed?.Invoke(boxId, offer.Token);
+                    };
+                    rowContainer.AddChild(recover);
+                }
+                // Mono End
                 rowPanel.AddChild(rowContainer);
                 OwnedBoxesContainer.AddChild(rowPanel);
 

@@ -10,37 +10,66 @@ public sealed partial class SafetyDepositBoxSystem
 {
     [Dependency] private SharedItemSystem _items = default!;
 
-    private bool RestoreItems(EntityUid box, List<WayfarerSafetyDepositBoxItem> records)
+    private bool RestoreItems(EntityUid box, WayfarerSafetyDepositBox snapshot, bool recover,
+        List<EntityUid> overflow, out int skipped)
     {
-        if (!TryComp<StorageComponent>(box, out var storage) || records.Count > storage.Grid.GetArea())
+        skipped = 0;
+        if (!TryComp<StorageComponent>(box, out var storage))
             return false;
 
-        var loaded = new List<EntityUid>(records.Count);
+        var loaded = new List<EntityUid>(snapshot.Items.Count);
         var complete = false;
         try
         {
-            foreach (var record in records)
+            foreach (var record in snapshot.Items)
             {
-                using var reader = new StringReader(record.EntityData);
-                if (!_loader.TryLoadEntity(reader, "safety deposit box", out var entity))
-                    return false;
+                if (!TryLoadStoredItem(snapshot.BoxId, record, out var item))
+                {
+                    if (!recover)
+                        return false;
 
-                var item = entity.Value.Owner;
+                    skipped++;
+                    continue;
+                }
+
                 loaded.Add(item);
-                if (!IsLive(item) || !HasComp<ItemComponent>(item))
-                    return false;
-
                 // Mark item as having been stored in a deposit box
                 EnsureComp<SafetyDepositStoredComponent>(item);
             }
 
-            complete = TryPack((box, storage), loaded);
-            return complete;
+            if (loaded.Count <= storage.Grid.GetArea() && TryPack((box, storage), loaded))
+            {
+                complete = true;
+                return true;
+            }
+
+            Log.Warning($"Couldn't pack all restored items for safety deposit box {snapshot.BoxId}.");
+            if (!recover)
+                return false;
+
+            foreach (var item in loaded)
+            {
+                if (!IsLive(item) || !TryComp<ItemComponent>(item, out var component))
+                    return false;
+
+                if (storage.Container.Contains(item))
+                    continue;
+
+                if (_storage.TryGetAvailableGridSpace((box, storage), (item, component), out var location) &&
+                    _storage.InsertAt((box, storage), (item, component), location.Value, out _, playSound: false, stackAutomatically: false))
+                    continue;
+
+                overflow.Add(item);
+            }
+
+            complete = true;
+            return true;
         }
         finally
         {
             if (!complete)
             {
+                overflow.Clear();
                 foreach (var item in loaded)
                 {
                     if (Exists(item))
@@ -48,6 +77,36 @@ public sealed partial class SafetyDepositBoxSystem
                 }
             }
         }
+    }
+
+    private bool TryLoadStoredItem(Guid boxId, WayfarerSafetyDepositBoxItem record, out EntityUid item)
+    {
+        item = default;
+        var source = $"safety deposit box {boxId}, item record {record.Id}";
+        try
+        {
+            using var reader = new StringReader(record.EntityData);
+            if (!_loader.TryLoadEntity(reader, source, out var entity))
+            {
+                Log.Warning($"Couldn't load {source}.");
+                return false;
+            }
+
+            item = entity.Value.Owner;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Couldn't load {source}: {ex}");
+            return false;
+        }
+
+        if (IsLive(item) && HasComp<ItemComponent>(item))
+            return true;
+
+        Log.Warning($"{source} didn't restore a live item.");
+        if (Exists(item))
+            Del(item);
+        return false;
     }
 
     private bool TryPack(Entity<StorageComponent> box, List<EntityUid> items)

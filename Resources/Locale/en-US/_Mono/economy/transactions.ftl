@@ -14,3 +14,6 @@ safety-deposit-not-lost = This box isn't lost!
 safety-deposit-in-world = Box already withdrawn in world!
 safety-deposit-reclaimed = Lost box reclaimed! A new empty box has been issued!
 safety-deposit-retrieved = Safety deposit box retrieved!
+safety-deposit-recover-button = Recover
+safety-deposit-recover-confirm = Discard items that can't load
+safety-deposit-recovered = Box recovered. Dropped: {$dropped}. Discarded: {$skipped}.

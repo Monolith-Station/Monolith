@@ -6,6 +6,7 @@ using Content.Server.Hands.Systems;
 using Content.Server.Popups;
 using Content.Server.Preferences.Managers;
 using Content.Server._NF.Bank;
+using Content.Shared._Mono.SafetyDepositBox; // Mono
 using Content.Shared._WF.SafetyDepositBox.BUI;
 using Content.Shared._WF.SafetyDepositBox.Components;
 using Content.Shared._WF.SafetyDepositBox.Events;
@@ -60,6 +61,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositPurchaseMessage>(OnPurchase);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositDepositMessage>(OnDeposit);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositWithdrawMessage>(OnWithdraw);
+        SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositRecoverMessage>(OnRecover); // Mono
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositReclaimMessage>(OnReclaim);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, EntInsertedIntoContainerMessage>(OnSlotChanged);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, EntRemovedFromContainerMessage>(OnSlotChanged);
@@ -78,8 +80,13 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
     private void OnUIClose(EntityUid uid, SafetyDepositConsoleComponent component, BoundUIClosedEvent args)
     {
-        if (args.UiKey is SafetyDepositConsoleUiKey.Key)
-            _requests.Remove((uid, args.Actor));
+        // Mono Start
+        if (args.UiKey is not SafetyDepositConsoleUiKey.Key)
+            return;
+
+        _requests.Remove((uid, args.Actor));
+        _recoveryOffers.Remove((uid, args.Actor));
+        // Mono End
     }
 
     private bool IsLive(EntityUid uid) => !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid);
