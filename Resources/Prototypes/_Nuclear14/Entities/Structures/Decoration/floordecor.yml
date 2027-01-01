@@ -349,32 +349,83 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/world.rsi
-    state: scattered_papers
+    # Mono Start
+    layers:
+    - state: scattered_papers
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        scattered_papers: ""
+        scattered_papers-2: ""
+        scattered_papers-3: ""
+        scattered_papers-4: ""
+        scattered_papers-5: ""
+        scattered_papers-6: ""
+        scattered_papers-7: ""
+        scattered_papers-8: ""
+  # Mono End
     # add destruction drop for materials
 
 - type: entity
   parent: N14DecorFloorWorldBase
-  id: N14DecorFloorPaper1
+  # Mono Start
+  id: N14DecorFloorPaperBase
+  abstract: true
+  # Mono End
   suffix: 4 states
   name: scattered paper
   description: A mess of papers
+
+# Mono Start
+- type: entity
+  parent: N14DecorFloorPaperBase
+  id: N14DecorFloorPaper1
   components:
   - type: Sprite
-    state: papers_1
+    layers:
+    - state: papers_1
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        papers_1: ""
+        papers_1-2: ""
+        papers_1-3: ""
+        papers_1-4: ""
 
 - type: entity
-  parent: N14DecorFloorPaper1
+  parent: N14DecorFloorPaperBase
   id: N14DecorFloorPaper2
   components:
   - type: Sprite
-    state: papers_2
+    layers:
+    - state: papers_2
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        papers_2: ""
+        papers_2-2: ""
+        papers_2-3: ""
+        papers_2-4: ""
 
 - type: entity
-  parent: N14DecorFloorPaper1
+  parent: N14DecorFloorPaperBase
   id: N14DecorFloorPaper3
   components:
   - type: Sprite
-    state: papers_3
+    layers:
+    - state: papers_3
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        papers_3: ""
+        papers_3-2: ""
+        papers_3-3: ""
+        papers_3-4: ""
+# Mono End
 
 - type: entity
   parent: N14DecorFloorWorldBase
@@ -384,7 +435,20 @@
   suffix: 6 states
   components:
   - type: Sprite
-    state: woodscrap
+    # Mono Start
+    layers:
+    - state: woodscrap
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        woodscrap: ""
+        woodscrap-2: ""
+        woodscrap-3: ""
+        woodscrap-4: ""
+        woodscrap-5: ""
+        woodscrap-6: ""
+  # Mono End
 
 - type: entity
   parent: N14DecorFloorWorldBase
@@ -394,7 +458,20 @@
   suffix: "6 states"
   components:
   - type: Sprite
-    state: brickrubble
+    # Mono Start
+    layers:
+    - state: brickrubble
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        brickrubble: ""
+        brickrubble-2: ""
+        brickrubble-3: ""
+        brickrubble-4: ""
+        brickrubble-5: ""
+        brickrubble-6: ""
+  # Mono End
 
 - type: entity
   parent: N14DecorFloorWorldBase
@@ -404,7 +481,20 @@
   suffix: "6 states"
   components:
   - type: Sprite
-    state: cardboard
+    # Mono Start
+    layers:
+    - state: cardboard
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        cardboard: ""
+        cardboard-2: ""
+        cardboard-3: ""
+        cardboard-4: ""
+        cardboard-5: ""
+        cardboard-6: ""
+  # Mono End
     # add destruction drop for materials
 
 - type: entity
@@ -415,19 +505,29 @@
   suffix: "2 states"
   components:
   - type: Sprite
-    state: pallet
+    # Mono Start
+    layers:
+    - state: pallet
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        pallet: ""
+        pallet-2: ""
+  # Mono End
         # add destruction drop for materials
 
 - type: entity
   parent: BaseStructure
-  id: N14DecorFloorPalletStack
+  # Mono Start
+  id: N14DecorFloorStackBase
+  abstract: true
+  # Mono End
   name: pallet stack
   description: a stack of wooden pallets
-  suffix: "2 states"
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/world.rsi
-    state: pallet_stack
     netsync: false
     noRot: true
   - type: RangedDamageSound # WOLFGATE - material bullet impacts
@@ -479,8 +579,25 @@
       color: "#4f94ad"
       requireDetailRange: false
 
+# Mono Start
 - type: entity
-  parent: N14DecorFloorPalletStack
+  parent: N14DecorFloorStackBase
+  id: N14DecorFloorPalletStack
+  suffix: "2 states"
+  components:
+  - type: Sprite
+    layers:
+    - state: pallet_stack
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        pallet_stack: ""
+        pallet_stack-2: ""
+# Mono End
+
+- type: entity
+  parent: N14DecorFloorStackBase # Mono
   id: N14DecorFloorBrickStack
   name: brick stack
   description: a neat stack of bricks

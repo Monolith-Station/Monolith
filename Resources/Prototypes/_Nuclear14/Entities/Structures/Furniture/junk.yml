@@ -6,7 +6,7 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/junk.rsi
-    snapCardinals: true
+    noRot: true # Mono
     netsync: false
   - type: Damageable
     damageModifierSet: Wood
@@ -226,6 +226,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/junk.rsi
     state: junk_mirror
+    noRot: true # Mono
     drawdepth: Overdoors
 
 - type: entity
@@ -248,8 +249,18 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/tires.rsi
-    state: junktire1
-    snapCardinals: false
+    # Mono Start
+    layers:
+    - state: junktire1
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        junktire1: ""
+        junktire1-2: ""
+        junktire1-3: ""
+        junktire1-4: ""
+  # Mono End
 
 - type: entity
   parent: N14JunkMetalBase #for the moment
@@ -259,8 +270,18 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/tires.rsi
-    state: junktire2
-    snapCardinals: false
+    # Mono Start
+    layers:
+    - state: junktire2
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        junktire2: ""
+        junktire2-2: ""
+        junktire2-3: ""
+        junktire2-4: ""
+  # Mono End
 
 - type: entity
   parent: N14JunkMetalBase #for the moment
@@ -270,8 +291,18 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/tires.rsi
-    state: junktire3
-    snapCardinals: false
+    # Mono Start
+    layers:
+    - state: junktire3
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        junktire3: ""
+        junktire3-2: ""
+        junktire3-3: ""
+        junktire3-4: ""
+  # Mono End
 
 - type: entity
   parent: N14JunkMetalBase #for the moment
@@ -281,8 +312,18 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/tires.rsi
-    state: junktire4
-    snapCardinals: false
+    # Mono Start
+    layers:
+    - state: junktire4
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        junktire4: ""
+        junktire4-2: ""
+        junktire4-3: ""
+        junktire4-4: ""
+  # Mono End
 
 - type: entity
   parent: N14JunkMetalBase #for the moment
@@ -292,5 +333,15 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/tires.rsi
-    state: junktire5
-    snapCardinals: false
+    # Mono Start
+    layers:
+    - state: junktire5
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        junktire5: ""
+        junktire5-2: ""
+        junktire5-3: ""
+        junktire5-4: ""
+  # Mono End

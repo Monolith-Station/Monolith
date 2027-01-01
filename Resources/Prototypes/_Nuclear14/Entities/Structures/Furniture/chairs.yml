@@ -54,7 +54,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/bedsandchairs.rsi
     state: bar_black
-    snapCardinals: true
+    noRot: true # Mono
   - type: Construction
     graph: N14Seat
     node: N14ChairStoolBarBlack
@@ -67,6 +67,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/bedsandchairs.rsi
     state: bar_tan
+    noRot: true # Mono
   - type: Construction
     graph: N14Seat
     node: N14ChairStoolBarTan
@@ -79,6 +80,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/chairs.rsi
     state: barstool
+    noRot: true # Mono
   - type: Construction
     graph: N14Seat
     node: N14ChairStoolBarRed
