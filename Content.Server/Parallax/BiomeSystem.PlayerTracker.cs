@@ -1,6 +1,9 @@
 // Mono - Refactored into smaller subsystems
 using System.Numerics;
-using Content.Server._Mono.Planets; // Mono
+// Mono Start
+using Content.Server._Mono.Planets;
+using Content.Shared._Mono.ArmoredVehicle;
+// Mono End
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Markers;
 using Robust.Shared.Player;
@@ -68,6 +71,25 @@ public sealed partial class BiomeSystem
                 }
             }
         }
+
+        // Mono Start
+        var vehicles = EntityQueryEnumerator<AmphibiousHullComponent, TransformComponent>();
+        while (vehicles.MoveNext(out var uid, out _, out var xform))
+        {
+            if (_handledEntities.Contains(uid) ||
+                !_biomeQuery.TryGetComponent(xform.MapUid, out var biome) || !biome.Enabled ||
+                !TryComp<PlanetMapComponent>(xform.MapUid, out var planet) || planet.Shallows == null ||
+                !_activeChunks.TryGetValue(biome, out var chunks))
+                continue;
+
+            _handledEntities.Add(uid);
+            var position = _transform.GetWorldPosition(xform);
+            var area = Box2.CenteredAround(position, new Vector2(ChunkSize * 2));
+            var enumerator = new ChunkIndicesEnumerator(area, ChunkSize);
+            while (enumerator.MoveNext(out var origin))
+                chunks.Add(origin.Value * ChunkSize);
+        }
+        // Mono End
     }
 
     private bool CanLoad(EntityUid uid)
