@@ -58,6 +58,12 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         SubscribeLocalEvent<CrocusInfantryComponent, DamageChangedEvent>(OnInfantryHit);
     }
 
+    protected override void Added(EntityUid uid, CrocusOperationsComponent ops, GameRuleComponent rule, GameRuleAddedEvent args)
+    {
+        if (!GameTicker.CrocusInfantryEnabled)
+            ops.NextWave = TimeSpan.MaxValue;
+    }
+
     private void OnStarted(RoundStartedEvent args)
     {
         var rules = QueryActiveRules();
