@@ -59,8 +59,11 @@ public sealed partial class GasSaleMenu : FancyWindow
         AppraisalLabel.Text = BankSystemExtensions.ToSpesoString(appraisal);
     }
 
-    public void SetEnabled(bool enabled)
+    public void SetEnabled(bool enabled, byte discount = 0)
     {
+        SellButton.Text = discount > 0
+            ? Loc.GetString("cargo-sale-low-demand", ("percent", discount))
+            : Loc.GetString("gas-sale-sell-button");
         SellButton.Disabled = !enabled;
     }
 

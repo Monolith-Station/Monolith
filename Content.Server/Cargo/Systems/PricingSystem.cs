@@ -18,6 +18,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Server.Materials.Components; // Frontier
 using Content.Server._Mono.VendingMachine; // Mono
+using Content.Server._Mono.Cargo; // Mono
 using System.Linq;
 using Content.Shared.Research.Prototypes;
 
@@ -34,6 +35,7 @@ public sealed partial class PricingSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private VendingMachinePurchaseSystem _vendingPurchase = default!; // Mono
+    [Dependency] private SaleMarketSystem _saleMarket = default!; // Mono
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -285,21 +287,24 @@ public sealed partial class PricingSystem : EntitySystem
     }
 
     /// <summary>
-    /// Mono: Appraises an entity with vending machine discounts applied if applicable.
+    /// Mono - Appraises an entity with vending machine discounts and tracks the sale mix.
     /// This method should be used by cargo systems when selling items.
     /// </summary>
     /// <param name="uid">The entity to appraise</param>
     /// <param name="currentGrid">The grid where the entity is being sold</param>
     /// <param name="includeContents">Whether to include contained entities</param>
     /// <returns>The price with vending machine discount applied if applicable</returns>
-    public double GetPriceWithVendingDiscount(EntityUid uid, EntityUid currentGrid, bool includeContents = true)
+    internal double GetPriceWithVendingDiscount(EntityUid uid, EntityUid currentGrid, out SaleLoad load, bool includeContents = true)
     {
         var ev = new PriceCalculationEvent();
         ev.Price = 0;
         RaiseLocalEvent(uid, ref ev);
 
         if (ev.Handled)
+        {
+            load = _saleMarket.Classify(uid, ev.Price); // Mono
             return ev.Price;
+        }
 
         var price = ev.Price;
         price += GetMaterialsPrice(uid);
@@ -315,13 +320,17 @@ public sealed partial class PricingSystem : EntitySystem
             price += GetStaticPriceWithVendingDiscount(uid, currentGrid);
         }
 
+        load = _saleMarket.Classify(uid, price); // Mono
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
             foreach (var container in containers.Containers.Values)
             {
                 foreach (var ent in container.ContainedEntities)
                 {
-                    price += GetPriceWithVendingDiscount(ent, currentGrid);
+                    // Mono Start
+                    price += GetPriceWithVendingDiscount(ent, currentGrid, out var contents);
+                    load.Add(contents);
+                    // Mono End
                 }
             }
         }

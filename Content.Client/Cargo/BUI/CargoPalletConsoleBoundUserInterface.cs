@@ -22,6 +22,10 @@ public sealed class CargoPalletConsoleBoundUserInterface : BoundUserInterface
         _menu = this.CreateWindow<CargoPalletMenu>();
         _menu.AppraiseRequested += OnAppraisal;
         _menu.SellRequested += OnSell;
+        // Mono Start
+        _menu.SetEnabled(false);
+        OnAppraisal();
+        // Mono End
     }
 
     private void OnAppraisal()
@@ -34,14 +38,15 @@ public sealed class CargoPalletConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new CargoPalletSellMessage());
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    // Mono Start
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
+        base.ReceiveMessage(message);
 
-        if (state is not CargoPalletConsoleInterfaceState palletState)
+        if (message is not CargoPalletConsoleInterfaceState palletState)
             return;
-
-        _menu?.SetEnabled(palletState.Enabled);
+        _menu?.SetEnabled(palletState.Enabled, palletState.Discount);
+        // Mono End
         _menu?.SetAppraisal(palletState.Appraisal);
         _menu?.SetCount(palletState.Count);
         _menu?.SetTradeCrateMultiplier(palletState.TradeCrateMultiplier);

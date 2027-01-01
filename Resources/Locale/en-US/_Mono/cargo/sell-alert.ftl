@@ -1,3 +1,5 @@
+cargo-sale-low-demand = Sell (low demand: -{$percent}%)
+
 cargo-sold-alert-location = [{ $x }, { $y }]
 cargo-sold-alert-location-space = Open space
 

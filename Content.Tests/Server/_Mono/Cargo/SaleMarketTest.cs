@@ -1,0 +1,97 @@
+using System;
+using Content.Server._Mono.Cargo;
+using NUnit.Framework;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Network;
+
+namespace Content.Tests.Server._Mono.Cargo;
+
+[TestFixture]
+public sealed class SaleMarketTest
+{
+    private SaleMarketRates _rates = new()
+    {
+        FullPrice = 2_000_000,
+        Tail = 400_000,
+        RecoveryPerHour = 750_000,
+        MaterialWeight = 0.6,
+        PrintableUnits = 250,
+        PrintableTail = 90,
+        PrintableRecoveryPerHour = 100,
+        StationFullPrice = 2_000_000,
+        StationTail = 2_000_000,
+        StationRecoveryPerHour = 600_000,
+        StationMaxDiscount = 0.04,
+    };
+
+    private EntityUid _station = new(1);
+    private NetUserId _user = new(Guid.NewGuid());
+
+    [Test]
+    public void AppraisalsAndZeroSalesLeaveDemandAlone()
+    {
+        var market = new SaleMarket();
+        var now = TimeSpan.Zero;
+        var quote = market.Price(_rates, _station, _user, now, 10_000_000, default, false);
+        Assert.That(market.Price(_rates, _station, _user, now, 0.25, default, true), Is.Zero);
+        Assert.That(market.Price(_rates, _station, _user, now, 10_000_000, default, true), Is.EqualTo(quote));
+        Assert.That(market.Price(_rates, _station, _user, now, 100_000, default, false), Is.LessThan(10_000));
+        Assert.That(market.Price(_rates, _station, _user, TimeSpan.FromHours(3), 100_000, default, false), Is.EqualTo(100_000));
+    }
+
+    [TestCase(0)]
+    [TestCase(2000)]
+    public void SplittingLoadsOnlyLosesRounding(int units)
+    {
+        int Sell(int parts)
+        {
+            var market = new SaleMarket();
+            var amount = 100_000_000 / parts;
+            var load = new SaleLoad { PrintableUnits = units / parts, PrintableValue = units == 0 ? 0 : amount };
+            var total = 0;
+            for (var i = 0; i < parts; i++)
+                total += market.Price(_rates, _station, _user, TimeSpan.Zero, amount, load, true);
+            return total;
+        }
+
+        var bulk = Sell(1);
+        Assert.That(Sell(100), Is.InRange(bulk - 99, bulk));
+    }
+
+    [Test]
+    public void MaterialsAndPrintables()
+    {
+        var market = new SaleMarket();
+        int Quote(int value, SaleLoad load = default) => market.Price(_rates, _station, _user, TimeSpan.Zero, value, load, false);
+        Assert.That(Quote(100_000), Is.EqualTo(100_000));
+        Assert.That(Quote(5_000_000, new SaleLoad { Materials = 5_000_000 }), Is.InRange(Quote(5_000_000) + 1, 4_999_999));
+        var printed = new SaleLoad { PrintableUnits = 2000, PrintableValue = 100_000 };
+        Assert.That(Quote(100_000, printed), Is.InRange(20_000, 30_000));
+        Assert.That(Quote(200_000, printed), Is.EqualTo(100_000 + Quote(100_000, printed)));
+    }
+
+    [Test]
+    public void StationSpilloverIsSmallAndLocal()
+    {
+        var market = new SaleMarket();
+        market.Price(_rates, _station, new NetUserId(Guid.NewGuid()), TimeSpan.Zero, 10_000_000, default, true);
+        Assert.That(market.Price(_rates, _station, _user, TimeSpan.Zero, 100_000, default, false), Is.InRange(98_000, 99_999));
+        for (var i = 0; i < 20; i++)
+            market.Price(_rates, _station, new NetUserId(Guid.NewGuid()), TimeSpan.Zero, 100_000_000, default, true);
+        Assert.That(market.Price(_rates, _station, _user, TimeSpan.Zero, 100_000, default, false), Is.InRange(96_000, 99_999));
+        Assert.That(market.Price(_rates, new EntityUid(2), _user, TimeSpan.Zero, 100_000, default, false), Is.EqualTo(100_000));
+    }
+
+    [TestCase(150_000, 2_850_000, 2_850_000)]
+    [TestCase(500_000, 4_700_000, 5_000_000)]
+    [TestCase(1_000_000, 5_000_000, 5_300_000)]
+    [TestCase(5_000_000, 5_500_000, 5_900_000)]
+    public void ThreeHoursOfSales(int grossPerLoad, int low, int high)
+    {
+        var market = new SaleMarket();
+        var total = 0;
+        for (var i = 0; i <= 18; i++)
+            total += market.Price(_rates, _station, _user, TimeSpan.FromMinutes(10 * i), grossPerLoad, default, true);
+        Assert.That(total, Is.InRange(low, high));
+    }
+}
