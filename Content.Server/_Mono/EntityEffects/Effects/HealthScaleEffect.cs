@@ -1,3 +1,5 @@
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
@@ -85,38 +87,72 @@ namespace Content.Server._Mono.EntityEffects.Effects
 
         public override void Effect(EntityEffectBaseArgs args)
         {
-            var deltaSpec = new DamageSpecifier();
-
-            var reagentArgs = args as EntityEffectReagentArgs;
-            var damageSystem = args.EntityManager.System<DamageableSystem>();
             var damageable = args.EntityManager.GetComponentOrNull<DamageableComponent>(args.TargetEntity);
-
             if (damageable == null)
                 return;
 
-            var currentDamage = damageable.Damage;
+            var body = args.EntityManager.GetComponentOrNull<BodyComponent>(args.TargetEntity);
+            if (body == null)
+                return;
 
-            foreach (var (type, currentAmount) in currentDamage.DamageDict)
+            var scaleValueReagentArg = args is EntityEffectReagentArgs reagentArgs ? reagentArgs.Scale : FixedPoint2.New(1);
+            var damageSystem = args.EntityManager.System<DamageableSystem>();
+
+            // Scale parent ent
+            ApplyEffectTo(args.TargetEntity, damageable, damageSystem, scaleValueReagentArg);
+
+            // Iterate for shitmed parts and independantly apply healthscale to each.
+            var bodySystem = args.EntityManager.System<SharedBodySystem>();
+            var validParts = SharedTargetingSystem.GetValidParts();
+            foreach (var (partEntity, partComp) in bodySystem.GetBodyChildren(args.TargetEntity, body))
             {
-                if (HealthScale.DamageDict.TryGetValue(type, out var scaleCoeff))
-                {
-                    var applyScale = reagentArgs != null ? reagentArgs.Scale : 1.0f;
-                    var adjusted = currentAmount * (MathF.Pow(scaleCoeff.Float(), applyScale.Float()) - 1.0f);
+                // Technically not necessary but prevents some sort of wacky interaction down the line if we ever add
+                // Other damageable child entities that shouldn't be healed.
+                var targetPart = bodySystem.GetTargetBodyPart(partComp);
+                if (targetPart == null || !validParts.Contains(targetPart.Value))
+                    continue;
 
-                    if (adjusted != FixedPoint2.Zero)
-                        deltaSpec.DamageDict[type] = adjusted;
-
-                }
+                if (args.EntityManager.GetComponentOrNull<DamageableComponent>(partEntity) is { } partDamageable)
+                    ApplyEffectTo(partEntity, partDamageable, damageSystem, scaleValueReagentArg);
             }
+        }
+
+        /// <summary>
+        /// Takes calculated values from GetScaleDelta and applies them to specified target (ie, a limb or the parent entity)
+        /// </summary>
+        private void ApplyEffectTo(EntityUid entity, DamageableComponent damageable, DamageableSystem damageSystem,
+            FixedPoint2 applyScale)
+        {
+            var deltaSpec = GetScaleDelta(damageable, applyScale);
+            if (deltaSpec.DamageDict.Count == 0)
+                return;
 
             damageSystem.TryChangeDamage(
-                args.TargetEntity,
+                entity,
                 deltaSpec,
                 IgnoreResistances,
                 interruptsDoAfters: false,
-                targetPart: TargetBodyPart.All,
-                partMultiplier: 1.00f, // Mono, 0.5f->1.00f
                 canSever: false);
+        }
+
+        /// <summary>
+        /// Fetches what and how much a modifier is and adjusts it with applyScaleValue to account for partial metabolism cases
+        /// </summary>
+        private DamageSpecifier GetScaleDelta(DamageableComponent damageable, FixedPoint2 applyScale)
+        {
+            var deltaSpec = new DamageSpecifier();
+
+            foreach (var (type, currentAmount) in damageable.Damage.DamageDict)
+            {
+                if (!HealthScale.DamageDict.TryGetValue(type, out var scaleCoeff))
+                    continue;
+
+                var adjusted = currentAmount * (MathF.Pow(scaleCoeff.Float(), applyScale.Float()) - 1.0f);
+                if (adjusted != FixedPoint2.Zero)
+                    deltaSpec.DamageDict[type] = adjusted;
+            }
+
+            return deltaSpec;
         }
     }
 }
