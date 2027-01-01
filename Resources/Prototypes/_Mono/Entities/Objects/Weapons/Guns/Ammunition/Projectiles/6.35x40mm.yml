@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 22
+        Piercing: 16
     armorPenetration: 0.15
 
 - type: entity

@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 24
+        Piercing: 18
     armorPenetration: 0.075
 
 - type: entity
@@ -30,7 +30,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 3
+        Blunt: 2
 
 # Mono AP syst
 # + 0.05 base AP
@@ -44,8 +44,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 4
-        Piercing: 29
+        Slash: 3
+        Piercing: 22
     armorPenetration: -0.525
 
 - type: entity
@@ -57,8 +57,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 6
-        Piercing: 35
+        Slash: 5
+        Piercing: 26
     armorPenetration: -0.8
 
 #armor-piercing:
@@ -72,8 +72,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 7
-        Structural: 35
+        Piercing: 5
+        Structural: 26
     armorPenetration: 0.8
 
 # plasma
@@ -90,8 +90,8 @@
       path: /Audio/_Mono/Effects/Impacts/energyhit.ogg
     damage:
       types:
-        Heat: 15
-        Structural: 35
+        Heat: 11
+        Structural: 26
     armorPenetration: -0.1
   - type: ExplodeOnTrigger
   - type: Explosive

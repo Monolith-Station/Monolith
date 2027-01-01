@@ -26,7 +26,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 10
+        Blunt: 7
     armorPenetration: -0.2
   - type: StaminaDamageOnCollide
     damage: 30 # 4 hits to stun
@@ -43,7 +43,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 11
+        Piercing: 8
 
 - type: entity
   id: Pellet12_gaugeSpread
@@ -67,8 +67,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 5
-        Heat: 4
+        Piercing: 4
+        Heat: 3
   - type: IgnitionSource
     ignited: true
 
@@ -118,8 +118,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 7
-        Slash: 5
+        Piercing: 5
+        Slash: 4
     armorPenetration: -0.2
 
 - type: entity
@@ -204,7 +204,7 @@
     deleteOnCollide: false
     damage:
       types:
-        Heat: 5
+        Heat: 4
 
 - type: entity
   id: Pellet12_gaugeUranium
@@ -218,8 +218,8 @@
   - type: Projectile
     damage:
       types:
-        Radiation: 5
-        Piercing: 7
+        Radiation: 3
+        Piercing: 4
     armorPenetration: -0.1
 
 - type: entity
@@ -247,8 +247,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 25
-        Structural: 5
+        Piercing: 18
+        Structural: 4
 
 - type: entity
   id: Pellet12_gaugeGrapeshotSpread
@@ -278,7 +278,7 @@
     deleteOnCollide: false
     damage:
       types:
-        Slash: 25
+        Slash: 18
     armorPenetration: -0.2
 
 - type: entity
@@ -305,7 +305,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 25
+        Piercing: 18
     armorPenetration: -0.5
 
 - type: entity
@@ -330,8 +330,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 80
-        Structural: 300
+        Piercing: 58
+        Structural: 218
     armorPenetration: -0.9
 
 #armor-piercing ammo
@@ -347,8 +347,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 25
-        Structural: 225
+        Piercing: 18
+        Structural: 164
     armorPenetration: 0.8
   - type: Tracer
     color: "#6f7c82ff"
@@ -366,8 +366,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 7
-        Structural: 40
+        Piercing: 5
+        Structural: 29
     armorPenetration: 0.5
   - type: Tracer
     color: "#6f7c82ff"

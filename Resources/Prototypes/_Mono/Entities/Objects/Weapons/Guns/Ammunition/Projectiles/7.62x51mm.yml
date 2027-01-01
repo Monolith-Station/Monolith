@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 36
+        Piercing: 27
     armorPenetration: 0.1
 
 - type: entity
@@ -19,7 +19,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 4
+        Blunt: 3
 
 - type: entity
   id: Bullet762x51mmRubber
@@ -30,7 +30,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 6
+        Blunt: 5
 
 - type: entity
   id: Bullet762x51mmIncendiary
@@ -41,8 +41,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 20
-        Heat: 10
+        Piercing: 15
+        Heat: 8
 
 - type: entity
   id: Bullet762x51mmUranium
@@ -53,8 +53,8 @@
   - type: Projectile
     damage:
       types:
-        Radiation: 13
-        Piercing: 18
+        Radiation: 10
+        Piercing: 13
 
 # Mono AP syst
 # + 0.05 base AP
@@ -68,8 +68,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 8
-        Piercing: 37
+        Slash: 6
+        Piercing: 28
     armorPenetration: -0.55
 
 - type: entity
@@ -81,8 +81,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 10
-        Piercing: 50
+        Slash: 8
+        Piercing: 37
     armorPenetration: -0.9
 
 #armor-piercing:
@@ -95,8 +95,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 10
-        Structural: 40
+        Piercing: 8
+        Structural: 30
     armorPenetration: 0.8
 
 #anti-structure (heavy balistic turrets):
@@ -109,6 +109,6 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 20
-        Structural: 40
+        Piercing: 15
+        Structural: 30
     armorPenetration: 0.3

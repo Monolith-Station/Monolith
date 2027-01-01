@@ -28,7 +28,7 @@
     minAngle: 27
     maxAngle: 54
     fireRate: 2.25
-    damageModifier: 2
+    damageModifier: 1.35
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto

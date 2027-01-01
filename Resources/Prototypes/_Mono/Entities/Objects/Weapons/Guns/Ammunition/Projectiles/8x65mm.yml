@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 27.5
+        Piercing: 21
     armorPenetration: 0.5
 
 - type: entity
@@ -19,7 +19,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 3
+        Blunt: 2
 
 - type: entity
   id: Bullet8x65mmSKRIncendiary
@@ -30,6 +30,6 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 15
-        Heat: 10
+        Piercing: 11
+        Heat: 8
     armorPenetration: 0.5

@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 20
+        Piercing: 15
         Structural: 20
     armorPenetration: 0.2
 
@@ -31,7 +31,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 4
+        Blunt: 3
 
 - type: entity
   id: Bullet45_ACPIncendiary
@@ -42,8 +42,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 8
-        Heat: 7
+        Piercing: 6
+        Heat: 5
     armorPenetration: -0.1
 
 - type: entity
@@ -55,9 +55,9 @@
   - type: Projectile
     damage:
       types:
-        Radiation: 9
-        Piercing: 15
-        Structural: 20
+        Radiation: 6
+        Piercing: 8
+        Structural: 15
     armorPenetration: -0.075
 
 # Upstream
@@ -84,8 +84,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 4
-        Piercing: 32
+        Slash: 3
+        Piercing: 24
     armorPenetration: -0.7
 
 - type: entity
@@ -97,8 +97,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 7
-        Piercing: 42
+        Slash: 5
+        Piercing: 32
     armorPenetration: -0.95
 
 #armor-piercing:
@@ -112,6 +112,6 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 8
-        Structural: 30
+        Piercing: 6
+        Structural: 23
     armorPenetration: 0.8

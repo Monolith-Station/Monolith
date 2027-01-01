@@ -4,6 +4,10 @@
   name: dragon ember spark
   categories: [ HideSpawnMenu ]
   components:
+  - type: Projectile
+    damage:
+      types:
+        Heat: 5
   - type: PointLight
     color: "#E25822"
     radius: 7.0
