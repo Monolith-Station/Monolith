@@ -1,5 +1,5 @@
-using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Examine;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
@@ -140,7 +140,7 @@ public sealed partial class NPCSteeringSystem
         var velLen = body.LinearVelocity.Length();
 
         var careAboutSpeed = steering.InRangeMaxSpeed != null;
-        var finalInRange = ourCoordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) && inLos && targetDistance <= steering.Range;
+        var finalInRange = ourCoordinates.TryDistance(EntityManager, _transform, destinationCoordinates, out var targetDistance) && inLos && targetDistance <= steering.Range; // Mono
         var velocityHigh = careAboutSpeed && velLen > steering.InRangeMaxSpeed!.Value;
         // if we're in range and we care about velocity, stop trying to move if we early return
         if (finalInRange && careAboutSpeed)
@@ -230,6 +230,10 @@ public sealed partial class NPCSteeringSystem
                     // We're still coming to a stop so wait for the do_after.
                     if (body.LinearVelocity.LengthSquared() > 0.01f)
                     {
+                        // Mono
+                        if (HasComp<ExpeditionSoldierComponent>(uid))
+                            moveMultiplier = 0f;
+
                         return true;
                     }
 
@@ -295,7 +299,7 @@ public sealed partial class NPCSteeringSystem
         // Stuck detection
         // Check if we have moved further than the movespeed * stuck time.
         else if (AntiStuck &&
-                 ourCoordinates.TryDistance(EntityManager, steering.LastStuckCoordinates, out var stuckDistance) &&
+                 ourCoordinates.TryDistance(EntityManager, _transform, steering.LastStuckCoordinates, out var stuckDistance) && // Mono
                  stuckDistance < NPCSteeringComponent.StuckDistance)
         {
             var stuckTime = _timing.CurTime - steering.LastStuckTime;
@@ -443,19 +447,27 @@ public sealed partial class NPCSteeringSystem
             return;
         }
 
-        if (!needsPath && steering.CurrentPath.Count > 0)
+        // Mono Start
+        if (!needsPath && steering.CurrentPath.TryPeek(out var first))
         {
-            needsPath = steering.CurrentPath.Count > 0 && (steering.CurrentPath.Peek().Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0;
+            needsPath = !first.IsValid();
 
             // If the target has sufficiently moved.
-            var lastNode = GetCoordinates(steering.CurrentPath.Last());
+            var last = first;
+            if (steering.CurrentPath.Count > 1)
+            {
+                foreach (var node in steering.CurrentPath)
+                    last = node;
+            }
 
-            if (lastNode.TryDistance(EntityManager, steering.Coordinates, out var lastDistance) &&
+            var lastNode = GetCoordinates(last);
+            if (lastNode.TryDistance(EntityManager, _transform, steering.Coordinates, out var lastDistance) &&
                 lastDistance > steering.RepathRange)
             {
                 needsPath = true;
             }
         }
+        // Mono End
 
         // Request the new path.
         if (needsPath)
@@ -567,23 +579,19 @@ public sealed partial class NPCSteeringSystem
     #region Static Avoidance
 
     /// <summary>
-    /// Tries to avoid static blockers such as walls.
+    /// Mono - Tries to avoid static blockers such as walls.
     /// </summary>
     private void CollisionAvoidance(
         EntityUid uid,
         Angle offsetRot,
         Vector2 worldPos,
-        float agentRadius,
+        float detectionRadius,
         int layer,
         int mask,
         TransformComponent xform,
-        Span<float> danger)
+        Span<float> danger,
+        HashSet<EntityUid> ents)
     {
-        var objectRadius = 0.25f;
-        var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
-        var ents = _entSetPool.Get();
-        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
-
         foreach (var ent in ents)
         {
             // TODO: If we can access the door or smth.
@@ -634,8 +642,6 @@ public sealed partial class NPCSteeringSystem
                 danger[i] = MathF.Max(dot * weight, danger[i]);
             }
         }
-
-        _entSetPool.Return(ents);
     }
 
     #endregion
@@ -643,25 +649,22 @@ public sealed partial class NPCSteeringSystem
     #region Dynamic Avoidance
 
     /// <summary>
-    /// Tries to avoid mobs of the same faction.
+    /// Mono - Tries to avoid mobs of the same faction.
     /// </summary>
     private void Separation(
         EntityUid uid,
         Angle offsetRot,
         Vector2 worldPos,
-        float agentRadius,
+        float detectionRadius,
         int layer,
         int mask,
         PhysicsComponent body,
         TransformComponent xform,
-        Span<float> danger)
+        Span<float> danger,
+        HashSet<EntityUid> ents)
     {
-        var objectRadius = 0.25f;
-        var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
         var ourVelocity = body.LinearVelocity;
         _factionQuery.TryGetComponent(uid, out var ourFaction);
-        var ents = _entSetPool.Get();
-        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Approximate);
 
         foreach (var ent in ents)
         {
@@ -671,10 +674,11 @@ public sealed partial class NPCSteeringSystem
                 !otherBody.CanCollide ||
                 (mask & otherBody.CollisionLayer) == 0x0 &&
                 (layer & otherBody.CollisionMask) == 0x0 ||
-                !_factionQuery.TryGetComponent(ent, out var otherFaction) ||
-                !_npcFaction.IsEntityFriendly((uid, ourFaction), (ent, otherFaction)) ||
+                otherBody.BodyType == BodyType.Static ||
                 // Use <= 0 so we ignore stationary friends in case.
-                Vector2.Dot(otherBody.LinearVelocity, ourVelocity) <= 0f)
+                Vector2.Dot(otherBody.LinearVelocity, ourVelocity) <= 0f ||
+                !_factionQuery.TryGetComponent(ent, out var otherFaction) ||
+                !_npcFaction.IsEntityFriendly((uid, ourFaction), (ent, otherFaction)))
             {
                 continue;
             }
@@ -718,8 +722,6 @@ public sealed partial class NPCSteeringSystem
                 danger[i] = MathF.Max(dot * weight, danger[i]);
             }
         }
-
-        _entSetPool.Return(ents);
     }
 
     #endregion

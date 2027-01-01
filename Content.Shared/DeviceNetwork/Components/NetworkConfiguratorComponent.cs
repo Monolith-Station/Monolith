@@ -38,6 +38,12 @@ public sealed partial class NetworkConfiguratorComponent : Component
     public EntityUid? DeviceLinkTarget;
 
     /// <summary>
+    /// Mono - Maximum number of adjacent receivers to wire in one pass, including the selected receiver.
+    /// </summary>
+    [DataField]
+    public int RowLinkLimit;
+
+    /// <summary>
     /// The list of devices stored in the configurator
     /// </summary>
     [DataField]

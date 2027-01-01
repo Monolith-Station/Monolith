@@ -161,6 +161,8 @@
   cost: 20000
   recipeUnlocks:
   - AiCoreElectronics
+  - ComputerExecutorCircuitboard
+  - PacketNetworkConfigurator
   technologyPrerequisites:
   - SuperParts
   position: -4, 18

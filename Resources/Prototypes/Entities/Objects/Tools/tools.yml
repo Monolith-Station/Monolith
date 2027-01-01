@@ -216,6 +216,7 @@
     qualities:
     - Pulsing
   - type: NetworkConfigurator
+    rowLinkLimit: 64 # Mono
   - type: ActivatableUI
     key: enum.NetworkConfiguratorUiKey.List
     inHandsOnly: true
@@ -276,6 +277,7 @@
           True: { state: mode-link }
           False: { state: mode-list }
   - type: NetworkConfigurator
+    rowLinkLimit: 64 # Mono
   - type: ActivatableUI
     key: enum.NetworkConfiguratorUiKey.List
     inHandsOnly: true
@@ -395,6 +397,7 @@
     - BaseAPC
     - AirAlarm
     - MachineFrame
+    - HangarDeck
     - Plating # Not mono, taken in for prettiness
     - PlatingCornerNE
     - PlatingCornerNW

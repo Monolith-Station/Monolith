@@ -11,6 +11,9 @@
   - type: Rotatable
     rotateWhileAnchored: true
   - type: Appearance
+  # Mono
+  - type: PacketNetwork
+    frequency: MedicalFrequency
   - type: PlumbingConnector
     outlets: Fourway
   - type: PlumbingOutlet

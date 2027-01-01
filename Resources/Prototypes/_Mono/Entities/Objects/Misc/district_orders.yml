@@ -1,0 +1,47 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: BaseDistrictRecords
+  components:
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 0
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+
+- type: entity
+  parent: BaseDistrictRecords
+  id: DistrictLabRecords
+  name: lab records
+  description: A blue folder of lab results.
+  components:
+  - type: Sprite
+    layers:
+    - state: folder-colormap
+      color: "#355d99"
+    - state: folder-base
+
+- type: entity
+  parent: BaseDistrictRecords
+  id: DistrictSalesLedger
+  name: surplus sales ledger
+  description: A red ledger of the surplus store's gun sales.
+  components:
+  - type: Sprite
+    layers:
+    - state: folder-colormap
+      color: "#cc2323"
+    - state: folder-base
+
+- type: entity
+  parent: BaseDistrictRecords
+  id: DistrictFreightManifest
+  name: freight manifest
+  description: A yellow folder listing deliveries to the warehouse.
+  components:
+  - type: Sprite
+    layers:
+    - state: folder-colormap
+      color: "#dfad34"
+    - state: folder-base

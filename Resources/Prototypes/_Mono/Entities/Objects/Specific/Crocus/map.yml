@@ -1,4 +1,46 @@
 - type: entity
+  parent: BaseHandheldStationMap
+  id: CrocusTacticalMap
+  name: Jianghui tactical map
+  description: A handheld map for sharing routes and marked positions with your company.
+  components:
+  - type: Item
+    size: Small
+  - type: CrocusTacticalMap
+    chart: Jianghui
+  - type: UserInterface
+    interfaces:
+      enum.StationMapUiKey.Key:
+        type: CrocusTacticalMapBoundUserInterface
+
+- type: crocusTacticalMap
+  id: Jianghui
+  bounds: -108,-51,181,99
+  maxMarks: 64
+  maxMarksPerUser: 12
+  maxStrokePoints: 64
+  maxLabelLength: 24
+  editDelay: 0.15
+  terrain:
+    FloorPlanetGrassCrocus: "#314f36"
+    FloorPlanetGrassCrocusNoEdge: "#314f36"
+    FloorPlanetRedGrassCrocus: "#673b32"
+    FloorPlanetRedGrassCrocusNoEdge: "#673b32"
+    FloorPlanetSnowCrocus: "#8096a5"
+    FloorPlanetSnowCrocusNoEdge: "#8096a5"
+    FloorPlanetDirtCrocus: "#473828"
+    FloorPlanetDirtCrocusNoEdge: "#473828"
+    FloorPlanetCrocusBedrock: "#202020"
+    FloorBedrock: "#171717"
+    FloorAsphalt: "#868686"
+    FloorConcreteMonoCrocus: "#434343"
+    FloorConcreteSmoothCrocus: "#434343"
+    FloorConcreteCrocus: "#434343"
+  water:
+    -1: FloorOldConcreteSmooth
+    0: FloorPlanetCrocusBedrock
+
+- type: entity
   parent: BaseBattlemap
   id: MapJianghui
   name: 'jianghui industrial zone map'

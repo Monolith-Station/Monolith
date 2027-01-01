@@ -289,14 +289,25 @@ namespace Content.Server.Decals
             if (!coordinates.IsValid(EntityManager))
                 return;
 
-            var gridId = _transform.GetGrid(coordinates);
-
-            if (gridId == null)
+            // Mono Start
+            if (_transform.GetGrid(coordinates) is not { } gridId || !TryComp(gridId, out MapGridComponent? grid))
                 return;
 
+            const float radius = 0.75f;
+            var center = _transform.WithEntityId(coordinates, gridId).Position;
+            if (!grid.LocalAABB.Enlarged(radius).Contains(center))
+                return;
+
+            var origin = center - new Vector2(0.5f);
+            var extent = new Vector2(radius);
+
             // remove all decals on the same tile
-            foreach (var (decalId, decal) in GetDecalsInRange(gridId.Value, ev.Coordinates.Position))
+            foreach (var (decalId, decal) in GetDecalsIntersecting(gridId, new Box2(origin - extent, origin + extent)))
             {
+                if (Vector2.DistanceSquared(origin, decal.Coordinates) > radius * radius)
+                    continue;
+                // Mono End
+
                 if (eventArgs.SenderSession.AttachedEntity != null)
                 {
                     _adminLogger.Add(LogType.CrayonDraw, LogImpact.High,
@@ -308,7 +319,7 @@ namespace Content.Server.Decals
                         $"{eventArgs.SenderSession.Name} removed a {decal.Color} {decal.Id} at {ev.Coordinates}");
                 }
 
-                RemoveDecal(gridId.Value, decalId);
+                RemoveDecal(gridId, decalId); // Mono
             }
         }
 
@@ -516,7 +527,9 @@ namespace Content.Server.Decals
                     previouslySent.Remove(netGrid);
 
                     // Was the grid deleted?
-                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value))
+                    // Mono
+                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value) &&
+                        !EntityManager.IsQueuedForDeletion(gridId.Value))
                     {
                         // no -> add it to the list of stale chunks
                         staleChunks[netGrid] = oldIndices;

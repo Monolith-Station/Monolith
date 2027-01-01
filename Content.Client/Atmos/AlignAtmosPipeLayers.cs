@@ -11,7 +11,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using System.Numerics;
-using static Robust.Client.Placement.PlacementManager;
+using static Robust.Client.Placement.PlacementSystem; // Mono
 
 namespace Content.Client.Atmos;
 
@@ -33,7 +33,7 @@ public sealed partial class AlignAtmosPipeLayers : SnapgridCenter
     private const float SearchBoxSize = 2f;
     private EntityCoordinates _unalignedMouseCoords = default;
 
-    public AlignAtmosPipeLayers(PlacementManager pMan) : base(pMan)
+    public AlignAtmosPipeLayers(PlacementSystem pMan) : base(pMan) // Mono
     {
         IoCManager.InjectDependencies(this);
 

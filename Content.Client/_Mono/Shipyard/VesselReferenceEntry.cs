@@ -20,4 +20,4 @@ internal sealed record VesselReferenceEntry(VesselPrototype Vessel, string Shipy
 
 internal sealed record ReferenceEquipment(EntityPrototype Prototype, int Count, List<Vector2> Positions);
 internal sealed record ReferenceGroup(string Name, List<ReferenceEquipment> Items);
-internal sealed record VesselLoadout(List<ReferenceGroup> Groups, GridDrawData Layout);
+internal sealed record VesselLoadout(List<ReferenceGroup> Groups, GridDrawData Layout, List<string> Hullmods);

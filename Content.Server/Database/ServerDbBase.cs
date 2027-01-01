@@ -1099,11 +1099,55 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 try
                 {
                     await using var db = await GetDb();
-                    db.DbContext.AdminLog.AddRange(logs);
-                    await db.DbContext.SaveChangesAsync();
+                    // Mono Start - WizDen #33278
+                    var context = db.DbContext;
+                    context.AdminLog.AddRange(logs);
+                    try
+                    {
+                        await context.SaveChangesAsync();
+                    }
+                    catch (DbUpdateException ex) when (ex.InnerException is
+                        Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation } or
+                        Microsoft.Data.Sqlite.SqliteException { SqliteExtendedErrorCode: 1555 or 2067 })
+                    {
+                        context.ChangeTracker.Clear();
+                        var precision = context is PostgresServerDbContext ? TimeSpan.TicksPerMicrosecond : 1;
+                        foreach (var group in logs.GroupBy(log => log.RoundId))
+                        {
+                            var pending = group.ToDictionary(log => log.Id);
+                            var ids = pending.Keys.ToArray();
+                            var saved = context.AdminLog.AsNoTracking()
+                                .Include(log => log.Players)
+                                .Where(log => log.RoundId == group.Key && ids.Contains(log.Id));
+                            await foreach (var row in saved.AsAsyncEnumerable())
+                            {
+                                using var json = row.Json;
+                                var log = pending[row.Id];
+                                if (row.Type != log.Type || row.Impact != log.Impact || row.Message != log.Message ||
+                                    row.Date.Ticks / precision != log.Date.Ticks / precision ||
+                                    !JsonElement.DeepEquals(json.RootElement, log.Json.RootElement) ||
+                                    row.Players.Count != log.Players.Count ||
+                                    !row.Players.All(p => log.Players.Any(player => player.PlayerUserId == p.PlayerUserId)))
+                                    throw;
+
+                                pending.Remove(row.Id);
+                            }
+                            context.AdminLog.AddRange(pending.Values);
+                        }
+                        await context.SaveChangesAsync();
+                    }
+                    // Mono End
                     _opsLog.Debug($"Successfully saved {logs.Count} admin logs.");
                     break;
                 }
+                // Mono Start - WizDen #33278
+                catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 19 } ||
+                                                   ex.InnerException is Npgsql.PostgresException pg &&
+                                                   (pg.SqlState.StartsWith("22") || pg.SqlState.StartsWith("23")))
+                {
+                    throw new System.IO.InvalidDataException("The database rejected an admin log.", ex);
+                }
+                // Mono End
                 catch (Exception ex)
                 {
                     attempt += 1;
@@ -1112,7 +1156,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                     if (attempt >= maxRetryAttempts)
                     {
                         _opsLog.Error($"Max retry attempts reached. Failed to save {logs.Count} admin logs.");
-                        return;
+                        throw; // Mono - WizDen #33278
                     }
 
                     _opsLog.Warning($"Retrying in {retryDelay.TotalSeconds} seconds...");

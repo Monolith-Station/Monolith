@@ -9,22 +9,58 @@ namespace Content.Client.Shuttles.UI;
 
 public partial class BaseShuttleControl
 {
-    private GridDrawData GetGridGeometry(Entity<MapGridComponent> grid)
+    private List<(Matrix3x2 View, GridDrawData Mesh, Color Color)> _pendingHullFills = new();
+
+    protected void FlushHullFills(DrawingHandleScreen handle)
     {
-        var hull = _radarCache.GetHull(grid);
-        if (hull.Dirty.Count != 0)
-            RebuildPatches(grid, hull);
-        return hull.Mesh;
+        foreach (var (view, mesh, color) in _pendingHullFills)
+        {
+            DrawGridMesh(handle, view, mesh, color, true);
+        }
+        _pendingHullFills.Clear();
+    }
+
+    private const int ColdPatchesPerFrame = 64;
+    protected bool BudgetColdHulls;
+    private uint _patchFrame = uint.MaxValue;
+    private int _remainingPatches;
+
+    private protected RadarGridCacheSystem.Hull GetRadarHull(Entity<MapGridComponent> grid)
+    {
+        if (BudgetColdHulls && _patchFrame != Timing.CurFrame)
+        {
+            _patchFrame = Timing.CurFrame;
+            _remainingPatches = ColdPatchesPerFrame;
+        }
+
+        var hull = _radarCache.GetHull(grid, !BudgetColdHulls || _remainingPatches > 0);
+        var count = hull.Dirty.Count;
+        if (BudgetColdHulls && !hull.Ready)
+        {
+            count = Math.Min(_remainingPatches, count);
+            _remainingPatches -= count;
+        }
+        if (count > 0)
+            RebuildPatches(grid, hull, count);
+
+        return hull;
     }
 
     protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid,
         Color color, float alpha = 0.01f, bool drawFill = false)
     {
-        var mesh = GetGridGeometry(grid);
-        GridData[grid.Owner] = mesh;
-        if (drawFill)
-            color = Color.ToSrgb(Color.InterpolateBetween(BackingColor, color, alpha)).WithAlpha(1f);
-        DrawGridMesh(handle, gridToView, mesh, color, drawFill);
+        var hull = GetRadarHull(grid);
+        GridData[grid.Owner] = hull.Mesh;
+        if (!drawFill)
+        {
+            DrawGridMesh(handle, gridToView, hull.Mesh, color, false);
+            return;
+        }
+
+        var meshColor = Color.ToSrgb(Color.InterpolateBetween(BackingColor, color, alpha)).WithAlpha(1f);
+        DrawHangarDeck(handle, gridToView, hull, color, meshColor);
+        if (hull.Mesh.EdgeIndex != 0)
+            _pendingHullFills.Add((gridToView, hull.Mesh, meshColor));
     }
 
     internal static void DrawGridMesh(DrawingHandleScreen handle, Matrix3x2 gridToView, GridDrawData mesh, Color color, bool drawFill)
@@ -41,7 +77,7 @@ public partial class BaseShuttleControl
     }
 
     private static void BuildPatchFill(Dictionary<Vector2i, ContentTileDefinition> tiles, GridDrawData mesh,
-        Vector2i min, Vector2i max, float tileSize)
+        Vector2i min, Vector2i max, float tileSize, int skipTile)
     {
         var vertices = mesh.Vertices;
         for (var y = min.Y; y < max.Y; y++)
@@ -49,13 +85,14 @@ public partial class BaseShuttleControl
             for (var x = min.X; x < max.X; x++)
             {
                 var index = new Vector2i(x, y);
-                if (!tiles.TryGetValue(index, out var def))
+                if (!tiles.TryGetValue(index, out var def) || def.TileId == skipTile)
                     continue;
 
                 var bl = (Vector2) index * tileSize;
                 if (FullTile(def))
                 {
-                    while (x + 1 < max.X && tiles.TryGetValue(new Vector2i(x + 1, y), out var next) && FullTile(next))
+                    while (x + 1 < max.X && tiles.TryGetValue(new Vector2i(x + 1, y), out var next) &&
+                           next.TileId != skipTile && FullTile(next))
                         x++;
                     var tr = new Vector2(x + 1, y + 1) * tileSize;
                     vertices.Add(bl);

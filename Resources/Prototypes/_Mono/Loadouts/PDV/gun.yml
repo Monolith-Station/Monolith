@@ -1,36 +1,29 @@
 - type: loadoutGroup
   id: RogueFirearm
-  name: loadout-group-weapon
-  minLimit: 1
+  name: loadout-group-pdv-firearm # clearly mark as surplus weaponry
+  minLimit: 0
   loadouts:
-  - FactionC20RLoadout
-  - FactionVympelLoadout
-  - FactionPulsarLoadout
+  #- FactionC20RLoadout
+  #- FactionVympelLoadout
+  #- FactionPulsarLoadout
   - FactionAk220Loadout
+  - FactionAkmLoadout
   - FactionEnergyGunLoadout
-  fallbacks:
-  - FactionC20RLoadout
 
 - type: loadoutGroup
   id: RogueFirearmCommander
-  name: loadout-group-weapon
-  minLimit: 1
+  name: loadout-group-pdv-firearm
+  minLimit: 0
   loadouts:
-  - FactionC20RLoadout
-  - FactionVympelLoadout
-  - FactionPulsarLoadout
+  - FactionAk220Loadout
   - FactionAkmLoadout
   - FactionEnergyGunLoadout
-  - FactionWSPRLoadout
-  fallbacks:
-  - FactionC20RLoadout
 
 - type: loadoutGroup
   id: RogueSidearm
   name: loadout-group-pistol
   minLimit: 0
   loadouts:
-  - FactionPythonLoadout
   - FactionViperLoadout
 
 - type: loadoutGroup
@@ -43,18 +36,18 @@
   - Faction23x75mmAmmoLoadout # Pulsar
   - Faction762x39mmAmmoLoadout #AKM
   - FactionRechargerLoadout #Energy
-  - Faction762x39mmSubsonicAmmoLoadout #WESPR
   fallbacks:
   - Faction9x19SMGAmmoLoadout #C20r
 
 - type: loadoutGroup
-  id: RogueMag
+  id: RogueMag # keep options for the 25dc guns
   name: loadout-group-magazine
   minLimit: 1
   loadouts:
   - Faction9x19SMGAmmoLoadout #C20r
   - Faction556x45mmAmmoLoadout # Vympel
   - Faction23x75mmAmmoLoadout # Pulsar
+  - Faction762x39mmAmmoLoadout #AKM
   - FactionRechargerLoadout #Energy
   fallbacks:
   - Faction9x19SMGAmmoLoadout #C20r
@@ -65,5 +58,4 @@
   minLimit: 0
   loadouts:
   - Mercenary9x19mmPistolAmmoLoadout #Viper
-  - FactionMagnum357Loadout # Inspector/Python/Mateba
 

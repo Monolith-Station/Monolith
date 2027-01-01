@@ -3,22 +3,31 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Construction.Completions;
 using Content.Server.Construction.Components;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.NodeGroups;
 using Content.Server.NodeContainer.Nodes;
 using Content.Server.Spreader;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.ShipRepair.Components;
-using Content.Shared.Construction.Components;
+using Content.Shared.Construction;
+using Content.Shared.Construction.Prototypes;
+using Content.Shared.Construction.Steps;
 using Content.Shared.Decals;
 using Content.Shared.DeviceLinking;
+using Content.Shared.DoAfter;
+using Content.Shared.Instruments;
+using Content.Shared.Lathe;
 using Content.Shared.NodeContainer;
-using Content.Shared.Stacks;
+using Content.Shared.SmartFridge;
 using Content.Shared.Station;
+using Content.Shared.StationRecords;
 using Content.Shared.Storage;
+using Content.Shared.Telephone;
 using Content.Shared.VendingMachines;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
@@ -56,7 +65,47 @@ public sealed partial class SectorPoiPersistenceSystem
             bool alwaysWrite = false, ISerializationContext? context = null) => new MappingDataNode();
     }
 
-    private sealed class GridLinks<T> : ITypeWriter<Dictionary<EntityUid, T>>
+    private sealed class PartSlots(IPrototypeManager prototypes)
+    {
+        private Dictionary<ProtoId<ConstructionGraphPrototype>, HashSet<string>> _slots = new();
+
+        public HashSet<string> For(ConstructionComponent construction)
+        {
+            if (_slots.TryGetValue(construction.Graph, out var slots))
+                return slots;
+
+            _slots[construction.Graph] = slots = new();
+            if (!prototypes.TryIndex(construction.Graph, out var graph))
+                return slots;
+
+            void AddContainers(IReadOnlyList<IGraphAction> actions)
+            {
+                foreach (var action in actions)
+                {
+                    if (action is AddContainer { Container: { Length: > 0 } id })
+                        slots.Add(id);
+                }
+            }
+
+            foreach (var node in graph.Nodes.Values)
+            {
+                AddContainers(node.Actions);
+                foreach (var edge in node.Edges)
+                {
+                    AddContainers(edge.Completed);
+                    foreach (var step in edge.Steps)
+                    {
+                        AddContainers(step.Completed);
+                        if (step is EntityInsertConstructionGraphStep { Store.Length: > 0 } insert)
+                            slots.Add(insert.Store);
+                    }
+                }
+            }
+            return slots;
+        }
+    }
+
+    internal sealed class GridLinks<T> : ITypeWriter<Dictionary<EntityUid, T>>
     {
         public DataNode Write(ISerializationManager serializationManager, Dictionary<EntityUid, T> value,
             IDependencyCollection dependencies, bool alwaysWrite = false, ISerializationContext? context = null)
@@ -77,7 +126,7 @@ public sealed partial class SectorPoiPersistenceSystem
     private bool IsTransient(EntityUid uid) => _whitelist.IsValid(Rules.Exclude, uid);
 
     private record struct PrototypeState(bool Controller, string[]? Fills, bool Store,
-        MappingDataNode? Balance, HashSet<string>? Resets, MappingDataNode? EmptySolutions);
+        MappingDataNode? Balance, HashSet<string>? Resets, MappingDataNode? EmptySolutions, MappingDataNode? SlotFills);
 
     private sealed class GridSnapshot(MappingDataNode data, PoiPersistenceRulesPrototype rules)
     {
@@ -86,7 +135,7 @@ public sealed partial class SectorPoiPersistenceSystem
         public Dictionary<string, PrototypeState> Prototypes = new();
 
         public void IndexPrototype<T>(string id, Dictionary<string, T> components, MappingDataNode? balance = null,
-            MappingDataNode? emptySolutions = null)
+            MappingDataNode? emptySolutions = null, MappingDataNode? slotFills = null)
         {
             var controller = components.ContainsKey("AmeController");
             var fills = components.Keys.Where(Rules.SuppressFills.Contains).ToArray();
@@ -98,11 +147,11 @@ public sealed partial class SectorPoiPersistenceSystem
                     (resets ??= new()).UnionWith(types);
             }
             if (controller || fills.Length != 0 || store || resets != null)
-                Prototypes[id] = new PrototypeState(controller, fills, store, balance, resets, emptySolutions);
+                Prototypes[id] = new PrototypeState(controller, fills, store, balance, resets, emptySolutions, slotFills);
         }
     }
 
-    private GridSnapshot CaptureGrid(EntityUid grid)
+    private GridSnapshot CaptureGrid(EntityUid grid, SectorPoiPayload payload)
     {
         if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !_map.GetAllTiles(grid, mapGrid).MoveNext())
             throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
@@ -118,15 +167,47 @@ public sealed partial class SectorPoiPersistenceSystem
             return false;
         }
 
+        var managers = GetEntityQuery<ContainerManagerComponent>();
+        var construction = GetEntityQuery<ConstructionComponent>();
+        var machines = GetEntityQuery<MachineComponent>();
+        var reactors = GetEntityQuery<NuclearReactorComponent>();
+        var partSlots = new PartSlots(_prototypes);
+        var installed = new HashSet<EntityUid>();
+        var containers = new Dictionary<EntityUid, Dictionary<string, BaseContainer>>();
+
         void Filter(Entity<MetaDataComponent> ent, ref bool serializable)
         {
             if (!serializable || ent.Owner == grid)
                 return;
 
             var xform = Transform(ent);
-            serializable = xform.ParentUid == grid && !EntityManager.IsQueuedForDeletion(ent) &&
-                (xform.Anchored || AllowUnanchored(ent)) &&
-                !_whitelist.IsValid(rules.Exclude, ent);
+            var included = xform.ParentUid == grid ? xform.Anchored || AllowUnanchored(ent) : installed.Contains(ent);
+            serializable = included && !EntityManager.IsQueuedForDeletion(ent) && !_whitelist.IsValid(rules.Exclude, ent);
+            if (!serializable || !managers.TryComp(ent, out var manager))
+                return;
+
+            var slots = construction.TryComp(ent, out var building) ? partSlots.For(building) : null;
+            var machine = machines.CompOrNull(ent);
+            var reactor = reactors.HasComp(ent);
+            if (slots is not { Count: > 0 } && machine == null && !reactor)
+                return;
+
+            Dictionary<string, BaseContainer>? saved = null;
+            foreach (var (id, container) in manager.Containers)
+            {
+                if (slots?.Contains(id) != true && container != machine?.BoardContainer && container != machine?.PartContainer &&
+                    !(reactor && id == Drydock.DrydockSystem.EngineeringStage))
+                    continue;
+
+                saved ??= ent.Comp.EntityPrototype is { } proto && proto.TryComp<ContainerManagerComponent>(out var defaults, Factory)
+                    ? new(defaults.Containers)
+                    : new();
+                saved[id] = container;
+                installed.UnionWith(container.ContainedEntities);
+            }
+
+            if (saved != null)
+                containers.Add(ent, saved);
         }
 
         var serializer = new EntitySerializer(_dependencies, new SerializationOptions
@@ -139,16 +220,39 @@ public sealed partial class SectorPoiPersistenceSystem
         provider.RegisterSerializer(new SkipRuntimeData<ShipRepairDataComponent>());
         provider.RegisterSerializer(new SkipRuntimeData<ContainerManagerComponent>());
         provider.RegisterSerializer(new SkipRuntimeData<DrydockComponent>());
+        provider.RegisterSerializer(new SkipRuntimeData<ActiveInstrumentComponent>());
         provider.RegisterSerializer(new GridLinks<ItemStorageLocation>());
         provider.RegisterSerializer(new GridLinks<HashSet<(ProtoId<SourcePortPrototype>, ProtoId<SinkPortPrototype>)>>());
         provider.RegisterSerializer(new SkipRuntimeData<Dictionary<string, VendingMachineInventoryEntry>>());
         provider.RegisterSerializer(new SkipRuntimeData<Dictionary<string, VendingMachineLotData>>());
+        provider.RegisterSerializer(new SkipRuntimeData<Dictionary<SmartFridgeEntry, HashSet<NetEntity>>>());
+        provider.RegisterSerializer(new SkipRuntimeData<List<LatheRecipeBatch>>());
+        provider.RegisterSerializer(new SkipRuntimeData<DoAfterId>());
+        provider.RegisterSerializer(new SkipRuntimeData<StationRecordsFilter>());
+        provider.RegisterSerializer(new SkipRuntimeData<TelephoneCallRecord>());
         serializer.OnIsSerializeable += Filter;
         serializer.SerializeEntityRecursive(grid);
         if (serializer.GetCategory() != FileCategory.Grid)
             throw new InvalidDataException($"Failed to serialize {ToPrettyString(grid)} as a single grid.");
 
-        CaptureEquipment(serializer);
+        var nodes = GetEntityQuery<NodeContainerComponent>();
+        foreach (var (uid, entity) in serializer.EntityData.Values)
+        {
+            if (reactors.TryComp(uid, out var reactor) && !reactor.ApplyPrefab &&
+                Transform(uid) is { Anchored: true } transform && transform.ParentUid == grid)
+            {
+                var tile = _map.LocalToTile(grid, mapGrid, transform.Coordinates);
+                (payload.ReactorsV1 ??= []).Add(_loadingDock.CapturePoiReactor(uid, tile));
+            }
+
+            if (nodes.TryComp(uid, out var container))
+                CapturePipeGas(entity, container);
+
+            if (containers.TryGetValue(uid, out var saved))
+                GetOrAddComponent(entity, "ContainerContainer")["containers"] =
+                    _serialization.WriteValue(saved, context: serializer, notNullableOverride: true);
+        }
+
         var snapshot = new GridSnapshot(serializer.Write(), rules);
         foreach (var (id, components) in serializer.PrototypeCache)
         {
@@ -158,51 +262,6 @@ public sealed partial class SectorPoiPersistenceSystem
             snapshot.IndexPrototype(id, components, balance);
         }
         return snapshot;
-    }
-
-    private void CaptureEquipment(EntitySerializer serializer)
-    {
-        var nodes = GetEntityQuery<NodeContainerComponent>();
-        var machines = GetEntityQuery<MachineComponent>();
-        var parts = GetEntityQuery<MachinePartComponent>();
-        var stacks = GetEntityQuery<StackComponent>();
-        foreach (var (uid, entity) in serializer.EntityData.Values)
-        {
-            if (nodes.TryComp(uid, out var container))
-                CapturePipeGas(entity, container);
-
-            if (!machines.TryComp(uid, out var machine) || machine.Board == null || machine.PartContainer == null ||
-                machine.BoardContainer.ContainedEntities.Count != 1 ||
-                !TryComp<MachineBoardComponent>(machine.BoardContainer.ContainedEntities[0], out var board))
-                continue;
-
-            MappingDataNode? replacements = null;
-            foreach (var item in machine.PartContainer.ContainedEntities)
-            {
-                if (!parts.TryComp(item, out var part) || Prototype(item) is not { } proto ||
-                    !board.Requirements.TryGetValue(part.PartType, out var required) ||
-                    !_prototypes.TryIndex(part.PartType, out var definition))
-                    continue;
-
-                var stock = machine.PartOverrides.GetValueOrDefault(part.PartType, definition.StockPartPrototype);
-                if (proto.ID == stock.Id)
-                    continue;
-
-                replacements ??= new MappingDataNode();
-                if (!replacements.TryGet<SequenceDataNode>(part.PartType.Id, out var installed))
-                {
-                    installed = new SequenceDataNode();
-                    replacements.Add(part.PartType.Id, installed);
-                }
-
-                var count = stacks.TryComp(item, out var stack) ? stack.Count : 1;
-                for (var i = 0; i < count && installed.Count < required; i++)
-                    installed.Add(new ValueDataNode(proto.ID));
-            }
-
-            if (replacements != null)
-                GetOrAddComponent(entity, "Machine")["restoredParts"] = replacements;
-        }
     }
 
     private void CapturePipeGas(MappingDataNode entity, NodeContainerComponent container)
@@ -315,6 +374,8 @@ public sealed partial class SectorPoiPersistenceSystem
                 throw new InvalidDataException("Missing POI grid data.");
 
             var emptyCandidate = IsEmptyLayout(data);
+            if (state.Payload.GridYaml.Contains(LegacyBoard, StringComparison.Ordinal))
+                MigrateInlineBoards(data);
             var fallback = PrepareRestore(data, poi);
             var options = new MapLoadOptions
             {
@@ -343,6 +404,17 @@ public sealed partial class SectorPoiPersistenceSystem
                 throw new InvalidDataException("No tiles loaded from a nonempty or ambiguous snapshot.");
             if (fallback != null)
                 ResetInvalidVariants(restored, fallback);
+
+            if (state.Payload.ReactorsV1 is { } reactors)
+            {
+                foreach (var reactor in reactors)
+                {
+                    var tile = new Vector2i(reactor.Key.X, reactor.Key.Y);
+                    var uid = _map.GetAnchoredEntities(restored, tile).SingleOrDefault(ent => HasComp<NuclearReactorComponent>(ent));
+                    if (!uid.IsValid() || !_loadingDock.RestorePoiReactor(uid, reactor))
+                        throw new InvalidDataException($"Couldn't restore the reactor at {tile}.");
+                }
+            }
 
             grid = restored;
             _restoredGrids[key] = restored.Owner;
@@ -391,6 +463,7 @@ public sealed partial class SectorPoiPersistenceSystem
         }
 
         var snapshot = new GridSnapshot(data, Rules);
+        var slots = new PartSlots(_prototypes);
         var excluded = new HashSet<string>();
         var groups = data.Get<SequenceDataNode>("entities");
         for (var i = groups.Count - 1; i >= 0; i--)
@@ -402,7 +475,8 @@ public sealed partial class SectorPoiPersistenceSystem
             var resolved = ResolveSavedEntity(proto.Value);
             if (resolved != null && !resolved.HasComp<PoiTransientComponent>(Factory))
             {
-                snapshot.IndexPrototype(proto.Value, resolved.Components, emptySolutions: EmptySolutions(resolved));
+                snapshot.IndexPrototype(proto.Value, resolved.Components, emptySolutions: EmptySolutions(resolved),
+                    slotFills: LegacyFills(resolved, slots));
                 DisableStartupDefaults(group, resolved, snapshot.Rules);
                 continue;
             }
@@ -475,11 +549,14 @@ public sealed partial class SectorPoiPersistenceSystem
         foreach (ValueDataNode node in nullspace)
             excluded.Add(node.Value);
 
+        var groups = data.Get<SequenceDataNode>("entities");
+        if (excluded.Count != 0)
+            ExcludeDescendants(groups, excluded);
         if (excluded.Contains(gridId))
             throw new InvalidDataException("Cannot remove the root POI grid.");
 
         nullspace.Clear();
-        foreach (MappingDataNode group in data.Get<SequenceDataNode>("entities"))
+        foreach (MappingDataNode group in groups)
         {
             var prototype = group.TryGet<ValueDataNode>("proto", out var proto)
                 ? snapshot.Prototypes.GetValueOrDefault(proto.Value)
@@ -504,11 +581,48 @@ public sealed partial class SectorPoiPersistenceSystem
         return berths;
     }
 
+    private static void ExcludeDescendants(SequenceDataNode groups, HashSet<string> excluded)
+    {
+        var children = new Dictionary<string, List<string>>();
+        foreach (MappingDataNode group in groups)
+        foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
+        {
+            if (!entity.TryGet<SequenceDataNode>("components", out var components))
+                continue;
+
+            foreach (MappingDataNode component in components)
+            {
+                if (component.Get<ValueDataNode>("type").Value != "Transform" ||
+                    !component.TryGet<ValueDataNode>("parent", out var parent))
+                    continue;
+
+                if (!children.TryGetValue(parent.Value, out var ids))
+                    children[parent.Value] = ids = new();
+                ids.Add(entity.Get<ValueDataNode>("uid").Value);
+                break;
+            }
+        }
+
+        var pending = new Queue<string>(excluded);
+        while (pending.TryDequeue(out var id))
+        {
+            if (!children.TryGetValue(id, out var ids))
+                continue;
+
+            foreach (var child in ids)
+            {
+                if (excluded.Add(child))
+                    pending.Enqueue(child);
+            }
+        }
+    }
+
     private static void ResetComponents(MappingDataNode entity, SequenceDataNode? components, PrototypeState prototype,
         PoiPersistenceRulesPrototype rules, bool grid, HashSet<string> excluded, IPrototypeManager? prototypes, HashSet<Guid> berths)
     {
         MappingDataNode? supplier = null;
         MappingDataNode? store = null;
+        var hasSavedSlots = false;
         for (var i = (components?.Count ?? 0) - 1; components != null && i >= 0; i--)
         {
             var component = (MappingDataNode) components[i];
@@ -542,6 +656,21 @@ public sealed partial class SectorPoiPersistenceSystem
 
             switch (type)
             {
+                case "ContainerContainer":
+                    if (!component.TryGet<MappingDataNode>("containers", out var slots))
+                    {
+                        components.RemoveAt(i);
+                        break;
+                    }
+                    hasSavedSlots = true;
+                    foreach (var (_, slot) in slots)
+                    {
+                        if (slot is not MappingDataNode container)
+                            continue;
+                        RemoveMissingReferences(container, "ent", excluded);
+                        RemoveMissingReferences(container, "ents", excluded);
+                    }
+                    break;
                 case "Store":
                     store = component;
                     break;
@@ -609,6 +738,9 @@ public sealed partial class SectorPoiPersistenceSystem
             }
         }
 
+        if (hasSavedSlots && prototypes != null)
+            GetOrAddComponent(entity, "ConstructionPartsLoaded");
+
         if (prototype.Fills is { Length: > 0 } fills)
         {
             if (missing == null)
@@ -619,6 +751,18 @@ public sealed partial class SectorPoiPersistenceSystem
 
             foreach (var fill in fills)
             {
+                if (fill == "ContainerFill" && !hasSavedSlots && prototype.SlotFills != null)
+                {
+                    missing.Remove(new ValueDataNode(fill));
+                    components ??= AddComponents(entity);
+                    components.Add(new MappingDataNode
+                    {
+                        { "type", fill },
+                        { "containers", prototype.SlotFills.Copy() },
+                    });
+                    continue;
+                }
+
                 if (!IsMissing(missing, fill))
                     missing.Add(new ValueDataNode(fill));
             }

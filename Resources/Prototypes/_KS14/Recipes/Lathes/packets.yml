@@ -1,0 +1,10 @@
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: PacketNetworkConfigurator
+  result: PacketNetworkConfigurator
+  materials:
+    Steel: 200
+    Plastic: 200
+    Copper: 300
+    Lithium: 100
+    Gold: 100

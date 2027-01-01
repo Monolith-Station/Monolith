@@ -21,6 +21,13 @@
                 <Button Name="SelectAllBtn" Text="Select All" Margin="2"/>
                 <Button Name="DeselectAllBtn" Text="Clear" Margin="2"/>
             </BoxContainer>
+            <!-- Mono Start -->
+            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Name="ReturnBtn" Text="{Loc 'drone-control-return'}" Margin="2" Disabled="True"/>
+                <Button Name="ClearOrdersBtn" Text="{Loc 'drone-control-clear-orders'}" Margin="2" Disabled="True"/>
+                <Button Name="SensorsBtn" Text="{Loc 'drone-control-sensors'}" Margin="2" Disabled="True"/>
+            </BoxContainer>
+            <!-- Mono End -->
         </BoxContainer>
 
         <!-- Mono - wrap -->

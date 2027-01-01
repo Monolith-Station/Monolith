@@ -30,8 +30,8 @@ plant-analyzer-implant-hint = Select a stored entry, then use the analyzer on a 
 plant-analyzer-delete-mutations-hint = Use the analyzer on a seed or plant to clear its accumulated mutations.
 
 
-plant-analyzer-database-consume-gas = Consume {$gas}: {$value}
-plant-analyzer-database-exude-gas = Exude {$gas}: {$value}
+plant-analyzer-database-consume-gas = Consume {$gas}: {NATURALFIXED($value, 4)}
+plant-analyzer-database-exude-gas = Exude {$gas}: {NATURALFIXED($value, 4)}
 plant-analyzer-database-chemical = {$reagent}: Min - {$min}, Max - {$max}, Potency Divisor - {$divisor}, Inherent - {$inherent}
 
 plant-analyzer-gene-nutrientconsumption = Nutrient consumption

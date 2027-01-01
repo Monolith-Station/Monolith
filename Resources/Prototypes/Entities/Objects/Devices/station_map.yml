@@ -37,6 +37,26 @@
   - BaseHandheldStationMap
   - BaseHandheldComputer
   suffix: Handheld, Powered
+  components:
+  # Mono Start - WizDen #45016
+  - type: Sprite
+    sprite: Objects/Devices/tablets.rsi
+    layers:
+    - state: tablet
+    - state: generic
+      shader: unshaded
+      visible: false
+      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerCellSlotVisuals.CanUse:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+  - type: PowerCellDraw
+    showUsableCharge: true
+  # Mono End
 
 - type: entity
   id: HandheldStationMapEmpty

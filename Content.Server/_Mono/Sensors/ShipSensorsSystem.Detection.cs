@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._Mono.Detection;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Sensors;
 
@@ -157,6 +158,9 @@ public sealed partial class ShipSensorsSystem
             var seenByVisual = visualRange > 0f && dist <= visualRange;
 
             if (!seenByArsFirm && !seenByArsWeak && !seenByEsm && !seenByIr && !seenByVisual)
+                continue;
+
+            if (TryComp<MaximumDetectionRangeComponent>(otherUid, out var maxVisualComp) && dist > maxVisualComp.Range)
                 continue;
 
             var level = DetectionLevel.Undetected;

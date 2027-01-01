@@ -2,14 +2,11 @@ using System.Linq;
 using Content.Client.Projectiles;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.Projectiles;
-using Content.Shared.Weapons.Ranged.Events;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.GameObjects;
 using Robust.Client.Physics;
 using Robust.Client.Player;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Robust.Shared.Player;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -19,7 +16,6 @@ namespace Content.Client._RMC14.Weapons.Ranged.Prediction;
 
 public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 {
-    [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private Robust.Client.Physics.PhysicsSystem _physics = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ProjectileSystem _projectile = default!;
@@ -38,7 +34,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve);
         SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(OnAfterSolve);
-        SubscribeLocalEvent<RequestShootEvent>(OnShootRequest);
+        // Mono - SharedGunSystem handles shoot requests.
 
         SubscribeLocalEvent<PredictedProjectileClientComponent, UpdateIsPredictedEvent>(OnClientProjectileUpdateIsPredicted);
         SubscribeLocalEvent<PredictedProjectileClientComponent, ComponentStartup>(OnClientProjectileStartup);
@@ -71,14 +67,6 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 
             predicted.Coordinates = null;
         }
-    }
-
-    private void OnShootRequest(RequestShootEvent ev, EntitySessionEventArgs args)
-    {
-        if (_timing.IsFirstTimePredicted)
-            return;
-
-        _gun.ShootRequested(ev.Gun, ev.Coordinates, ev.Target, null, args.SenderSession);
     }
 
     private void OnClientProjectileUpdateIsPredicted(Entity<PredictedProjectileClientComponent> ent, ref UpdateIsPredictedEvent args)

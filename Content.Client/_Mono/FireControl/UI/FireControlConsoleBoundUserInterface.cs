@@ -1,6 +1,7 @@
 // Copyright Rane (elijahrane@gmail.com) 2025
 // All rights reserved. Relicensed under AGPL with permission
 
+using Content.Shared._Mono.Drill;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
 using JetBrains.Annotations;
@@ -23,7 +24,8 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
     {
         base.Open();
         _window = this.CreateWindow<FireControlWindow>();
-        _window.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
+        _window.Weapons.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
+        _window.EnableSurvey(msg => SendMessage(msg));
 
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
@@ -32,13 +34,13 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
             SendMessage(new SensorsSetLockMessage { Target = net });
 
         _window.OnLock += msg => SendMessage(msg);
-        _window.OnRadarTrack += msg => SendMessage(msg);
+        _window.Weapons.OnRadarTrack += enabled => SendMessage(new SensorsSetRadarTrackMessage { Enabled = enabled });
         _window.Radar.OnLockTarget += net =>
             SendMessage(new SensorsSetLockMessage { Target = net });
         _window.Radar.OnClearLock += () =>
             SendMessage(new SensorsSetLockMessage { Target = null });
 
-        _window.OnServerRefresh += OnRefreshServer;
+        _window.Weapons.OnServerRefresh += OnRefreshServer;
 
         _window.Radar.OnRadarClick += coords =>
         {
@@ -62,6 +64,13 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         };
 
         _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is SurveyUpdate survey)
+            _window?.ShowSurvey(survey);
     }
 
     private void OnRefreshServer()
@@ -93,7 +102,7 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         if (_window?.Radar is FireControlNavControl navControl)
         {
             navControl.SetConsole(Owner);
-            navControl.UpdateControllables(Owner, castState.FireControllables);
+            navControl.UpdateControllables(castState.FireControllables);
             navControl.SetRadarLockState(castState.NavState.Lock);
         }
     }

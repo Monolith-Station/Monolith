@@ -35,7 +35,6 @@
                     <RichTextLabel Name="SecurityLabel" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>
                     <CollapsibleHeading Name="SecurityToggle" Title="{Loc drydock-security}" StyleClasses="button ButtonSquare"/>
                     <controls:ConfirmButton Name="RemoveButton" MinWidth="95" StyleClasses="ButtonSquare"/>
-                    <controls:ConfirmButton Name="BreakButton" MinWidth="185" StyleClasses="ButtonSquare" ToolTip="{Loc drydock-break-hint}"/>
                 </BoxContainer>
                 <BoxContainer Name="SecurityPurchases" Orientation="Vertical" SeparationOverride="2" Visible="False">
                     <controls:ConfirmButton Name="LockButton" StyleClasses="ButtonSquare" ToolTip="{Loc drydock-lock-hint}"/>

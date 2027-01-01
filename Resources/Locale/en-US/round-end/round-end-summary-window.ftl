@@ -6,6 +6,7 @@ round-end-summary-window-round-id-label = Round [color=white]#{$roundId}[/color]
 round-end-summary-window-gamemode-name-label = {""}
 # round-end-summary-window-gamemode-name-label = The game mode was [color=white]{$gamemode}[/color].
 # End Frontier
-round-end-summary-window-duration-label = It lasted for [color=yellow]{$hours} hours, {$minutes} minutes, and {$seconds} seconds.
+# Mono
+round-end-summary-window-duration-label = It lasted for [color=yellow]{$hours}h {$minutes}m {$seconds}s[/color].
 round-end-summary-window-player-info-if-observer-text = [color=gray]{$playerOOCName}[/color] was [color=lightblue]{$playerICName}[/color], an observer.
 round-end-summary-window-player-info-if-not-observer-text = [color=gray]{$playerOOCName}[/color] was [color={$icNameColor}]{$playerICName}[/color] playing role of [color=orange]{$playerRole}[/color].

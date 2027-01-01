@@ -1,0 +1,32 @@
+- type: constructionGraph
+  id: CivicSteelFoldingChairGraph
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: chair
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+      - material: MetalRod
+        amount: 2
+      - tool: Screwing
+        doAfter: 1
+  - node: chair
+    entity: CMChair
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+      - !type:SpawnPrototype
+        prototype: PartRodMetal1
+        amount: 2
+      steps:
+      - tool: Screwing
+        doAfter: 2

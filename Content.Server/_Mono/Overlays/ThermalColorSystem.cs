@@ -44,7 +44,7 @@ public sealed partial class ThermalColorSystem : EntitySystem
         if (!_ui.HasUi(ent.Owner, key))
             _ui.SetUi(ent.Owner, key, new InterfaceData("ThermalColorBoundUserInterface"));
 
-        _ui.SetUiState(ent.Owner, key, new ThermalColorUiState(ent.Comp.Color));
+        _ui.SetUiState(ent.Owner, key, new ThermalColorUiState(ent.Comp.Color, ent.Comp.BlackHot));
         _ui.TryOpenUi(ent.Owner, key, user);
     }
 
@@ -64,11 +64,12 @@ public sealed partial class ThermalColorSystem : EntitySystem
             return;
 
         var color = new Color(Math.Clamp(requested.R, 0f, 1f), Math.Clamp(requested.G, 0f, 1f), Math.Clamp(requested.B, 0f, 1f));
-        if (ent.Comp.Color == color)
+        if (ent.Comp.Color == color && ent.Comp.BlackHot == args.BlackHot)
             return;
 
         ent.Comp.Color = color;
+        ent.Comp.BlackHot = args.BlackHot;
         Dirty(ent);
-        _ui.SetUiState(ent.Owner, ThermalColorUiKey.Key, new ThermalColorUiState(color));
+        _ui.SetUiState(ent.Owner, ThermalColorUiKey.Key, new ThermalColorUiState(color, ent.Comp.BlackHot));
     }
 }

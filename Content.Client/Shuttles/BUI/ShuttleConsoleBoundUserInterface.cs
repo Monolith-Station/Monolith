@@ -1,4 +1,5 @@
 using Content.Client.Shuttles.UI;
+using Content.Shared._Mono.Drill; // Mono
 using Content.Shared._Mono.Sensors;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Events;
@@ -36,6 +37,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
         _window.ToggleFTLLockRequest += OnToggleFTLLockRequest;
 
         // Mono
+        _window.GunneryMessage += msg => SendMessage(msg);
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
         _window.Sensors.OnDatalink += msg => SendMessage(msg);
@@ -43,7 +45,18 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
             SendMessage(new SensorsSetLockMessage { Target = net });
 
         NfOpen(); // Frontier
+
+        _window.EnableSurvey(msg => SendMessage(msg)); // Mono
     }
+
+    // Mono Start
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is SurveyUpdate survey)
+            _window?.ShowSurvey(survey);
+    }
+    // Mono End
 
     private void OnToggleFTLLockRequest(List<NetEntity> dockEntities, bool enabled)
     {

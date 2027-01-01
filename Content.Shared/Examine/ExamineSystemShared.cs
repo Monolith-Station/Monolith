@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Numerics; // Mono
 using System.Text;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Ghost;
@@ -165,18 +166,18 @@ namespace Content.Shared.Examine
             return TryComp<EyeComponent>(uid, out var eye) && eye.DrawFov;
         }
 
-        public bool InRangeUnOccluded(MapCoordinates origin, MapCoordinates other, float range, Ignored? predicate, bool ignoreInsideBlocker = true, IEntityManager? entMan = null)
+        public bool InRangeUnOccluded(MapCoordinates origin, MapCoordinates other, float range, Ignored? predicate, bool ignoreInsideBlocker = true) // Mono - WizDen #44843
         {
             // No, rider. This is better.
             // ReSharper disable once ConvertToLocalFunction
             var wrapped = (EntityUid uid, Ignored? wrapped)
                 => wrapped != null && wrapped(uid);
 
-            return InRangeUnOccluded(origin, other, range, predicate, wrapped, ignoreInsideBlocker, entMan);
+            return InRangeUnOccluded(origin, other, range, predicate, wrapped, ignoreInsideBlocker); // Mono - WizDen #44843
         }
 
         public bool InRangeUnOccluded<TState>(MapCoordinates origin, MapCoordinates other, float range,
-            TState state, Func<EntityUid, TState, bool> predicate, bool ignoreInsideBlocker = true, IEntityManager? entMan = null)
+            TState state, Func<EntityUid, TState, bool> predicate, bool ignoreInsideBlocker = true) // Mono - WizDen #44843
         {
             if (other.MapId != origin.MapId ||
                 other.MapId == MapId.Nullspace) return false;
@@ -190,40 +191,56 @@ namespace Content.Shared.Examine
 
             if (MathHelper.CloseTo(length, 0)) return true;
 
+            // Mono Start - WizDen #44843
+            var ray = new Ray(origin.Position, dir / length);
+            var maxFraction = 1f;
             if (length > MaxRaycastRange)
             {
                 Log.Warning("InRangeUnOccluded check performed over extreme range. Limiting CollisionRay size.");
+                maxFraction = MaxRaycastRange / length;
                 length = MaxRaycastRange;
             }
 
-            var ray = new Ray(origin.Position, dir.Normalized());
-            var rayResults = _occluder
-                .IntersectRayWithPredicate(origin.MapId, ray, length, state, predicate, false);
+            return _occluder.IntersectRay(origin.MapId, ray, length,
+                (state, predicate, start: origin.Position, end: other.Position, maxFraction, ignoreInsideBlocker, transform: _transform),
+                static (wall, args) => args.predicate(wall.Owner, args.state) ||
+                    !BlocksSight(wall.Comp1.Polygon, args.transform.GetInvWorldMatrix(wall.Comp2),
+                        args.start, args.end, args.maxFraction, args.ignoreInsideBlocker)) == null;
+        }
 
-            if (rayResults.Count == 0) return true;
-
-            if (!ignoreInsideBlocker) return false;
-
-            foreach (var result in rayResults)
-            {
-                if (!TryComp(result.HitEntity, out OccluderComponent? o))
-                {
-                    continue;
-                }
-
-                var bBox = o.LocalBounds;
-                bBox = bBox.Translated(_transform.GetWorldPosition(result.HitEntity));
-
-                if (bBox.Contains(origin.Position) || bBox.Contains(other.Position))
-                {
-                    continue;
-                }
-
+        private static bool BlocksSight(ReadOnlySpan<Vector2> polygon, Matrix3x2 inverse,
+            Vector2 start, Vector2 end, float maxFraction, bool ignoreInside)
+        {
+            if (polygon.Length < 3)
                 return false;
+
+            start = Vector2.Transform(start, inverse);
+            end = Vector2.Transform(end, inverse);
+            var winding = MathF.Sign(Vector2Helpers.Cross(polygon[1] - polygon[0], polygon[2] - polygon[0]));
+            var enter = 0f;
+            var exit = 1f;
+            var previous = polygon[^1];
+            foreach (var vertex in polygon)
+            {
+                var edge = vertex - previous;
+                var from = winding * Vector2Helpers.Cross(edge, start - previous);
+                var to = winding * Vector2Helpers.Cross(edge, end - previous);
+                previous = vertex;
+
+                if (from < 0 && to < 0)
+                    return false;
+                if (from < 0)
+                    enter = MathF.Max(enter, from / (from - to));
+                else if (to < 0)
+                    exit = MathF.Min(exit, from / (from - to));
+
+                if (enter > exit || enter > maxFraction)
+                    return false;
             }
 
-            return true;
+            return !ignoreInside || enter > 0 && exit < 1;
         }
+        // Mono End
 
         public bool InRangeUnOccluded(EntityUid origin, EntityUid other, float range = ExamineRange, Ignored? predicate = null, bool ignoreInsideBlocker = true)
         {

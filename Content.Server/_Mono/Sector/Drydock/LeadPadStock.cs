@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Content.Server._Mono.FireControl;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared.Actions;
@@ -166,8 +167,26 @@ public sealed partial class DrydockSystem
         return string.Join("\n", lines);
     }
 
+    internal bool TryMountStoredGun(EntityUid grid, Dictionary<string, int> counts, LoadingRack rack, int index,
+        EntityUid mount)
+    {
+        if ((uint) index >= rack.Guns.Count || !TryComp<HardpointComponent>(mount, out var socket) ||
+            socket.anchoring != null || !_prototypes.TryIndex<EntityPrototype>(rack.Guns[index].Proto, out var proto) ||
+            !StoredHardpoint.Fits(socket, proto, Factory))
+            return false;
+
+        var xform = Transform(mount);
+        if (!TryWithdrawPadGun(grid, counts, rack, index, xform.Coordinates,
+                gun => Transform(gun).Anchored && Comp<HardpointAnchorableOnlyComponent>(gun).anchoredTo == mount &&
+                       socket.anchoring == gun, mount))
+            return false;
+        if (TryComp<FireControlGridComponent>(grid, out var control))
+            _fireControl.RefreshControllables(grid, control);
+        return true;
+    }
+
     internal bool TryWithdrawPadGun(EntityUid grid, Dictionary<string, int> counts, LoadingRack rack, int index,
-        EntityCoordinates coords, Func<EntityUid, bool> authorized)
+        EntityCoordinates coords, Func<EntityUid, bool> authorized, EntityUid? mount = null)
     {
         if ((uint) index >= rack.Guns.Count || !ValidRack(rack, counts) || !_busyDocks.Add(grid))
             return false;
@@ -175,12 +194,16 @@ public sealed partial class DrydockSystem
         try
         {
             var id = rack.Guns[index].Proto;
-            var uid = SpawnAttachedTo(id, coords);
+            var uid = SpawnAttachedTo(id, coords, rotation: mount is { } point ? Transform(point).LocalRotation : default);
             pending = uid;
-            _transform.Unanchor(uid);
-            if (Transform(uid).Anchored || !TryApplyGun(uid, rack.Guns[index], out _) || !authorized(uid) ||
-                !CapturePadGun(grid, uid, out var restored) || restored.Position != coords ||
-                !SameContents(rack.Guns[index], restored.Original) || !ReferenceEquals(GetRack(counts), rack))
+            if (mount == null)
+                _transform.Unanchor(uid);
+            if (Transform(uid).Anchored != mount.HasValue || !TryApplyGun(uid, rack.Guns[index], out _) || !authorized(uid))
+                return false;
+            if (mount == null && (!CapturePadGun(grid, uid, out var restored) || restored.Position != coords ||
+                !SameContents(rack.Guns[index], restored.Original)))
+                return false;
+            if (!ReferenceEquals(GetRack(counts), rack))
                 return false;
             var next = rack with { Guns = new(rack.Guns) };
             next.Guns.RemoveAt(index);

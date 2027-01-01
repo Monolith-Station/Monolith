@@ -15,6 +15,10 @@
           CrocusDockworker: [ 0, 12 ]
           PdvInfantry: [ 0, -1 ]
           TsfInfantry: [ 0, -1 ]
+      - type: PopulationJobSlots
+        job: CrocusDockworker
+        playersPerSlot: 3
+        minSlots: 1
       - type: ExtraStationInformation
         icon: /Textures/_Mono/Logo/icon/icon-256x256.png
         stationSubtext: 'frontier-lobby-crocus-subtext'
@@ -28,6 +32,18 @@
         - /Maps/_Mono/Crocus/jianghui_industrial_4.yml
         - /Maps/_Mono/Crocus/jianghui_industrial_5.yml
         zLevelsComponentOverrides:
+        - type: GridExplosionResistance
+          tileBreakScale: 0.125
+        - type: CrocusFire
+          grass:
+          - FloorPlanetGrassCrocus
+          - FloorPlanetGrassCrocusNoEdge
+          - FloorPlanetRedGrassCrocus
+          - FloorPlanetRedGrassCrocusNoEdge
+          minBurnTime: 30
+          maxBurnTime: 60
+          patchTime: 8
+          scorchTime: 120
         - type: MapAtmosphere
           space: False
           mixture:
@@ -46,4 +62,5 @@
           initialOffset: false
         - type: SunShadowCycle
         - type: CEZLevelRoof
+          bakedRoofs: true
         - type: SunShadow

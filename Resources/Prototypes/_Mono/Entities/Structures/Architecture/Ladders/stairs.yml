@@ -8,6 +8,15 @@
     sprite: _RMC14/Structures/stairs.rsi
 
 - type: entity
+  id: MonoCEZLevelVehicleRamp
+  name: vehicle ramp
+  parent: [ CEZLevelLadderBase, MonoCEZLevelsLadderRMCBase ]
+  components:
+  - type: Sprite
+    state: rampbottom
+  - type: VehicleRamp
+
+- type: entity
   id: MonoCEZLevelLadderRMCKutjevoFull
   parent:
   - CEZLevelLadderBase

@@ -12,6 +12,9 @@
       - state: server_o
         map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: ResearchServer
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: TechnologyDatabase
     supportedDisciplines:
     - Industrial

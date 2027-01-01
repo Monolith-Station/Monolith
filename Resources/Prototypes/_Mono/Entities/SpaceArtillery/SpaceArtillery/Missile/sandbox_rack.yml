@@ -1,0 +1,90 @@
+- type: entity
+  parent: BaseStructure
+  id: SandboxMissileRack
+  name: SS-N-40 missile rack
+  description: A stowage rack for SS-N-40 missiles, capable of holding 2 Sandbox missiles.
+  components:
+  - type: Anchorable
+  - type: Rotatable
+    rotateWhileAnchored: false
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.45,-0.45,1.45,0.45"
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Sprite
+    sprite: _Mono/Structures/Storage/sandbox_rack.rsi
+    layers:
+    - state: rack
+    - map: [upper]
+      state: 8k30
+      offset: 0, 0.1875
+      visible: false
+    - map: [lower]
+      state: 8k30
+      offset: 0, -0.1875
+      visible: false
+  - type: ContainerContainer
+    containers:
+      lower: !type:ContainerSlot
+      upper: !type:ContainerSlot
+  - type: SandboxRack
+    slots: [lower, upper]
+    delay: 1
+    insertSound: /Audio/_Mono/Items/metal_close.ogg
+    ejectSound: /Audio/_Mono/Items/metal_clack.ogg
+  - type: Appearance
+  - type: ESItemMapper
+    mappings:
+      lower:
+      - containerId: lower
+        state: 8k35_bvcm
+        whitelist:
+          tags: [SandboxBVCM]
+      - containerId: lower
+        state: 8k35_bvk
+        whitelist:
+          tags: [SandboxBVK]
+      - containerId: lower
+        state: atlant
+        whitelist:
+          tags: [SandboxAtlant]
+      - containerId: lower
+        state: 8k30
+      upper:
+      - containerId: upper
+        state: 8k35_bvcm
+        whitelist:
+          tags: [SandboxBVCM]
+      - containerId: upper
+        state: 8k35_bvk
+        whitelist:
+          tags: [SandboxBVK]
+      - containerId: upper
+        state: atlant
+        whitelist:
+          tags: [SandboxAtlant]
+      - containerId: upper
+        state: 8k30
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [Destruction]

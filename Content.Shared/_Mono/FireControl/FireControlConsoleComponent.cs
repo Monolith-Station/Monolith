@@ -8,6 +8,12 @@ namespace Content.Shared._Mono.FireControl;
 [RegisterComponent]
 public sealed partial class FireControlConsoleComponent : Component
 {
+    /// <summary>
+    /// Exposes gunnery through the shuttle console's Nav screen instead of its own interface.
+    /// </summary>
+    [DataField]
+    public bool SharedWithShuttle;
+
     [ViewVariables]
     public EntityUid? ConnectedServer = null;
 

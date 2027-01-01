@@ -453,12 +453,10 @@ public partial class SharedGunSystem
                 Containers.Remove(slot.Value, component.AmmoContainer);
                 component.Chambers[i] = null;
 
-                if (!_netManager.IsClient){
+                // Mono Start - make sure the cartridges still despawn after we removed component earlier and get the proper despawn timer
+                if (!_netManager.IsClient)
                     EjectCartridge(slot.Value);
-                    if(TryComp<CartridgeAmmoComponent>(slot.Value, out var cartridge) && cartridge.Spent == true){ // Mono start - make sure the cartridges still despawn after we removed component earlier and get the proper despawn timer
-                        EnsureComp<TimedDespawnComponent>(slot.Value).Lifetime = cartridge.AutoTimedDespawn;
-                    } // Mono end
-                }
+                // Mono End
                 anyEmpty = true;
             }
         }
@@ -649,6 +647,10 @@ public partial class SharedGunSystem
             component.AmmoSlots.Add(null);
         }
 
+        // Mono Start
+        if (component.Chambers.Length == component.Capacity)
+            return;
+        // Mono End
         component.Chambers = new bool?[component.Capacity];
 
         if (component.FillPrototype != null)

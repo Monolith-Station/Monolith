@@ -108,6 +108,19 @@
       tags:
       - MMCUplink
 
+- type: listing
+  id: MMCClothingHeadsetShirase
+  productEntity: ClothingHeadsetShirase
+  cost:
+    MMCIndustrialCredit: 5
+  categories:
+  - UplinkMmcGear
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
 # Tools
 
 - type: listing

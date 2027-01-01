@@ -1,0 +1,26 @@
+- type: constructionGraph
+  id: WoodenRoadBarrier
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: barrier
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+  - node: barrier
+    entity: WoodenRoadBarrier
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      steps:
+      - tool: Prying
+        doAfter: 2

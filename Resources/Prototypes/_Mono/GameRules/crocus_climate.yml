@@ -1,0 +1,66 @@
+- type: entity
+  parent: BaseGameRule
+  id: CrocusClimate
+  components:
+  - type: CrocusClimate
+    voteDuration: 18
+    dayDuration: 9600
+    dayOffset: 2880
+    nightDuration: 6000
+    nightOffset: 4180.001
+    minimumLight: 0.2
+    minimumColor: "#655950"
+    winterChance: 0.2
+    cloudLevel: 4
+    weights:
+      clear: 30
+      showers: 35
+      persistent: 15
+      thunderstorms: 10
+      changing: 10
+    forecasts:
+      clear:
+        sequence: [clear]
+      showers:
+        sequence: [clear, light]
+        duration: { min: 120, max: 360 }
+      persistent:
+        sequence: [steady]
+      thunderstorms:
+        sequence: [storm]
+      changing:
+        sequence: [clear, light, steady, storm, steady, light]
+        duration: { min: 180, max: 540 }
+    fronts:
+      clear:
+        ambient: "#adcfd8"
+        cloudColor: "#edf5ff"
+        cloudCover: 0.20
+        cloudShadow: 0.45
+      light:
+        rain: MonoLightRain
+        snow: MonoSnowLight
+        ambient: "#a4bfc9"
+        cloudColor: "#c8d7e4"
+        cloudCover: 0.48
+        cloudShadow: 0.51
+      steady:
+        rain: MonoRain
+        snow: MonoSnow
+        ambient: "#92aab6"
+        cloudColor: "#a4b6c8"
+        cloudCover: 0.74
+        cloudShadow: 0.55
+      storm:
+        rain: MonoStorm
+        snow: MonoBlizzard
+        ambient: "#788e9d"
+        cloudColor: "#73859c"
+        cloudCover: 0.94
+        cloudShadow: 0.58
+        lightning: true
+    flashInterval: { min: 24, max: 90 }
+    flashDuration: 0.52
+    flashColor: "#d9e6ff88"
+    lightningBolt: CrocusLightningBolt
+    strikeArea: -108,-51,181,99

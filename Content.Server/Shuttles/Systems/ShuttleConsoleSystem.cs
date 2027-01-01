@@ -30,12 +30,16 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors.Events;
-using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Destructible;
 using Content.Shared.Emp;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Player; // Mono
+// Mono Start
+using Content.Shared._Mono.Shuttles.Components;
+using Robust.Shared.Timing;
+using System.Linq;
+// Mono End
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -59,6 +63,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     [Dependency] private CrewedShuttleSystem _crewedShuttle = default!;
     [Dependency] private ShipSensorsSystem _sensors = default!; // Mono
     [Dependency] private RadarLockSystem _radarLock = default!; // Mono
+
+    // Mono Start
+    [Dependency] private IGameTiming _timing = default!;
+    private GameTick? _dockSnapshotTick;
+    // Mono End
 
     private ISawmill _sawmill = default!;
 
@@ -91,6 +100,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             subs.Event<ShuttleConsoleFTLBeaconMessage>(OnBeaconFTLMessage);
             subs.Event<ShuttleConsoleFTLPositionMessage>(OnPositionFTLMessage);
             subs.Event<ToggleFTLLockRequestMessage>(OnToggleFTLLock);
+            subs.Event<BoundUIOpenedEvent>((uid, _, _) => UpdateState(uid)); // Mono
             subs.Event<BoundUIClosedEvent>(OnConsoleUIClose);
             subs.Event<Content.Shared._Mono.Sensors.SensorsSetEmconMessage>(OnSensorsEmcon); // Mono
             subs.Event<Content.Shared._Mono.Sensors.SensorsSetArcMessage>(OnSensorsArc); // Mono
@@ -102,6 +112,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         SubscribeLocalEvent<ShuttleConsoleComponent, SensorsConsoleRefreshEvent>(OnSensorsConsoleRefresh); // Mono
         Subs.BuiEvents<DroneConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
         {
+            subs.Event<BoundUIOpenedEvent>((uid, _, _) => UpdateState(uid)); // Mono
             subs.Event<BoundUIClosedEvent>(OnDronePilotConsoleClose);
         });
 
@@ -132,11 +143,13 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
     private void OnDock(DockEvent ev)
     {
+        _dockSnapshotTick = null; // Mono
         RefreshShuttleConsoles();
     }
 
     private void OnUndock(UndockEvent ev)
     {
+        _dockSnapshotTick = null; // Mono
         RefreshShuttleConsoles();
     }
 
@@ -145,16 +158,12 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     /// </summary>
     public void RefreshShuttleConsoles(EntityUid gridUid)
     {
-        var exclusions = new List<ShuttleExclusionObject>();
-        GetExclusions(ref exclusions);
+        // Mono Start
         _consoles.Clear();
         _lookup.GetChildEntities(gridUid, _consoles);
-        DockingInterfaceState? dockState = null;
-
         foreach (var entity in _consoles)
-        {
-            UpdateState(entity, ref dockState);
-        }
+            UpdateState(entity);
+        // Mono End
     }
 
     /// <summary>
@@ -162,15 +171,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     /// </summary>
     public void RefreshShuttleConsoles()
     {
-        var exclusions = new List<ShuttleExclusionObject>();
-        GetExclusions(ref exclusions);
+        // Mono Start
         var query = AllEntityQuery<ShuttleConsoleComponent>();
-        DockingInterfaceState? dockState = null;
-
         while (query.MoveNext(out var uid, out _))
-        {
-            UpdateState(uid, ref dockState);
-        }
+            UpdateState(uid);
+        // Mono End
     }
 
     /// <summary>
@@ -209,12 +214,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         ShuttleConsoleComponent component,
         ActivatableUIOpenAttemptEvent args)
     {
-        var shuttle = _transform.GetParentUid(uid);
-        var uiOpen = _crewedShuttle.AnyGunneryConsoleActiveByPlayer(shuttle, args.User);
-        var forceOne = HasComp<CrewedShuttleComponent>(shuttle) && !HasComp<AdvancedPilotComponent>(args.User);
-
         // Crewed shuttles should not allow people to have both gunnery and shuttle consoles open.
-        if (uiOpen && forceOne)
+        if (_crewedShuttle.AnyGunneryConsoleActiveByPlayer(Transform(uid).GridUid, args.User)) // Mono
         {
             args.Cancel();
             _popup.PopupClient(Loc.GetString("shuttle-console-crewed"), args.User);
@@ -228,14 +229,12 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     private void OnConsoleAnchorChange(EntityUid uid, ShuttleConsoleComponent component,
         ref AnchorStateChangedEvent args)
     {
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid); // Mono
     }
 
     private void OnConsolePowerChange(EntityUid uid, ShuttleConsoleComponent component, ref PowerChangedEvent args)
     {
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid); // Mono
 
         // Handle job slots when power changes
         HandleJobSlotsOnPowerChange(uid, component, args.Powered);
@@ -381,12 +380,18 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     }
 
     /// <summary>
-    /// Returns the position and angle of all dockingcomponents.
+    /// Mono - Refresh the ports on grids whose docking layout changed.
     /// </summary>
-    public Dictionary<NetEntity, List<DockingPortState>> GetAllDocks()
+    private void RefreshDockData()
     {
+        // Mono Start
+        if (_dockSnapshotTick == _timing.CurTick)
+            return;
+        _dockSnapshotTick = _timing.CurTick;
+
         // TODO: NEED TO MAKE SURE THIS UPDATES ON ANCHORING CHANGES!
-        var result = new Dictionary<NetEntity, List<DockingPortState>>();
+        var result = new Dictionary<EntityUid, List<DockingPortState>>();
+        // Mono End
         var query = AllEntityQuery<DockingComponent, TransformComponent, MetaDataComponent>();
 
         while (query.MoveNext(out var uid, out var comp, out var xform, out var metadata))
@@ -399,7 +404,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
                 continue;
             // End Frontier
 
-            var gridDocks = result.GetOrNew(GetNetEntity(xform.GridUid.Value));
+            var gridDocks = result.GetOrNew(xform.GridUid.Value); // Mono
 
             var state = new DockingPortState()
             {
@@ -421,11 +426,32 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             gridDocks.Add(state);
         }
 
-        return result;
+        // Mono Start
+        var existing = AllEntityQuery<GridDocksComponent>();
+        while (existing.MoveNext(out var grid, out var docks))
+        {
+            if (!result.Remove(grid, out var ports) && docks.Ports.Count == 0)
+                continue;
+            if (ports != null && docks.Ports.SequenceEqual(ports))
+                continue;
+
+            docks.Ports = ports ?? [];
+            Dirty(grid, docks);
+        }
+
+        foreach (var (grid, ports) in result)
+        {
+            if (!TerminatingOrDeleted(grid))
+                EnsureComp<GridDocksComponent>(grid).Ports = ports;
+        }
     }
 
-    private void UpdateState(EntityUid consoleUid, ref DockingInterfaceState? dockState)
+    private void UpdateState(EntityUid consoleUid)
     {
+        if (!_ui.IsUiOpen(consoleUid, ShuttleConsoleUiKey.Key))
+            return;
+        // Mono End
+
         EntityUid? entity = consoleUid;
 
         var getShuttleEv = new ConsoleShuttleEvent
@@ -441,16 +467,15 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         NavInterfaceState navState;
         ShuttleMapInterfaceState mapState;
-        dockState ??= GetDockState();
 
         if (shuttleGridUid != null && entity != null)
         {
-            navState = GetNavState(entity.Value, dockState.Docks);
+            navState = GetNavState(entity.Value); // Mono
             mapState = GetMapState(shuttleGridUid.Value);
         }
         else
         {
-            navState = new NavInterfaceState(0f, null, null, new Dictionary<NetEntity, List<DockingPortState>>(), InertiaDampeningMode.Dampen); // Frontier: inertia dampening);
+            navState = new NavInterfaceState(0f, null, null, InertiaDampeningMode.Dampen); // Mono - Frontier: inertia dampening);
             mapState = new ShuttleMapInterfaceState(
                 FTLState.Invalid,
                 default,
@@ -458,20 +483,18 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
                 new List<ShuttleExclusionObject>());
         }
 
-        // Mono
-        var sensorsState = _sensors.BuildBuiState(consoleUid);
-        navState.Sensors = sensorsState;
-
-        if (TryComp<FireControlConsoleComponent>(consoleUid, out var fcc))
+        // Mono Start
+        navState.Sensors = _sensors.BuildBuiState(consoleUid);
+        TryComp<FireControlConsoleComponent>(consoleUid, out var fcc);
+        var gunnery = fcc is { SharedWithShuttle: true }
+            ? _fireControl.BuildSharedGunnery(consoleUid, fcc)
+            : null;
+        if (fcc != null && (!fcc.SharedWithShuttle || gunnery != null))
             navState.Lock = _radarLock.BuildLockState(consoleUid, fcc);
-        else
-            navState.Lock = null;
 
-        if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
-        {
-            _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key,
-                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState));
-        }
+        _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key,
+            new ShuttleBoundUserInterfaceState(navState, mapState, gunnery));
+        // Mono End
     }
 
     public override void Update(float frameTime)
@@ -574,12 +597,12 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     }
 
     /// <summary>
-    /// Specific for a particular shuttle.
+    /// Mono - Specific for a particular shuttle.
     /// </summary>
-    public NavInterfaceState GetNavState(Entity<RadarConsoleComponent?, TransformComponent?> entity, Dictionary<NetEntity, List<DockingPortState>> docks)
+    public NavInterfaceState GetNavState(Entity<RadarConsoleComponent?, TransformComponent?> entity)
     {
         if (!Resolve(entity, ref entity.Comp1, ref entity.Comp2, false))
-            return new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, null, null, docks, Shared._NF.Shuttles.Events.InertiaDampeningMode.Dampen); // Frontier: add inertia dampening
+            return new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, null, null, Shared._NF.Shuttles.Events.InertiaDampeningMode.Dampen); // Mono - Frontier: add inertia dampening
 
         // Get port names from the console component if available
         var portNames = new Dictionary<string, string>();
@@ -590,40 +613,30 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         return GetNavState(
             entity,
-            docks,
             entity.Comp2.Coordinates,
             entity.Comp2.LocalRotation,
             portNames);
     }
 
+    // Mono Start
     public NavInterfaceState GetNavState(
         Entity<RadarConsoleComponent?, TransformComponent?> entity,
-        Dictionary<NetEntity, List<DockingPortState>> docks,
         EntityCoordinates coordinates,
         Angle angle,
         Dictionary<string, string>? portNames = null)
     {
         if (!Resolve(entity, ref entity.Comp1, ref entity.Comp2, false))
-            return new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, GetNetCoordinates(coordinates), angle, docks, InertiaDampeningMode.Dampen); // Frontier: add inertial dampening
+            return new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, GetNetCoordinates(coordinates), angle, InertiaDampeningMode.Dampen); // Frontier: add inertial dampening
 
+        RefreshDockData();
         return new NavInterfaceState(
             entity.Comp1.MaxRange,
             GetNetCoordinates(coordinates),
             angle,
-            docks,
             _shuttle.NfGetInertiaDampeningMode(entity), // Frontier: inertia dampening
             portNames);
     }
-
-    /// <summary>
-    /// Global for all shuttles.
-    /// </summary>
-    /// <returns></returns>
-    public DockingInterfaceState GetDockState()
-    {
-        var docks = GetAllDocks();
-        return new DockingInterfaceState(docks);
-    }
+    // Mono End
 
     /// <summary>
     /// Specific to a particular shuttle.
@@ -781,30 +794,26 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         Content.Shared._Mono.Sensors.SensorsSetEmconMessage args)
     {
         _sensors.TrySetEmcon(uid, args);
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid);
     }
 
     private void OnSensorsArc(EntityUid uid, ShuttleConsoleComponent component,
         Content.Shared._Mono.Sensors.SensorsSetArcMessage args)
     {
         _sensors.TrySetArc(uid, args);
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid);
     }
 
     private void OnSensorsDatalink(EntityUid uid, ShuttleConsoleComponent component,
         Content.Shared._Mono.Sensors.SensorsSetDatalinkMessage args)
     {
         _sensors.TrySetDatalink(uid, args);
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid);
     }
 
     private void OnSensorsConsoleRefresh(EntityUid uid, ShuttleConsoleComponent component, SensorsConsoleRefreshEvent args)
     {
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid);
     }
 
     private void HandleParking(EntityUid uid, ShuttleConsoleComponent component)

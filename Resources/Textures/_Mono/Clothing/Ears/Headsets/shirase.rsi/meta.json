@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "TerraGov Marine Corps contributors, headset_marine_zulu from https://github.com/tgstation/TerraGov-Marine-Corps/blob/master/icons/obj/items/radio.dmi, extracted unchanged.",
+  "size": { "x": 32, "y": 32 },
+  "states": [{ "name": "icon" }]
+}

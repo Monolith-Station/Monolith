@@ -5,6 +5,13 @@ namespace Content.Shared.DeviceNetwork.Systems;
 
 public abstract class SharedDeviceListSystem : EntitySystem
 {
+    // Mono Start
+    public bool ContainsDevice(EntityUid list, EntityUid device)
+    {
+        return TryComp<DeviceListComponent>(list, out var component) && component.Devices.Contains(device);
+    }
+    // Mono End
+
     public IEnumerable<EntityUid> GetAllDevices(EntityUid uid, DeviceListComponent? component = null)
     {
         if (!Resolve(uid, ref component))

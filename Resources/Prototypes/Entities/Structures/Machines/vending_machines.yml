@@ -106,6 +106,8 @@
     price: 1000 # Frontier: 100<1000
   - type: Appearance
   - type: WiresVisuals
+  - type: PacketNetwork # KS14
+    frequency: IndustrialFrequency
   - type: LanguageSpeaker # Einstein Engines - Languages
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:

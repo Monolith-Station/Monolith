@@ -1,0 +1,47 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform bool maskFov;
+uniform highp vec4 hiddenColor;
+uniform highp float phase;
+uniform highp float power;
+uniform highp float cutoff;
+
+highp float band(highp float x, highp float w) {
+    return 1.0 - smoothstep(0.0, w, abs(x));
+}
+
+void fragment() {
+    highp float r = max(0.0001, length(UV));
+    highp vec2 pixel = vec2(dFdx(r), dFdy(r));
+    highp float aa = max(0.004, length(pixel));
+    highp float edge = UV.x / r - cutoff;
+    if (edge <= 0.0 || r >= 1.0) discard;
+    highp float t = clamp(phase, 0.0, 1.0);
+    highp float front = 0.055 + 1.14 * (1.0 - pow(1.0 - t, 3.0));
+    highp float d = r - front;
+    if (d > 0.15 || d < -0.89) discard;
+    highp float strength = (0.54 + 0.46 * power) * smoothstep(0.0, 0.06, edge) * (1.0 - smoothstep(0.88, 1.0, r)) * (1.0 - smoothstep(0.47, 1.0, t));
+    highp float angle = atan(UV.y, UV.x);
+    highp float eddies = sin(angle * 47.0 + r * 13.0 - t * 8.0) * sin(angle * 19.0 - r * 28.0);
+    highp float delta = d + eddies * 0.013 * r;
+    highp float push = band(delta, 0.104);
+    highp float pull = band(delta + 0.128, 0.154);
+    highp float force = (push - pull * 0.77) * strength;
+    highp vec2 move = pixel / aa * clamp(0.092 * force / aa, -15.0, 15.0) * SCREEN_PIXEL_SIZE;
+    highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 sampleAt = coord + move;
+    if (any(lessThan(sampleAt, SCREEN_PIXEL_SIZE)) || any(greaterThan(sampleAt, vec2(1.0) - SCREEN_PIXEL_SIZE))) discard;
+    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, sampleAt).rgb;
+    highp vec3 smear = zTextureSpec(SCREEN_TEXTURE, coord + move * 0.54).rgb;
+    if (maskFov && (length(scene - hiddenColor.rgb) < 0.015 || length(smear - hiddenColor.rgb) < 0.015)) discard;
+    highp float lane = angle * 28.0 + t * 0.4;
+    highp float seed = fract(sin(floor(lane) * 37.31 + 18.9) * 1675.42);
+    highp float head = r - (0.17 + 0.78 * seed) * (1.0 - pow(1.0 - t, 1.7));
+    highp float grit = band((fract(lane) - 0.5) * r, 0.09 + aa * 7.0) * band(head, 0.016 + seed * 0.041) * smoothstep(0.08, 0.28, r);
+    highp float dust = band(delta + 0.082, 0.124) * (0.55 + 0.45 * eddies);
+    highp float condensation = band(delta, aa + 0.021) * (0.66 + eddies * 0.28);
+    highp vec3 air = mix(scene, smear, abs(force) * 0.39) * (1.0 + strength * (0.32 * push - 0.56 * pull));
+    air += strength * (vec3(0.82, 0.89, 0.92) * condensation + vec3(0.64, 0.54, 0.41) * (grit + dust * 0.43));
+    COLOR = vec4(air, 1.0);
+}

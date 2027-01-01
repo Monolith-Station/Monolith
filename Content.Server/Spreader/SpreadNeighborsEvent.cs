@@ -5,7 +5,7 @@ using Robust.Shared.Map.Components;
 namespace Content.Server.Spreader;
 
 /// <summary>
-/// Raised when trying to spread to neighboring tiles.
+/// Mono - Raised when trying to spread to neighboring tiles. The pooled lists are valid only during dispatch.
 /// If the spread is no longer able to happen you MUST cancel this event!
 /// </summary>
 [ByRefEvent]

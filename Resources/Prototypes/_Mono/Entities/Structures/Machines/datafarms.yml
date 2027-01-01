@@ -99,6 +99,8 @@
     - state: stripe2
       color: "#5b0093"
   - type: ResearchClient
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActivatableUI
     key: enum.ResearchClientUiKey.Key
   - type: ActivatableUIRequiresPower
@@ -131,6 +133,8 @@
   description: A power-hungry server dedicated towards scraping data from... somewhere. This one generates research points at a rate of 200 per second. It seems to be bolted to the floor.
   components:
   - type: ResearchClient
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ResearchPointSource
     pointsPerSecond: 35
     active: true
@@ -149,6 +153,8 @@
   description: A power-hungry server dedicated towards scraping data from... somewhere. This one generates research points at a rate of 200 per second. It seems to be bolted to the floor.
   components:
   - type: ResearchClient
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ResearchPointSource
     pointsPerSecond: 200
     active: true

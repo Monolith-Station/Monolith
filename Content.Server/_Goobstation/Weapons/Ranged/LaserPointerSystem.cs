@@ -1,5 +1,6 @@
 using Content.Server.NPC.Components;
 using Content.Shared._Goobstation.Weapons.SmartGun;
+using Content.Shared.Hands.Components; // Mono
 using Content.Shared.Wieldable.Components;
 using Robust.Server.GameStates;
 
@@ -21,15 +22,16 @@ public sealed partial class LaserPointerSystem : SharedLaserPointerSystem
         base.Update(frameTime);
 
         var npcCombatQuery = GetEntityQuery<NPCRangedCombatComponent>();
-        var query = EntityQueryEnumerator<LaserPointerComponent, WieldableComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var pointer, out var wieldable, out var xform))
+        // Mono Start
+        var query = EntityQueryEnumerator<LaserPointerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var pointer, out var xform))
         {
-            if (!wieldable.Wielded)
+            if (!pointer.Enabled || Timing.CurTime - pointer.LastNetworkEventTime < pointer.MaxDelayBetweenNetworkEvents ||
+                !TryComp<HandsComponent>(xform.ParentUid, out var hands) || hands.ActiveHandEntity != uid ||
+                TryComp<WieldableComponent>(uid, out var wieldable) && !wieldable.Wielded ||
+                npcCombatQuery.HasComp(xform.ParentUid))
                 continue;
-
-            if (npcCombatQuery.HasComp(xform.ParentUid) ||
-                Timing.CurTime - pointer.LastNetworkEventTime < pointer.MaxDelayBetweenNetworkEvents)
-                continue;
+            // Mono End
 
             AddOrRemoveLine(GetNetEntity(uid), pointer, wieldable, xform, null, null);
         }

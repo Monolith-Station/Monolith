@@ -10,6 +10,7 @@
   showInVote: true
   rules:
   - NFAdventure
+  - SharedDistrictRotation
   - BasicStationEventScheduler
   - BluespaceEventScheduler
   - BluespaceDungeonEventScheduler
@@ -18,6 +19,7 @@
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -35,6 +37,7 @@
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -87,6 +90,7 @@
   #- MonoAsakimSTCShuttleSpawnerScheduler
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -107,6 +111,7 @@
   - MonoChimeraSTCShuttleSpawnerScheduler
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -130,6 +135,7 @@
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
   - HalcyonBiodome
+  - SectorControlIncentiveTsf
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -152,7 +158,8 @@
   - MonoChimeraSTCShuttleSpawnerSchedulerTier2
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
-  - HeliosBiodome
+# - HeliosBiodome # no more helios
+  - SectorControlIncentivePdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -175,6 +182,7 @@
   #- MonoAsakimSTCShuttleSpawnerSchedulerSlow
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -198,7 +206,8 @@
   #- MonoAsakimSTCShuttleSpawnerSchedulerApocalypse
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
-  - ManualPortstrikeTsfPdv
+  - PortstrikeAnnounceRuleHour1
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -207,7 +216,7 @@
   description: mono-roguetsf-hyperwar-description
   showInVote: true # we ball
   # weight: 0.15 # Giant majority needed
-  autobalancerEnabled: true
+  autobalancer: TsfPdvBalanced
   respawnMultiplier: 0.5
   supportedMaps: HyperwarMapPool
   minPlayers: 30
@@ -228,12 +237,11 @@
   showInVote: true
   # weight: 0.25 # 80% majority needed
   respawnMultiplier: 0.25
-  autobalancerEnabled: true
+  autobalancer: TsfPdvBalanced
   supportedMaps: CrocusMapPool
-  minPlayers: 30
+  minPlayers: 0
   rules:
-  - PDVObjectivesCrocus
-  - TSFObjectivesCrocus
-  - RoundEndRuleHour1
+  - CrocusClimate
+  - CrocusOperations
   - CrocusAnnouncementMinuteRoundStart
   - CrocusAnnouncementMinute10m

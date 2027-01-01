@@ -15,16 +15,15 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
     [Dependency] private DestructibleSystem _destructibleSystem = default!;
     [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-
-    // Mono
+    // Mono Start
     public override void Initialize()
     {
         base.Initialize();
+        _sweep = new ProjectileSweep(this, EntityManager);
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
         SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
     }
+    // Mono End
 
     public override DamageSpecifier? ProjectileCollide(Entity<ProjectileComponent, PhysicsComponent> projectile, EntityUid target, MapCoordinates? collisionCoordinates, bool predicted = false)
     {
@@ -66,7 +65,11 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         }
 
         // Server-specific logic: penetration
-        if (component.PenetrationThreshold != 0)
+        // Mono Start
+        if (TryComp<Shared._Mono.ArmoredVehicle.ArmoredHullComponent>(target, out var hull))
+            component.ProjectileSpent = !hull.CanPenetrate(component.Damage.GetTotal().Float(), component.ArmorPenetration);
+        else if (component.PenetrationThreshold != 0)
+        // Mono End
         {
             // If a damage type is required, stop the bullet if the hit entity doesn't have that type.
             if (component.PenetrationDamageTypeRequirement != null)

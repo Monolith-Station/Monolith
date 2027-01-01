@@ -38,6 +38,36 @@ namespace Content.Shared.Damage
         private EntityQuery<AppearanceComponent> _appearanceQuery;
         private EntityQuery<DamageableComponent> _damageableQuery;
 
+        // Mono Start
+        private Dictionary<DamageContainerPrototype, EmptyDamage> _emptyDamage = new();
+
+        private sealed class EmptyDamage(DamageContainerPrototype container, DamageableComponent component,
+            IReadOnlyDictionary<string, DamageGroupPrototype> definitions)
+        {
+            public ProtoId<DamageTypePrototype>[] Types = component.Damage.DamageDict.Keys.ToArray();
+            public ProtoId<DamageGroupPrototype>[] Groups = component.DamagePerGroup.Keys.ToArray();
+            private ProtoId<DamageTypePrototype>[] _types = container.SupportedTypes.ToArray();
+            private ProtoId<DamageGroupPrototype>[] _groups = container.SupportedGroups.ToArray();
+            private (DamageGroupPrototype Group, ProtoId<DamageTypePrototype>[] Types)[] _members = definitions.Values
+                .Select(group => (group, group.DamageTypes.ToArray())).ToArray();
+
+            public bool Matches(DamageContainerPrototype current, IPrototypeManager prototypes)
+            {
+                if (!ReferenceEquals(definitions, prototypes.GetInstances<DamageGroupPrototype>()) ||
+                    !current.SupportedTypes.SequenceEqual(_types) || !current.SupportedGroups.SequenceEqual(_groups))
+                    return false;
+
+                foreach (var (group, types) in _members)
+                {
+                    if (!group.DamageTypes.SequenceEqual(types))
+                        return false;
+                }
+
+                return true;
+            }
+        }
+        // Mono End
+
         public float UniversalAllDamageModifier { get; private set; } = 1f;
         public float UniversalAllHealModifier { get; private set; } = 1f;
         public float UniversalMeleeDamageModifier { get; private set; } = 1f;
@@ -56,6 +86,7 @@ namespace Content.Shared.Damage
             SubscribeLocalEvent<DamageableComponent, ComponentGetState>(DamageableGetState);
             SubscribeLocalEvent<DamageableComponent, OnIrradiatedEvent>(OnIrradiated);
             SubscribeLocalEvent<DamageableComponent, RejuvenateEvent>(OnRejuvenate);
+            SubscribeLocalEvent<PrototypesReloadedEventArgs>(_ => _emptyDamage.Clear()); // Mono
 
             _appearanceQuery = GetEntityQuery<AppearanceComponent>();
             _damageableQuery = GetEntityQuery<DamageableComponent>();
@@ -101,10 +132,37 @@ namespace Content.Shared.Damage
         /// </summary>
         private void DamageableInit(EntityUid uid, DamageableComponent component, ComponentInit _)
         {
+            DamageContainerPrototype? cache = null; // Mono
             if (component.DamageContainerID != null &&
                 _prototypeManager.TryIndex<DamageContainerPrototype>(component.DamageContainerID,
                 out var damageContainerPrototype))
             {
+                // Mono Start
+                var damage = component.Damage.DamageDict;
+                var groups = component.DamagePerGroup;
+                if (damage.Count == 0 && groups.Count == 0 &&
+                    damage.Comparer == EqualityComparer<ProtoId<DamageTypePrototype>>.Default &&
+                    groups.Comparer == EqualityComparer<ProtoId<DamageGroupPrototype>>.Default)
+                {
+                    if (_emptyDamage.TryGetValue(damageContainerPrototype, out var empty) &&
+                        empty.Matches(damageContainerPrototype, _prototypeManager))
+                    {
+                        damage.EnsureCapacity(empty.Types.Length);
+                        foreach (var type in empty.Types)
+                            damage.Add(type, FixedPoint2.Zero);
+
+                        groups.EnsureCapacity(empty.Groups.Length);
+                        foreach (var group in empty.Groups)
+                            groups.Add(group, FixedPoint2.Zero);
+
+                        component.TotalDamage = FixedPoint2.Zero;
+                        return;
+                    }
+
+                    cache = damageContainerPrototype;
+                }
+                // Mono End
+
                 // Initialize damage dictionary, using the types and groups from the damage
                 // container prototype
                 foreach (var type in damageContainerPrototype.SupportedTypes)
@@ -132,6 +190,11 @@ namespace Content.Shared.Damage
 
             component.Damage.GetDamagePerGroup(_prototypeManager, component.DamagePerGroup);
             component.TotalDamage = component.Damage.GetTotal();
+
+            // Mono Start
+            if (cache != null)
+                _emptyDamage[cache] = new EmptyDamage(cache, component, _prototypeManager.GetInstances<DamageGroupPrototype>());
+            // Mono End
         }
 
         /// <summary>
@@ -215,7 +278,7 @@ namespace Content.Shared.Damage
             }
 
             var before = new BeforeDamageChangedEvent(damage, origin, targetPart, //Shitmed Change
-                false, originFlag, tool); // Mono: originFlag, shield-breaking ammunition
+                false, originFlag, tool, armorPenetration, impactDirection); // Mono: originFlag, shield-breaking ammunition, vehicle armor
             RaiseLocalEvent(uid.Value, ref before);
 
             if (before.Cancelled)
@@ -481,7 +544,11 @@ namespace Content.Shared.Damage
         TargetBodyPart? TargetPart = null, // Shitmed Change
         bool Cancelled = false,
         DamageOriginFlag? OriginFlag = null,
-        EntityUid? Tool = null) : IInventoryRelayEvent // Mono: early shield interception
+        // Mono Start
+        EntityUid? Tool = null, // Mono: early shield interception
+        float ArmorPenetration = 0f,
+        Vector2? ImpactDirection = null) : IInventoryRelayEvent
+        // Mono End
     {
         public SlotFlags TargetSlots => ~SlotFlags.POCKET;
     }

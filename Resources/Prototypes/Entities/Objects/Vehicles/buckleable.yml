@@ -15,6 +15,7 @@
     frictionNoInput: 6
     baseWalkSpeed: 4.5
     baseSprintSpeed: 6
+  - type: CEZPhysics # Mono
   - type: Repairable
     doAfterDelay: 20
   - type: Damageable

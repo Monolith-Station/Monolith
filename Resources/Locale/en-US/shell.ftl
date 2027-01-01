@@ -27,6 +27,10 @@ shell-argument-uid = EntityUid
 
 shell-missing-required-permission = You need {$perm} for this command!
 shell-entity-is-not-mob = Target entity is not a mob!
+# Mono Start
+shell-entity-is-not-node-container = Target entity has no node container.
+shell-node-group-is-invalid = Invalid node group.
+# Mono End
 shell-invalid-entity-id = Invalid entity ID.
 shell-invalid-grid-id = Invalid grid ID.
 shell-invalid-map-id = Invalid map ID.
@@ -50,3 +54,7 @@ shell-argument-number-invalid = Argument {$index} must be a valid number!
 # Hints
 shell-argument-username-hint = <username>
 shell-argument-username-optional-hint = [username]
+# Mono Start
+shell-argument-seconds-optional-hint = [seconds]
+shell-argument-station-id-hint = <station ID>
+# Mono End

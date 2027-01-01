@@ -24,6 +24,19 @@
             "stopAtEntry": false
         },
         {
+            "name": "Client - Tools (No sandbox)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build - Tools",
+            "program": "${workspaceFolder}/bin/Content.Client/Content.Client.dll",
+            "args": [],
+            "env": {
+                "ROBUST_DISABLE_SANDBOX": "1"
+            },
+            "console": "internalConsole",
+            "stopAtEntry": false
+        },
+        {
             "name": "Client - Release",
             "type": "coreclr",
             "request": "launch",
@@ -96,6 +109,14 @@
             "configurations": [
                 "Server - Tools",
                 "Client - Tools"
+            ],
+            "preLaunchTask": "build - Tools"
+        },
+        {
+            "name": "Server/Client - Tools (No sandbox)",
+            "configurations": [
+                "Server - Tools",
+                "Client - Tools (No sandbox)"
             ],
             "preLaunchTask": "build - Tools"
         },

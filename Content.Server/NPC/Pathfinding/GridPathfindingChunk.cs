@@ -1,4 +1,5 @@
 using Content.Shared.NPC;
+using Robust.Shared.Collections; // Mono
 
 namespace Content.Server.NPC.Pathfinding;
 
@@ -12,6 +13,8 @@ public sealed class GridPathfindingChunk
 
     [ViewVariables]
     public Vector2i Origin;
+
+    internal ValueList<EntityUid> SampledBodies; // Mono
 
     [ViewVariables]
     public readonly List<PathPoly>[] Polygons = new List<PathPoly>[SharedPathfindingSystem.ChunkSize * SharedPathfindingSystem.ChunkSize];

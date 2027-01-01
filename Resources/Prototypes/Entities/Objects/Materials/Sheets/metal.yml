@@ -202,6 +202,10 @@
   - type: Item
     heldPrefix: plasteel
   - type: Appearance
+  # Mono
+  - type: FloorTile
+    outputs:
+    - FloorHangarDeck
   - type: Extractable
     grindableSolutionName: plasteel
   - type: SolutionContainerManager

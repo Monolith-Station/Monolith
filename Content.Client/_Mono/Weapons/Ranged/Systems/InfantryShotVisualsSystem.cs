@@ -5,13 +5,14 @@ using Content.Shared.GameTicking;
 using Content.Shared.Projectiles;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Timing;
+using Robust.Client.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Weapons.Ranged.Systems;
 
-public sealed class InfantryShotVisualsSystem : EntitySystem
+public sealed partial class InfantryShotVisualsSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IOverlayManager _overlays = default!;
@@ -19,7 +20,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
     [Dependency] private OccluderSystem _occluders = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
 
     private const int TrackLimit = 64;
     private const int LightLimit = 8;
@@ -42,6 +43,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         _overlay = new InfantryShotOverlay(this, _eye, _overlays, _prototypes);
         _overlays.AddOverlay(_overlay);
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<ProjectileComponent, ComponentStartup>(OnProjectileStartup);
     }
 
     public override void Shutdown()
@@ -56,6 +58,8 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
     private void Clear()
     {
         _shots.Clear();
+        while (_flights.Count > 0)
+            RemoveFlight(_flights.Count - 1);
         _muzzles.Clear();
         _smokeNext = 0;
         _smokeCount = 0;
@@ -93,13 +97,14 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
             Clear();
             _map = origin.MapId;
         }
-        if (_map == MapId.Nullspace || _eye.MainViewport == null)
+        if (_map == MapId.Nullspace || _eye.MainViewport is not Control viewport)
         {
-            if (_shots.Count != 0 || _flashes.Count != 0)
+            if (_shots.Count != 0 || _flashes.Count != 0 || _flights.Count != 0)
                 Clear();
             return;
         }
 
+        UpdateFlights();
         _expired.Clear();
         foreach (var (uid, shot) in _shots)
         {
@@ -112,7 +117,8 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         _flashes.Clear();
         var lastFrame = _clock - frameTime;
         var maxStep = Math.Clamp(frameTime * 90f, 0.35f, 1.8f);
-        var bounds = _eye.GetWorldViewbounds();
+        UIBox2 bounds = viewport.GlobalPixelRect;
+        var worldToScreen = _eye.MainViewport.GetWorldToScreenMatrix();
         foreach (var muzzle in _muzzles)
         {
             var life = muzzle.FlashLife(_clock);
@@ -121,7 +127,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
 
             var point = muzzle.Origin.Position + muzzle.Direction * (muzzle.Profile.MuzzleLength * muzzle.Scale * 0.3f);
             var lightPosition = new MapCoordinates(point, _map);
-            if (!bounds.Contains(point) || (eye.DrawFov && !_occluders.InRangeUnoccluded(origin, lightPosition, 0f, false)))
+            if (!bounds.Contains(Vector2.Transform(point, worldToScreen)) || (eye.DrawFov && !_occluders.InRangeUnoccluded(origin, lightPosition, 0f, false)))
                 continue;
 
             var brightness = life * muzzle.Strength;
@@ -132,15 +138,20 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         var metadata = GetEntityQuery<MetaDataComponent>();
         var tracers = GetEntityQuery<TracerComponent>();
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<InfantryShotVisualsComponent, ProjectileComponent, TransformComponent, SpriteComponent>();
+        var projectiles = GetEntityQuery<ProjectileComponent>();
+        var query = EntityQueryEnumerator<InfantryShotVisualsComponent, TransformComponent, SpriteComponent>();
         var checkedCount = 0;
-        while (checkedCount < TrackLimit && query.MoveNext(out var uid, out var visuals, out var projectile, out var xform, out var sprite))
+        while (checkedCount < TrackLimit && query.MoveNext(out var uid, out var visuals, out var xform, out var sprite))
         {
-            if (projectile.ProjectileSpent || xform.MapID != _map || !sprite.Visible || (metadata.GetComponent(uid).Flags & MetaDataFlags.Detached) != 0)
+            if (xform.MapID != _map || !sprite.Visible || projectiles.TryComp(uid, out var projectile) && projectile.ProjectileSpent)
+                continue;
+
+            var meta = metadata.GetComponent(uid);
+            if ((meta.Flags & MetaDataFlags.Detached) != 0)
                 continue;
 
             var point = _transform.GetWorldPosition(xform);
-            if (!bounds.Contains(point))
+            if (!bounds.Contains(Vector2.Transform(point, worldToScreen)))
                 continue;
 
             checkedCount++;
@@ -162,7 +173,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
                     Suppressed = (visuals.StyleAndSuppression & InfantryShotVisualProfilePrototype.Suppressed) != 0,
                     SecondaryPellet = (visuals.StyleAndSuppression & InfantryShotVisualProfilePrototype.SecondaryPellet) != 0,
                     TraceColor = tracer?.Color ?? Color.Transparent,
-                    TraceLength = tracer == null ? 0f : MathF.Min(tracer.Length, tracer.Color == Color.White ? profile.TracerLength : 1.8f),
+                    TraceLength = tracer == null ? 0f : TraceLength(tracer, profile),
                     TraceEnd = tracer?.Data.EndTime ?? TimeSpan.Zero,
                 };
             }
@@ -225,6 +236,9 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
 
         UpdateLights();
     }
+
+    private static float TraceLength(TracerComponent tracer, InfantryShotVisualProfilePrototype profile) =>
+        MathF.Min(tracer.Length, tracer.Color == Color.White ? profile.TracerLength : 1.8f);
 
     internal void AddMuzzleFlash(MapCoordinates origin, Angle angle, byte style)
     {
@@ -332,12 +346,8 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
             var time = (float) (_clock - shot.SeenAt);
             if (!args.WorldAABB.Contains(shot.Position))
                 continue;
-            if (time == 0f && shot.TraceStart != shot.Position && _clock - shot.TraceSeenAt < 0.035)
-            {
-                var intensity = shot.SecondaryPellet ? 0.45f : 1f;
-                overlay.AddTracer(shot.TraceStart, shot.Position, shot.Profile.TracerWidth,
-                    shot.TraceColor.WithAlpha(shot.TraceColor.A * intensity));
-            }
+            if (time == 0f && _clock - shot.TraceSeenAt < 0.035)
+                overlay.AddTracer(shot.TraceStart, shot.Position, shot.Profile.TracerWidth, shot.TraceColor, shot.SecondaryPellet);
             if (shot.SecondaryPellet || time >= shot.Profile.HeatDuration)
                 continue;
             var strength = shot.Profile.HeatStrength + (nvg ? shot.Profile.NightVisionBoost : 0f);

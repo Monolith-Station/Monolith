@@ -1,10 +1,45 @@
 ﻿# Asteroid types & loot tables
 # region Rock Table
 - type: entity
-  id: NFBaseAsteroidDebris
-  parent: NFBaseDebris
+  id: BaseProspectableAsteroid
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      maxPockets: 3
+      minDepth: 4
+      maxDepth: 6
+      maxOffsets: 2
+      maxVeins: 3
+      looseRocks: 2
+      workMultiplier: 2
+      yieldMultiplier: 2
+      ores:
+        NFOreSteel: prospecting-iron
+        NFOreCoal: prospecting-coal
+      surfaceOres:
+        NFOreCoalDense: prospecting-coal
+        NFOreSpaceQuartz: prospecting-quartz
+        NFOreSpaceQuartzDense: prospecting-quartz
+        NFOreSalt: prospecting-salt
+        NFOreSaltDense: prospecting-salt
+        NFOreGold: prospecting-gold
+        NFOreGoldDense: prospecting-gold
+        NFOreSilver: prospecting-silver
+        NFOreSilverDense: prospecting-silver
+        NFOrePlasma: prospecting-plasma
+        NFOrePlasmaDense: prospecting-plasma
+        NFOreUranium: prospecting-uranium
+        NFOreUraniumDense: prospecting-uranium
+        CopperOre: prospecting-copper
+        LithiumOre: prospecting-lithium
+
+- type: entity
+  id: NFBaseAsteroidDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
+  abstract: true
+  components:
+    - type: MineableAsteroid
+      floor: FloorAsteroidSand
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorAsteroidSand
@@ -68,9 +103,15 @@
 # region Snow Table
 - type: entity
   id: NFBaseAsteroidIceDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOrePlasma: prospecting-plasma
+        NFOreSpaceQuartz: prospecting-quartz
+    - type: MineableAsteroid
+      floor: FloorIce
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorIce
@@ -137,9 +178,15 @@
 # region Andesite Table
 - type: entity
   id: NFBaseAsteroidAndesiteDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreSilver: prospecting-silver
+        LithiumOre: prospecting-lithium
+    - type: MineableAsteroid
+      floor: FloorCaveDrought
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorCaveDrought
@@ -196,9 +243,15 @@
 # region Basalt Table
 - type: entity
   id: NFBaseAsteroidBasaltDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreCoal: prospecting-coal
+        NFOrePlasma: prospecting-plasma
+    - type: MineableAsteroid
+      floor: FloorBasalt
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorBasalt
@@ -249,9 +302,15 @@
 # region Sand Table
 - type: entity
   id: NFBaseAsteroidSandDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreGold: prospecting-gold
+        CopperOre: prospecting-copper
+    - type: MineableAsteroid
+      floor: FloorLowDesert
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorLowDesert
@@ -308,9 +367,15 @@
 # region Chromite Table
 - type: entity
   id: NFBaseAsteroidChromiteDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreUranium: prospecting-uranium
+        LithiumOre: prospecting-lithium
+    - type: MineableAsteroid
+      floor: FloorChromite
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorChromite
@@ -369,9 +434,15 @@
 # region AsteroidRock Table
 - type: entity
   id: NFBaseAsteroidRockDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOrePlasma: prospecting-plasma
+        NFOreSpaceQuartz: prospecting-quartz
+    - type: MineableAsteroid
+      floor: FloorAsteroidSand
     - type: BlobFloorPlanBuilder
       floorTileset:
         - FloorAsteroidSand
@@ -456,8 +527,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 16
-      radius: 6
+      floorPlacements: 20
+      radius: 8
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -476,8 +547,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 24
-      radius: 8
+      floorPlacements: 30
+      radius: 10
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -496,8 +567,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 36
-      radius: 10
+      floorPlacements: 45
+      radius: 13
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -516,8 +587,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 52
-      radius: 12
+      floorPlacements: 65
+      radius: 15
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -536,8 +607,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 72
-      radius: 16
+      floorPlacements: 90
+      radius: 20
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -556,8 +627,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 96
-      radius: 18
+      floorPlacements: 120
+      radius: 23
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -576,8 +647,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 124
-      radius: 20
+      floorPlacements: 155
+      radius: 25
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -596,8 +667,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 156
-      radius: 22
+      floorPlacements: 195
+      radius: 28
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -616,8 +687,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 192
-      radius: 24
+      floorPlacements: 240
+      radius: 30
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -636,8 +707,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 232
-      radius: 24
+      floorPlacements: 290
+      radius: 30
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -658,8 +729,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 276
-      radius: 26
+      floorPlacements: 345
+      radius: 33
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""
@@ -680,8 +751,8 @@
   abstract: true
   components:
     - type: BlobFloorPlanBuilder
-      floorPlacements: 324
-      radius: 28
+      floorPlacements: 405
+      radius: 35
       # Mono start - larpy/realisticly and immersively named space rocks
     - type: RandomMetadata
       nameSeparator: ""

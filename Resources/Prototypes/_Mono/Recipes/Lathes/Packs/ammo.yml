@@ -136,6 +136,8 @@
   - SpeedLoader357_magnumUranium
   - SpeedLoader357_magnumHP
   - SpeedLoader357_magnumRIP
+  - Magazine357_magnumSubMachineGunEmpty
+  - Magazine357_magnumSubMachineGunFMJ
   - AmmoBox357_magnumPlasteelAP
   - AmmoBox357_magnumRubber
   - AmmoBox357_magnumIncendiary
@@ -326,6 +328,7 @@
   - SpeedLoader556x45mmEmpty
   - Magazine762x39mmEmpty
   - SpeedLoader357_magnumEmpty
+  - Magazine357_magnumSubMachineGunEmpty
   - Magazine68x52mmEmpty
   - Magazine46x30mmPistolEmpty
   - Magazine46x30mmSubMachineGunEmpty
@@ -460,6 +463,7 @@
   - SpeedLoader762x39mmFMJ
   - AmmoBox762x39mmFMJ
   - SpeedLoader357_magnumFMJ
+  - Magazine357_magnumSubMachineGunFMJ
   - AmmoBox357_magnumFMJ
   - Magazine68x52mmFMJ
   - AmmoBox68x52mmFMJ
@@ -603,6 +607,7 @@
   - SpeedLoader762x39mmFMJ
   - AmmoBox762x39mmFMJ
   - SpeedLoader357_magnumFMJ
+  - Magazine357_magnumSubMachineGunFMJ
   - AmmoBox357_magnumFMJ
   - Magazine68x52mmFMJ
   - AmmoBox68x52mmFMJ
@@ -685,6 +690,7 @@
   - SpeedLoader556x45mmEmpty
   - Magazine762x39mmEmpty
   - SpeedLoader357_magnumEmpty
+  - Magazine357_magnumSubMachineGunEmpty
   - Magazine68x52mmEmpty
   - Magazine46x30mmPistolEmpty
   - Magazine46x30mmSubMachineGunEmpty

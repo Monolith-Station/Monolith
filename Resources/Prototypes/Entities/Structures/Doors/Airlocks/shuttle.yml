@@ -5,6 +5,10 @@
   name: external airlock
   description: Necessary for connecting two space craft together.
   components:
+  # Mono Start
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
+  # Mono End
   - type: Docking
   # Mono
   - type: DockNetwork

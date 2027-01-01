@@ -101,7 +101,7 @@ namespace Content.Client.Actions.UI
             {
                 var duration = Cooldown.Value.End - Cooldown.Value.Start;
 
-                if (!FormattedMessage.TryFromMarkup(Loc.GetString("ui-actionslot-duration", ("duration", (int)duration.TotalSeconds), ("timeLeft", (int)timeLeft.TotalSeconds + 1)), out var markup))
+                if (!FormattedMessage.TryFromMarkup(Loc.GetString("ui-actionslot-duration", ("duration", Math.Ceiling(duration.TotalSeconds)), ("timeLeft", Math.Ceiling(timeLeft.TotalSeconds))), out var markup)) // Mono
                     return;
 
                 _cooldownLabel.SetMessage(markup);

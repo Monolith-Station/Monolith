@@ -16,26 +16,17 @@ public abstract partial class SharedRoofSystem : EntitySystem
     private HashSet<Entity<IsRoofComponent>> _roofSet = new();
 
     /// <summary>
-    /// Returns whether the specified tile is roof-occupied.
+    /// Mono - Returns whether the specified tile is roof-occupied, including transparent cover for weather.
     /// </summary>
     /// <returns>Returns false if no data or not rooved.</returns>
     [Pure]
-    public bool IsRooved(Entity<MapGridComponent, RoofComponent> grid, Vector2i index)
+    public bool IsRooved(Entity<MapGridComponent, RoofComponent> grid, Vector2i index, bool weather = false)
     {
-        var roof = grid.Comp2;
-        var chunkOrigin = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
-
-        if (roof.Data.TryGetValue(chunkOrigin, out var bitMask))
-        {
-            var chunkRelative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
-            var bitFlag = (ulong) 1 << (chunkRelative.X + chunkRelative.Y * RoofComponent.ChunkSize);
-
-            var isRoof = (bitMask & bitFlag) == bitFlag;
-
-            // Early out, otherwise check for components on tile.
-            if (isRoof)
-                return true;
-        }
+        // Mono Start - eris-webserv/Monolith pzn_planet_redo
+        // Early out, otherwise check for components on tile.
+        if (HasRoofFlag(grid.Comp2, index, weather))
+            return true;
+        // Mono End
 
         _roofSet.Clear();
         _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
@@ -55,21 +46,11 @@ public abstract partial class SharedRoofSystem : EntitySystem
     public Color? GetColor(Entity<MapGridComponent, RoofComponent> grid, Vector2i index)
     {
         var roof = grid.Comp2;
-        var chunkOrigin = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
-
-        if (roof.Data.TryGetValue(chunkOrigin, out var bitMask))
-        {
-            var chunkRelative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
-            var bitFlag = (ulong) 1 << (chunkRelative.X + chunkRelative.Y * RoofComponent.ChunkSize);
-
-            var isRoof = (bitMask & bitFlag) == bitFlag;
-
-            // Early out, otherwise check for components on tile.
-            if (isRoof)
-            {
-                return roof.Color;
-            }
-        }
+        // Mono Start
+        // Early out, otherwise check for components on tile.
+        if (HasRoofFlag(roof, index))
+            return roof.Color;
+        // Mono End
 
         _roofSet.Clear();
         _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
@@ -84,6 +65,26 @@ public abstract partial class SharedRoofSystem : EntitySystem
 
         return null;
     }
+
+    // Mono Start - eris-webserv/Monolith pzn_planet_redo
+    public static bool HasRoofFlag(RoofComponent roof, Vector2i index, bool weather = false)
+    {
+        var chunk = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
+        var mask = roof.Data.GetValueOrDefault(chunk);
+        if (roof.ZLevelData != null)
+            mask |= roof.ZLevelData.GetValueOrDefault(chunk);
+        if (weather && roof.ZLevelWeatherData != null)
+            mask |= roof.ZLevelWeatherData.GetValueOrDefault(chunk);
+
+        return mask != 0 && (mask & GetRoofBit(index)) != 0;
+    }
+
+    public static ulong GetRoofBit(Vector2i index)
+    {
+        var relative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
+        return 1UL << (relative.X + relative.Y * RoofComponent.ChunkSize);
+    }
+    // Mono End
 
     public void SetRoof(Entity<MapGridComponent?, RoofComponent?> grid, Vector2i index, bool value)
     {
@@ -104,8 +105,7 @@ public abstract partial class SharedRoofSystem : EntitySystem
             chunkData = 0;
         }
 
-        var chunkRelative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
-        var bitFlag = (ulong) 1 << (chunkRelative.X + chunkRelative.Y * RoofComponent.ChunkSize);
+        var bitFlag = GetRoofBit(index); // Mono
 
         if (value)
         {
@@ -126,5 +126,12 @@ public abstract partial class SharedRoofSystem : EntitySystem
 
         roof.Data[chunkOrigin] = chunkData;
         Dirty(grid.Owner, roof);
+        // Mono Start
+        if (roof.ZLevelData != null)
+        {
+            var ev = new RoofChangedEvent(index);
+            RaiseLocalEvent(grid.Owner, ref ev);
+        }
+        // Mono End
     }
 }

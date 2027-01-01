@@ -1,0 +1,12 @@
+shipyard-console-dock-title = Pick a dock
+shipyard-console-dock-auto = Use Auto
+shipyard-console-dock-auto-button = Dock: Auto
+shipyard-console-dock-port-button = Dock: Port {$number}
+shipyard-console-dock-ports = Ports
+shipyard-console-dock-grid = {$name} ({$number})
+shipyard-console-dock-port = Port {$number}: {$name}
+shipyard-console-dock-choice = {$grid} - {$port}
+shipyard-console-dock-apply = Select dock
+shipyard-console-dock-loading = Loading docks...
+shipyard-console-dock-none = No docks to select.
+shipyard-console-dock-unavailable = That dock isn't available!

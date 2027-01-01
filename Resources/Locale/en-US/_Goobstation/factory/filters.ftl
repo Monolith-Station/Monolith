@@ -2,7 +2,8 @@ automation-filter-examine-empty = [color=red]This filter isn't configured yet.[/
 automation-filter-examine-string = This filter is set to '{$name}'
 stack-filter-examine = This filter is set to a minimum of [color=green]{$size}[/color] items in a stack.
 combined-filter-examine = This filter is set to {INDEFINITE($gate)} [color=green]{$gate}[/color] comparison with its inputs.
-pressure-filter-examine = This filter is set to between [color=green]{$min}[/color] kPa and [color=green]{$max}[/color] kPa.
+# Mono
+pressure-filter-examine = This filter is set to between [color=green]{NATURALFIXED($min, 3)}kPa[/color] and [color=green]{NATURALFIXED($max, 3)}kPa[/color].
 
 label-filter-window-title = Edit Label Filter
 label-filter-placeholder = label to match against

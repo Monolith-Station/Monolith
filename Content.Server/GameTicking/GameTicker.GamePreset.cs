@@ -130,6 +130,7 @@ public sealed partial class GameTicker
 
         Preset = preset;
         Decoy = decoy;
+        OnLobbyPresetSelected(force); // Mono
         ValidateMap();
         UpdateInfoText();
 

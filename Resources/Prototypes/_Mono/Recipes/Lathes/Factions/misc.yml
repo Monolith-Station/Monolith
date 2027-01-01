@@ -10,7 +10,6 @@
     Steel: 1000
     Glass: 600
     Plasma: 600
-    PdvComposite: 500
 
 - type: latheRecipe
   parent: BaseToolRecipe

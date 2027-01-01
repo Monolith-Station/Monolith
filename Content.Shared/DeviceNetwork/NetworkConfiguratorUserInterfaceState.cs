@@ -35,6 +35,10 @@ public sealed class DeviceLinkUserInterfaceState : BoundUserInterfaceState
     public readonly List<(string source, string sink)>? Defaults;
     public readonly string SourceAddress;
     public readonly string SinkAddress;
+    // Mono Start
+    public int RowCount;
+    public int ColumnCount;
+    // Mono End
 
     public DeviceLinkUserInterfaceState(
         List<SourcePortPrototype> sources,

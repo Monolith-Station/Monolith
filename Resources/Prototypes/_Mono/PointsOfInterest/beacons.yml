@@ -21,11 +21,12 @@
   minPlayers: 0
   stations:
     BeaconClusterA:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: beaconinso
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 30
@@ -66,11 +67,12 @@
   minPlayers: 0
   stations:
     BeaconWilds:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: beaconwilds
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 30

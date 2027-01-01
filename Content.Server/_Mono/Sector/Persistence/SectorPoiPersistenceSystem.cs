@@ -1,7 +1,10 @@
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Content.Server._Mono.Construction;
+using Content.Server._Mono.Sector.Control;
 using Content.Server._Mono.Sector.Depot;
+using Content.Server._NF.PublicTransit;
 using Content.Server._Mono.SlotMachine;
 using Content.Server.Administration.Logs;
 using Content.Server.Database;
@@ -32,6 +35,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private SlotMachineSystem _slots = default!;
+    [Dependency] private StrategicDepotSystem _depot = default!;
+    [Dependency] private PublicTransitSystem _transit = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ITaskManager _tasks = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -58,6 +63,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<PoiPipeGasComponent, NodeGroupsRebuilt>(RestorePipeGas);
+        SubscribeLocalEvent<ConstructionPartsLoadedComponent, MapInitEvent>((uid, comp, _) => RemCompDeferred(uid, comp));
         SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<LoadingMapsEvent>(_ =>
         {
@@ -183,7 +189,19 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         if (owner == null && !string.IsNullOrWhiteSpace(row.OwnerCompany) && row.OwnerCompany != "None")
             Log.Warning($"POI '{row.PersistenceKey}': missing company '{row.OwnerCompany}', reverting to unclaimed.");
 
-        StrategicDepotSystem.ResetClaim(outpost, owner);
+        _depot.ResetClaim(outpost, owner);
+        outpost.ControlSeconds.Clear();
+        if (payload.ControlSeconds != null)
+        {
+            foreach (var (id, seconds) in payload.ControlSeconds)
+            {
+                if (seconds > 0 && double.IsFinite(seconds) && ParseCompany(id) != null)
+                    outpost.ControlSeconds[id] = seconds;
+            }
+        }
+        _transit.SetBusStopOverride(ent, payload.BusStopOverride);
+        if (payload.StationUpgrades != null)
+            EntityManager.System<StrategicControlSystem>().RestoreUpgrades(ent, outpost, payload.StationUpgrades);
         outpost.Defenses.Clear();
         if (owner != null && payload.Defenses is { Count: > 0 })
         {
@@ -268,7 +286,10 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     continue;
                 }
 
+                var locked = !h.Personal && h.Security == DrydockSecurity.Company;
                 var depositor = h.Personal ? null : ParseCompany(h.DepositorCompany);
+                if (locked && depositor == null && !string.IsNullOrWhiteSpace(h.DepositorCompany))
+                    depositor = new ProtoId<CompanyPrototype>(h.DepositorCompany);
                 drydock.StoredHulls.Add(new StoredHullRecord
                 {
                     Id = string.IsNullOrWhiteSpace(h.Id) ? Guid.NewGuid().ToString("N") : h.Id,
@@ -281,8 +302,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     Expedite = false,
                     OwnerCkey = h.OwnerCkey,
                     Personal = h.Personal,
-                    DepositorCompany = h.Personal ? null : depositor ?? outpost.Owner,
-                    Security = depositor == null ? DrydockSecurity.None : h.Security,
+                    DepositorCompany = locked || h.Personal ? depositor : depositor ?? outpost.Owner,
+                    Security = locked || depositor != null ? h.Security : DrydockSecurity.None,
                     RoundsStored = h.RoundsStored + 1,
                     StoredFromPreviousRound = true,
                     Hardpoints = h.Hardpoints == null ? LegacyHardpoints(vessel) : RestoreHardpoints(h.Hardpoints),
@@ -454,7 +475,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 UpdatedAt = DateTime.UtcNow,
             };
             var payload = BuildPayload(uid, outpost);
-            var snapshot = poi.PersistGrid ? CaptureGrid(uid) : null;
+            var snapshot = poi.PersistGrid ? CaptureGrid(uid, payload) : null;
             payload.LayoutVersion = poi.PersistGrid ? poi.LayoutVersion : null;
             row.Payload = await Task.Run(() =>
             {
@@ -497,8 +518,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
     private SectorPoiPayload BuildPayload(EntityUid uid, StrategicOutpostComponent outpost)
     {
+        _depot.AccrueControl(outpost);
         var payload = new SectorPoiPayload
         {
+            ControlSeconds = outpost.ControlSeconds.Count == 0 ? null : new(outpost.ControlSeconds),
+            StationUpgrades = outpost.StationUpgrades.Count == 0 ? null : new(outpost.StationUpgrades),
+            BusStopOverride = _transit.GetBusStopOverride(uid),
             CasinoV1 = _slots.CaptureCasino(uid),
             Pools = ResourceDictToString(outpost.Pools),
             Defenses = outpost.Defenses.Select(kind => kind.ToString()).ToList(),

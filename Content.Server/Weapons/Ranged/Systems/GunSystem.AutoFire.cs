@@ -9,6 +9,7 @@
 using Content.Shared.Damage;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
+using Content.Server.NPC.Components; // Mono
 using Content.Server.Power.Components; // Frontier
 using Content.Server.Power.EntitySystems; // Frontier
 using Content.Shared.Interaction; // Frontier
@@ -37,18 +38,30 @@ public sealed partial class GunSystem
             if (gun.BurstActivated)
             {
                 var parent = _transform.GetParentUid(uid);
+                // Mono Start
+                if (TryComp<NPCRangedCombatComponent>(parent, out var holder) && holder.DeckGun == uid ||
+                    TryComp<NPCRangedCombatComponent>(uid, out var turret) && turret.DeckGun == uid)
+                    continue;
+                // Mono End
                 if (_damageableQuery.HasComp(parent))
-                    AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection));
+                    AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection), gun.PhaseProjectiles); // Mono
                 else
                     AttemptShoot(uid, uid, gun);
 
-                // Mono
-                if (!gun.BurstActivated && _autoShootGunQuery.TryComp(uid, out var timed) && timed.ClearAimAfterBurst)
+                // Mono Start
+                if (!gun.BurstActivated && _autoShootGunQuery.TryComp(uid, out var timed))
                 {
-                    timed.ClearAimAfterBurst = false;
-                    if (!timed.Enabled && timed.RemainingTime <= TimeSpan.Zero)
-                        gun.ShootCoordinates = null;
+                    if (timed.RemainingTime <= TimeSpan.Zero)
+                        gun.PhaseProjectiles = false;
+
+                    if (timed.ClearAimAfterBurst)
+                    {
+                        timed.ClearAimAfterBurst = false;
+                        if (!timed.Enabled && timed.RemainingTime <= TimeSpan.Zero)
+                            gun.ShootCoordinates = null;
+                    }
                 }
+                // Mono End
             }
             else if (_autoShootGunQuery.TryComp(uid, out var autoShoot))
             {
@@ -68,6 +81,9 @@ public sealed partial class GunSystem
                 }
 
                 AttemptShoot(uid, uid, gun);
+
+                if (autoShoot.RemainingTime <= TimeSpan.Zero && !gun.BurstActivated)
+                    gun.PhaseProjectiles = false;
 
                 if (autoShoot.RemainingTime <= TimeSpan.Zero && !autoShoot.Enabled)
                 {

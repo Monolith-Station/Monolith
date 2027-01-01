@@ -65,6 +65,7 @@
         density: 2000
   - type: SoundOnGather # Frontier
   - type: Gatherable # Frontier
+    shipMiningHardness: 12 # Mono
     toolWhitelist: # Frontier
       tags: # Frontier
       - Pickaxe # Frontier
@@ -742,6 +743,7 @@
     noRot: true
   - type: SoundOnGather
   - type: Gatherable
+    shipMiningHardness: 12 # Mono
     toolWhitelist:
       tags:
       - Pickaxe

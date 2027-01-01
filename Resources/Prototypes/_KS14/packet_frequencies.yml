@@ -1,0 +1,55 @@
+- type: packetFrequency
+  id: IndustrialFrequency
+  minFrequency: 250
+  maxFrequency: 750
+  listeningFrequencies:
+  - ExecutorFrequency
+
+- type: packetFrequency
+  id: TransmissionFrequency
+  minFrequency: 650
+  maxFrequency: 700
+  listeningFrequencies:
+  - ExecutorFrequency
+
+- type: packetFrequency
+  id: MedicalFrequency
+  minFrequency: 1250
+  maxFrequency: 1650
+  listeningFrequencies:
+  - ExecutorFrequency
+
+- type: packetFrequency
+  id: PowerFrequency
+  minFrequency: 750
+  maxFrequency: 1250
+  listeningFrequencies:
+  - ExecutorFrequency
+
+- type: packetFrequency
+  id: AtmosFrequency
+  minFrequency: 1650
+  maxFrequency: 2650
+  listeningFrequencies:
+  - ExecutorFrequency
+
+# Mono Start
+- type: packetFrequency
+  id: ShuttleFrequency
+  minFrequency: 2650
+  maxFrequency: 3150
+  listeningFrequencies:
+  - ExecutorFrequency
+
+- type: packetFrequency
+  id: ResearchFrequency
+  minFrequency: 3150
+  maxFrequency: 3650
+  listeningFrequencies:
+  - ExecutorFrequency
+# Mono End
+
+- type: packetFrequency
+  id: ExecutorFrequency
+  minFrequency: 0
+  maxFrequency: 0

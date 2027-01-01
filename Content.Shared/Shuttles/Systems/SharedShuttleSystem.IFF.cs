@@ -19,6 +19,12 @@ public abstract partial class SharedShuttleSystem
             return IFFComponent.SelfColor;
         }
 
+        // Mono Start
+        if (_outpostQuery.TryGetComponent(gridUid, out var outpost) &&
+            outpost.Owner is { } owner && ProtoMan.TryIndex(owner, out var company))
+            return company.Color;
+        // Mono End
+
         if (!Resolve(gridUid, ref component, false))
         {
             return IFFComponent.IFFColor;
@@ -75,11 +81,11 @@ public abstract partial class SharedShuttleSystem
     }
 
     [PublicAPI]
-    public void AddIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null)
+    public void AddIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null, bool ignoreReadOnly = false) // allow special cases to bypass read-only
     {
         component ??= EnsureComp<IFFComponent>(gridUid);
 
-        if (component.ReadOnly) // Frontier: POI IFF protection
+        if (component.ReadOnly && !ignoreReadOnly) // Frontier: POI IFF protection // Mono: ability to bypass it via code
             return; // Frontier: POI IFF protection
 
         if ((component.Flags & flags) == flags)
@@ -91,12 +97,12 @@ public abstract partial class SharedShuttleSystem
     }
 
     [PublicAPI]
-    public void RemoveIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null)
+    public void RemoveIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null, bool ignoreReadOnly = false) // Mono: allow special cases to bypass protection
     {
         if (!Resolve(gridUid, ref component, false))
             return;
 
-        if (component.ReadOnly) // Frontier: POI IFF protection
+        if (component.ReadOnly && !ignoreReadOnly) // Frontier: POI IFF protection // Mono: allow special cases to bypass protection
             return; // Frontier: POI IFF protection
 
         if ((component.Flags & flags) == 0x0)

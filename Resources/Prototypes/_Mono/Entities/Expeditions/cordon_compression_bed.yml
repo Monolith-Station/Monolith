@@ -1,0 +1,98 @@
+- type: entity
+  id: DistrictCordonCompressionBed
+  parent: [BaseStructure, PowerCellSlotSmallItem]
+  name: cordon compression bed
+  description: A hospital bed with straps and a cell-powered pressure cuff to slow bleeding.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Machines/stasis_bed.rsi
+    noRot: true
+    layers:
+    - state: icon
+    - state: unlit
+      shader: unshaded
+      visible: false
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerCellSlotVisuals.Enabled:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Strap
+    position: Down
+    rotation: -90
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+    fitsInCharger: false
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: DistrictCordonCompressionCell
+        ejectOnBreak: true
+        blacklist:
+          tags:
+          - PowerCage
+          components:
+          - BatterySelfRecharger
+  - type: CordonCompressionBed
+    delay: 3
+    chargeCost: 240
+    bleedReduction: 7.5
+    bloodCheckDelay: 2
+    bloodCheckChargeCost: 20
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+
+- type: entity
+  id: DistrictCordonCompressionCell
+  parent: PowerCellSmall
+  name: cordon power cell
+  description: A rechargeable low-capacity cell for hospital equipment.
+  suffix: Partial
+  components:
+  - type: Battery
+    startingCharge: 300
+    pricePerJoule: 0
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+
+- type: entity
+  parent: Paper
+  id: DistrictCordonNote
+  name: triage equipment list
+  description: Defibrillator locations and power cell instructions.
+  components:
+  - type: Paper
+    content: cordon-compression-log
+    editingDisabled: true
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist

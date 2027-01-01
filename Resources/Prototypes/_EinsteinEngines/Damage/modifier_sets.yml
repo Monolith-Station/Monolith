@@ -2,7 +2,11 @@
   id: IPC
   coefficients:
     Poison: 0
-    Cold: 0.2
-    Heat: 1.5
-    Shock: 2.5
-    Radiation: 0.5 # RIP
+    Cold: 1.2 # Monolith
+    Heat: 1.2 # Monolith
+    Shock: 1.5 # Monolith
+  # Radiation: 0.5 # RIP
+    Blunt: 0.9 # Monolith: not spaceproof
+    Slash: 0.9 # Monolith: not spaceproof
+    Piercing: 0.9 # Monolith: not spaceproof
+  

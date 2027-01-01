@@ -91,7 +91,7 @@ public sealed partial class DrydockRefitWindow : FancyWindow
             return;
 
         var catalog = UserInterfaceManager.GetUIController<VesselReferenceUIController>().Catalog;
-        var reference = await catalog.Load(vessel.ShuttlePath);
+        var reference = await catalog.Load(vessel);
         if (Disposed || !IsOpen || HullId != hull.Id)
             return;
 
@@ -147,7 +147,7 @@ public sealed partial class DrydockRefitWindow : FancyWindow
             return;
         }
 
-        var selected = Math.Clamp(LayoutView.Selected, 0, _slots.Count - 1);
+        var selected = Math.Clamp(LayoutView.Selected, -1, _slots.Count - 1);
         LayoutView.SetLayout(_layout, _markers, selected);
         SelectMount(selected);
     }

@@ -63,6 +63,8 @@
         - MachineMask
         layer:
         - MachineLayer
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
   - type: Storage
     grid:
     - 0,0,19,9
@@ -79,6 +81,9 @@
         type: StorageBoundUserInterface
   - type: Dumpable
     multiplier: 0.15
+  - type: DeviceLinkSink
+    ports:
+    - Dump
   - type: ItemToggle
     soundActivate: &soundActivate
       collection: sparks

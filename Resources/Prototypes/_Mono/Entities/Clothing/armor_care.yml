@@ -1,0 +1,96 @@
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestDampers
+  categories: [ HideSpawnMenu ]
+  name: impact damper vest
+  components:
+  - type: ArmorResponse
+    impactReduction: 0.5
+
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestGel
+  categories: [ HideSpawnMenu ]
+  name: trauma gel vest
+  components:
+  - type: ArmorTrauma
+    gelReduction: 0.35
+    gelCap: 1.5
+
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestStasis
+  categories: [ HideSpawnMenu ]
+  name: stasis weave vest
+  components:
+  - type: ArmorTrauma
+    stasisCharges: 1
+    stasisDuration: 8
+
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestPain
+  categories: [ HideSpawnMenu ]
+  name: pain dampener vest
+  components:
+  - type: ArmorResponse
+    painRelief: 0.5
+    painDuration: 2
+    painCooldown: 5
+
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestSteady
+  categories: [ HideSpawnMenu ]
+  name: steady hands vest
+  components:
+  - type: ArmorResponse
+    steadyThreshold: 10
+
+- type: entity
+  parent: BaseHealingItem
+  id: ArmorTestTreatment
+  name: field dressing
+  suffix: Test
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: gauze
+  - type: Healing
+    delay: 3
+    damageContainers: [Biological]
+    damage:
+      types:
+        Slash: -15
+        Piercing: -20
+    bloodlossModifier: -10
+    healingBeginSound: /Audio/Items/Medical/brutepack_begin.ogg
+    healingEndSound: /Audio/Items/Medical/brutepack_end.ogg
+  - type: FieldTreatment
+    damageThreshold: 1
+
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestWind
+  categories: [ HideSpawnMenu ]
+  name: second wind vest
+  components:
+  - type: ArmorResponse
+    triggerFraction: 0.7
+    rearmFraction: 0.35
+    windRelief: 0.75
+    windDuration: 3
+
+- type: entity
+  parent: ArmorTestControl
+  id: ArmorTestLiving
+  categories: [ HideSpawnMenu ]
+  name: living liner vest
+  components:
+  - type: ArmorTrauma
+    lull: 4
+    reductionPerSecond: 1
+    liningCapacity: 4
+    serviceQuality: Applicating
+    serviceDelay: 7
+    serviceCost: 10

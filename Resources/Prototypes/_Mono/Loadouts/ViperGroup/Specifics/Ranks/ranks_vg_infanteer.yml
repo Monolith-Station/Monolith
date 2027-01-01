@@ -1,0 +1,13 @@
+- type: loadout
+  id: ViperGroupRankInfanteer1
+  name: Viper Pvt.
+  components:
+  - type: ChatRank
+    rank: vg-infanteer1
+
+- type: loadout
+  id: ViperGroupRankInfanteer2
+  name: Viper Inf.
+  components:
+  - type: ChatRank
+    rank: vg-infanteer2

@@ -35,6 +35,12 @@ public sealed partial class CleanupHelperSystem : EntitySystem
     /// </summary>
     public bool HasNearbyPlayers(EntityCoordinates coord, float radius)
     {
+        if (!float.IsFinite(radius))
+            return true;
+
+        if (radius <= 0f)
+            return false;
+
         var minds = _lookup.GetEntitiesInRange<MindContainerComponent>(coord, radius);
 
         foreach (var (uid, comp) in minds)
@@ -60,6 +66,12 @@ public sealed partial class CleanupHelperSystem : EntitySystem
     /// </summary>
     public bool HasNearbyGrids(EntityCoordinates coord, float radius)
     {
+        if (!float.IsFinite(radius))
+            return true;
+
+        if (radius < 0f)
+            return false;
+
         var rangeVec = new Vector2(radius, radius);
         var mapPos = _transform.ToMapCoordinates(coord);
         var pos = mapPos.Position;

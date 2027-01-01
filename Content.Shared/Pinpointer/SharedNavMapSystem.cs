@@ -84,7 +84,11 @@ public abstract partial class SharedNavMapSystem : EntitySystem
     public void AddOrUpdateNavMapRegion(EntityUid uid, NavMapComponent component, NetEntity regionOwner, NavMapRegionProperties regionProperties)
     {
         // Check if a new region has been added or an existing one has been altered
-        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties) || oldProperties != regionProperties;
+        // Mono Start
+        var isDirty = !component.RegionProperties.TryGetValue(regionOwner, out var oldProperties) ||
+                      oldProperties with { Seeds = regionProperties.Seeds } != regionProperties ||
+                      !SameSeeds(oldProperties.Seeds, regionProperties.Seeds);
+        // Mono End
 
         if (isDirty)
         {
@@ -94,6 +98,22 @@ public abstract partial class SharedNavMapSystem : EntitySystem
                 Dirty(uid, component);
         }
     }
+
+    // Mono Start
+    private static bool SameSeeds(HashSet<Vector2i> previous, HashSet<Vector2i> current)
+    {
+        if (previous.Count != current.Count)
+            return false;
+
+        var seeds = previous.GetEnumerator();
+        foreach (var tile in current)
+        {
+            if (!seeds.MoveNext() || seeds.Current != tile)
+                return false;
+        }
+        return true;
+    }
+    // Mono End
 
     public void RemoveNavMapRegion(EntityUid uid, NavMapComponent component, NetEntity regionOwner)
     {
@@ -155,7 +175,7 @@ public abstract partial class SharedNavMapSystem : EntitySystem
         chunks = new();
         foreach (var (origin, chunk) in component.Chunks)
         {
-            if (chunk.LastUpdate < args.FromTick)
+            if (chunk.LastUpdate <= args.FromTick) // Mono
                 continue;
 
             chunks.Add(origin, chunk.TileData);

@@ -247,10 +247,12 @@ namespace Content.Server.Ghost
 
         private void OnGhostExamine(EntityUid uid, GhostComponent component, ExaminedEvent args)
         {
-            var timeSinceDeath = _gameTiming.RealTime.Subtract(component.TimeOfDeath);
-            var deathTimeInfo = timeSinceDeath.Minutes > 0
-                ? Loc.GetString("comp-ghost-examine-time-minutes", ("minutes", timeSinceDeath.Minutes))
+            // Mono Start
+            var timeSinceDeath = _gameTiming.CurTime - component.TimeOfDeath;
+            var deathTimeInfo = timeSinceDeath.TotalMinutes >= 1
+                ? Loc.GetString("comp-ghost-examine-time-minutes", ("minutes", (int)timeSinceDeath.TotalMinutes))
                 : Loc.GetString("comp-ghost-examine-time-seconds", ("seconds", timeSinceDeath.Seconds));
+            // Mono End
 
             args.PushMarkup(deathTimeInfo);
         }

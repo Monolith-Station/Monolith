@@ -28473,3 +28473,940 @@ Entries:
   id: 3034
   time: '2026-12-24T21:27:23.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5298
+- author: pizzay30tyd
+  changes:
+    - type: Tweak
+      message: >-
+        U.REF. shipyard menu now displays hullmods ships have, such as
+        Kortik-R's shield shunt.
+  id: 3035
+  time: '2026-12-25T07:22:38.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5297
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Adds the GS Pegasus to CSEC shipyards
+  id: 3036
+  time: '2026-12-25T07:58:24.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5066
+- author: kasature90
+  changes:
+    - type: Remove
+      message: >-
+        Signal-fired shipguns nolonger ignores your grid's collisions like GCS
+        fired ones.
+  id: 3037
+  time: '2026-12-25T13:27:34.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5303
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        You can now buy replacement for strategic machines/computers if the
+        original is lost in a previous round. They'll only work on the POI
+        they're replacements for. Strategic control consoles will work on any
+        POI other than the own though if that other POI has the console missing
+        fully (no repair data available).
+    - type: Tweak
+      message: >-
+        You can now move strategic consoles/machines if you're part of the
+        controlling company.
+  id: 3038
+  time: '2026-12-25T16:04:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5304
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        You can build actual tile hangars you can fly into now. Use plasteel on
+        lattice, or just RCD it. Anchored stuff with collisions will still
+        collide with ships if you put it on them, so you can even control access
+        with blast doors.
+  id: 3039
+  time: '2026-12-26T08:54:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5305
+- author: kasature90
+  changes:
+    - type: Tweak
+      message: Improved ship hull collisions
+    - type: Fix
+      message: Fixed an issue with jetpack particles not showing.
+  id: 3040
+  time: '2026-12-26T12:33:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5314
+- author: kasature90
+  changes:
+    - type: Tweak
+      message: Optimized some puddle stuff.
+  id: 3041
+  time: '2026-12-26T12:33:28.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5313
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Deshittified hardpoint code, so SRDing for example should actually link
+        it now.
+  id: 3042
+  time: '2026-12-26T13:47:09.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5315
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        The TSFMC can now purchase research disks worth 65,000 points for 40 FMC
+        each.
+    - type: Tweak
+      message: >-
+        Vaults and Caches should now spawn more often, having a cooldown of 1
+        hour (was 4).
+  id: 3043
+  time: '2026-12-26T21:51:23.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5320
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        PDV now start with an extra 25 DC, but no longer get free PDV guns in
+        loadout. Spend DC on them or take a civilian gun (AK-220/AKM) and use
+        the DC elsewhere!
+    - type: Tweak
+      message: >-
+        Did a pass of the pricing of PDV weaponry. It's now more expensive, for
+        the most part, though the AKM, VT-7 and energy sword are now cheaper.
+    - type: Tweak
+      message: Voice mask and advanced nanite applicator now only cost 10 DC.
+    - type: Tweak
+      message: >-
+        PDV can no longer print the energy sword, energy dagger, VT-7, C-20r,
+        Vympel, Pulsar or Python.
+    - type: Tweak
+      message: Advanced jaws no longer cost adamantite to print.
+    - type: Tweak
+      message: Pirate hoverbike is now PDV.
+    - type: Tweak
+      message: The MLA-73 and Atreides have received fire-rate buffs.
+    - type: Tweak
+      message: The L6B SAW has received a damage buff.
+    - type: Tweak
+      message: The EMAG now only costs 5 DC since it's practically useless.
+    - type: Tweak
+      message: The advanced defibrillator now only costs 20 DC.
+    - type: Tweak
+      message: PDV now spawn with voice masks.
+    - type: Tweak
+      message: PDV can now purchase the disposable Panzero MANPAT for 20 DC.
+    - type: Tweak
+      message: The PDV can now purchase dirty bombs as well as the AK-220 for 5 DC.
+    - type: Tweak
+      message: Dirty bombs are now PDV contraband.
+    - type: Tweak
+      message: >-
+        With the exceptions of the L6 and china lake, uplinked PDV weapons are
+        no longer bundled.
+    - type: Remove
+      message: C-20r tech disks are no longer obtainable.
+    - type: Remove
+      message: >-
+        Subsonic ammo is no longer obtainable from the uplink, and the WSPR now
+        starts with regular FMJ.
+  id: 3044
+  time: '2026-12-26T21:51:32.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5299
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Handheld computers (i.e. overwatch, mass scanner, crew monitor, station
+        map) can now be used quickly in a bag.
+  id: 3045
+  time: '2026-12-27T01:38:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5322
+- author: Mrrpip
+  changes:
+    - type: Fix
+      message: >-
+        Fixes TSF contractors spawning in locked areas on Camelot that they
+        cannot exit.
+  id: 3046
+  time: '2026-12-27T02:15:54.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5317
+- author: deltarune2103
+  changes:
+    - type: Add
+      message: Added Tricordrazine vial to Advanced Hypospray module.
+    - type: Tweak
+      message: Buffed Spray Painter capacity from 15 to 60.
+    - type: Tweak
+      message: Buffed Saline vial to generate more liquid. 0.5u -> 1u per second.
+    - type: Fix
+      message: Fixed being able to spill liquid from cyborg vials.
+  id: 3047
+  time: '2026-12-27T02:18:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5310
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        TSFMC and PDV now receive FMC/DC for successfully holding strategic
+        locations.
+    - type: Fix
+      message: >-
+        Apocalypse now properly automatically declares total war at the 1 hour
+        mark.
+  id: 3048
+  time: '2026-12-27T02:24:52.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5321
+- author: DoubleHypercube
+  changes:
+    - type: Remove
+      message: IPCs are no longer space proof.
+    - type: Tweak
+      message: IPCs now take 1.5x radiation damage (from 0.5x).
+    - type: Tweak
+      message: IPCs now take 1.2x cold/heat damage (from 0.2x/1.5x).
+    - type: Tweak
+      message: IPCs now take 50% less shock damage (2.5x -> 2x).
+    - type: Tweak
+      message: >-
+        IPCs have slightly higher slowdown thresholds (30% 60 -> 80, 50% 90 ->
+        95).
+    - type: Tweak
+      message: IPCs now have their movement speed affected by temperature.
+  id: 3049
+  time: '2026-12-27T04:00:49.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5323
+- author: tonotom1
+  changes:
+    - type: Fix
+      message: Caelestinus biodome electrical connection fixed
+    - type: Tweak
+      message: Caelestinus received basic starting materials
+    - type: Tweak
+      message: >-
+        Basic starting material prefills now include cloth. Enjoy carpeting your
+        shit.
+  id: 3050
+  time: '2026-12-27T04:01:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5274
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        The Ultra AC-2 and Scattershot S1 mech guns have been significantly
+        buffed.
+    - type: Tweak
+      message: Equipped armour no longer protects mech pilots.
+    - type: Tweak
+      message: >-
+        The Gygax now protects its pilot 8x less (90% resistance -> 20%
+        resistance), the Dark Gygax now protects its pilot 5x less (90%
+        resistance -> 50% resistance), the Mauler now protects its pilot 2x less
+        (90% resistance -> 80% resistance). Your Gygax will outlive you.
+    - type: Tweak
+      message: >-
+        The Gygax and Dark Gygax now move at 6m/s (133% speed of an unarmored
+        human).
+    - type: Tweak
+      message: Durand can no longer fly in zero gravity.
+  id: 3051
+  time: '2026-12-27T04:20:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4708
+- author: pizzay30tyd
+  changes:
+    - type: Tweak
+      message: >-
+        The PDV Tethys has received a coat of radar absorbent material and its
+        radars updated to be harder to pick up via Passive Radar. (Check the
+        U.REF menu to look at its new hullmods)
+  id: 3052
+  time: '2026-12-27T04:35:57.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5319
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed any active lathes/processors/centrifuges/etc making POIs fail to
+        save.
+    - type: Fix
+      message: >-
+        Fixed persistent POI doors not saving their electronics, and hopefully a
+        few other things too.
+    - type: Fix
+      message: >-
+        Fixed an issue with smartarmoy/fridge storages with persistent POI
+        saving.
+    - type: Fix
+      message: >-
+        Fixed persistent POI renames not updating warp point name for that
+        round.
+    - type: Tweak
+      message: >-
+        Capturing/holding POIs doesn't give FMC/DC now, you can have fun as solo
+        again lol.
+  id: 3053
+  time: '2026-12-27T09:32:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5326
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed gridsplitting not working.
+  id: 3054
+  time: '2026-12-27T09:41:56.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5329
+- author: kasature90
+  changes:
+    - type: Add
+      message: Shared shuttle/gunnery consoles can be made now.
+  id: 3055
+  time: '2026-12-27T11:13:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5330
+- author: kasature90
+  changes:
+    - type: Add
+      message: Redid damage overlays. I got bribed with spritework to make this.
+  id: 3056
+  time: '2026-12-27T11:52:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5244
+- author: FloatingMouse
+  changes:
+    - type: Add
+      message: 357 FMJ and Empty Magazines
+    - type: Tweak
+      message: Wayward HCLM now has a better description, stats and now uses magazines.
+  id: 3057
+  time: '2026-12-27T11:54:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5328
+- author: tonotom1
+  changes:
+    - type: Fix
+      message: Kunai always-on lights fixed to be normal powered lights
+  id: 3058
+  time: '2026-12-27T11:55:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5327
+- author: tonotom1
+  changes:
+    - type: Tweak
+      message: >-
+        Sellsword, Spessbite, Stubby, Medicus, and Sandbox received more
+        flexible hardpoint types, enabling more shipmodding
+    - type: Tweak
+      message: Replaced frontal L85 on Medicus with AK570
+    - type: Tweak
+      message: Sellsword received additional side thrust and a Lid 50 shield
+  id: 3059
+  time: '2026-12-27T11:56:16.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5324
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Derelicts are actually now generated from shipyard instead of being the
+        same premapped dozen-ish ships from Frontier. You can find literally
+        almost any ship in shipyard, so you might have a chance of getting very
+        happy.
+    - type: Add
+      message: >-
+        Derelicts now have their deed somewhere so you can lock them or sell
+        them or whatever. It'll be in the shuttle console, but if it doesn't
+        exist it just generates somewhere else. Fun adventure.
+  id: 3060
+  time: '2026-12-27T12:43:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5332
+- author: kasature90
+  changes:
+    - type: Add
+      message: You can build hardpoints on persistent POIs now.
+    - type: Tweak
+      message: >-
+        Asteroid clusters don't spawn drones now, since the beacons are
+        persistent now.
+  id: 3061
+  time: '2026-12-27T13:07:55.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5334
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Ported more fixes from Wizden. No features or gameplay changes here,
+        just fixes.
+  id: 3062
+  time: '2026-12-27T13:24:02.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5333
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: The Iroh no longer has a damage modifier.
+    - type: Tweak
+      message: >-
+        The Firestarter's damage has been reduced to 0.85x, and it now has
+        reduced accuracy.
+    - type: Tweak
+      message: >-
+        Adjudicator's resistance has been reduced to 70% and it no longer has a
+        medHUD or high-tier NVGs.
+    - type: Tweak
+      message: IPCs now have 10% brute-resistance.
+    - type: Tweak
+      message: IPC shock weakness reduced to 150% (was 200%).
+    - type: Tweak
+      message: >-
+        IPCs no longer have a radiation modifier. They are the same as humans in
+        this regard now.
+  id: 3063
+  time: '2026-12-27T13:25:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5335
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Ported a few of those really minor Wizden QOL PRs or whatever that don't
+        really do anything for gameplay, I want stuff to look a little less
+        dated to some people.
+  id: 3064
+  time: '2026-12-27T19:43:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5336
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed a lot of minor one line issues you might notice on UIs or
+        whatever.
+  id: 3065
+  time: '2026-12-27T20:10:46.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5339
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added like 7 new implants for MMC.
+    - type: Add
+      message: >-
+        MMC tools are integrated with beautiful planning into eachother now.
+        Press alt+z or whatever you rebound that to while holding the
+        SRD/RCD/RPD/nanite applicator, you won't regret it. I hope.
+    - type: Add
+      message: >-
+        No more fake implants you cant remove like mantis blades or dermal
+        armor, they actually have slots now. Steal it from dead PDV steal steal
+        steal
+    - type: Tweak
+      message: The MMC RCD is now like twice as fast for walls.
+  id: 3066
+  time: '2026-12-27T20:23:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5340
+- author: SuperGDPWYL
+  changes:
+    - type: Remove
+      message: >-
+        PDV Helios Fortress has been found and completely destroyed in a
+        retaliatory strike. It now only features in Hyperwar (with a unique
+        description).
+    - type: Add
+      message: >-
+        Added a new mobile base for the PDV, Mothership Nuravar. Pinpointers are
+        purchaseable by PDV only in their uplinks.
+    - type: Tweak
+      message: PDV radio implants are now rolelocked.
+    - type: Tweak
+      message: The Underground Black Market now features stealth hullmods.
+    - type: Fix
+      message: The CreditFlow's bank account names are now up to date.
+    - type: Fix
+      message: The PDV station admin console no longer refers to the black market.
+    - type: Fix
+      message: Fax machine names are now up to date.
+    - type: Remove
+      message: TSF radio implants are no longer purchaseable.
+  id: 3067
+  time: '2026-12-27T21:19:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5337
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: Rectified some mistakes with PDV Mothership Nuravar.
+  id: 3068
+  time: '2026-12-28T03:00:54.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5344
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: PDV Nuravar is no longer detectable from further than 6km.
+    - type: Tweak
+      message: >-
+        The Underground Black Market is no longer detectable from further than
+        3km.
+    - type: Tweak
+      message: >-
+        Drones that get within 1.2km of PDV Nuravar are now automatically
+        vaporised. This stops working past 30km from Kyphrus.
+    - type: Tweak
+      message: Changed some (not all) references of Helios to Nuravar.
+    - type: Tweak
+      message: Chat highlights should now be more up to date, especially for CST roles.
+  id: 3069
+  time: '2026-12-28T03:01:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5343
+- author: chaoticevilizardwizard
+  changes:
+    - type: Fix
+      message: >-
+        Crocus jobs can no longer spawn with stuff they shouldnt via the new
+        loadout system
+  id: 3070
+  time: '2026-12-28T03:02:03.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5342
+- author: chaoticevilizardwizard
+  changes:
+    - type: Add
+      message: Damage overlay strength slider
+    - type: Tweak
+      message: Default damage shader isnt satanic anymore
+  id: 3071
+  time: '2026-12-28T07:50:14.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5346
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Hopefully once again fixed cryo not working for strat POIs
+    - type: Fix
+      message: Fixed hardpoint placing not working on POIs w/ shields on
+    - type: Fix
+      message: Fixed SRD hardpoint repairing perhaps?
+  id: 3072
+  time: '2026-12-28T09:59:35.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5349
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        MARSOC/Tarkhan are now considered to be equivalent to 2 players for the
+        Hyperwar autobalancer.
+  id: 3073
+  time: '2026-12-28T10:00:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5220
+- author: thoughtlessuser
+  changes:
+    - type: Fix
+      message: Nuravar Batch Fix II
+  id: 3074
+  time: '2026-12-28T10:02:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5348
+- author: NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Packets and Executors that allow you to execute code for interacting
+        with devices.
+  id: 3075
+  time: '2026-12-28T11:06:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4993
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: All device calls now have proper constructors.
+    - type: Fix
+      message: Frequencies now properly load for packet network configurators.
+    - type: Tweak
+      message: You no longer need to pick frequency to probe packet device.
+    - type: Fix
+      message: Signal listening
+    - type: Tweak
+      message: Improved radio message device call
+    - type: Tweak
+      message: Executors are cheaper now material and MIC wise.
+  id: 3076
+  time: '2026-12-28T17:03:43.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5354
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        CROCUS - Time is voted for now (vote between day/night/random), day
+        night cycle only covers transition-main-transition (so day vote is
+        dawn-day-dawn). There's also random weather now, and sometimes you'll
+        have a match in the winter with snow and stuff (also voted). The weather
+        can clear out exposed puddles & fires too.
+    - type: Add
+      message: CROCUS - Cool ambience like clouds and just ambient sounds in general.
+    - type: Add
+      message: >-
+        CROCUS - Added more objective variety & improved round end summary to
+        show cool statistics. Dockworker job slot count is now based on
+        population (1:3 ratio, max of 12). Yeah, even the dockworkers get some
+        objectives too now.
+    - type: Add
+      message: >-
+        CROCUS - 35mm smoke/flare rounds for UBGLs, fixed the grenade purchase
+        limitations not working (only 2 HEDP & 1 explosive grenade per life
+        now).
+    - type: Add
+      message: CROCUS - Tacmaps finally.
+    - type: Tweak
+      message: >-
+        CROCUS - Fires burn out faster on grass and can't immediately reignite,
+        concrete/dirt fires burn way less long now.
+    - type: Tweak
+      message: CROCUS - No player minimum amount for voting the mode now.
+    - type: Tweak
+      message: CROCUS - Explosions are less likely to break floor tiles now.
+    - type: Fix
+      message: >-
+        CROCUS - Fixed tree/boulder barricades not working, so you can shoot
+        over them when standing next to them. Also fixed the rounds not ending
+        at 1hr mark (waiting for the 10 minute emission timer thing).
+    - type: Fix
+      message: >-
+        Fixed weapon lights sucking (such as toggling themselves on/off when you
+        wield)
+    - type: Add
+      message: >-
+        You can bind hotkeys for weapon lights/lasers now (which means you can
+        also toggle lasers now)
+    - type: Add
+      message: >-
+        Backported a lot of the Z-level improvements from PZN, such as cross
+        z-level shooting/light/sounds/etc
+    - type: Add
+      message: >-
+        Lasers have cool shaders now instead of just being a colored line. I
+        mean it's still a colored line, but it looks cooler now.
+  id: 3077
+  time: '2026-12-28T19:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5352
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed ramming barely working.
+  id: 3078
+  time: '2026-12-28T19:49:45.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5357
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Added radar blips to drone cores.
+  id: 3079
+  time: '2026-12-29T03:44:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5359
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: converted wallmounted computers to finally match the walls.
+  id: 3080
+  time: '2026-12-29T05:40:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5360
+- author: kasature90
+  changes:
+    - type: Add
+      message: You can now make your POI a bus stop, if you want that for some reason.
+    - type: Add
+      message: The POI hardpoint menu has been expanded just a tiny tiny bit.
+    - type: Tweak
+      message: Strategic POIs take the IFF color from their company now.
+    - type: Fix
+      message: >-
+        Ok, THIS TIME the cryo for POIs must be fixed, there's no way it's still
+        broken.
+    - type: Fix
+      message: Fixed strategic POI NFRs resetting back to their base state each round
+    - type: Fix
+      message: Fixed a tiny 1px line on the recycler's sprite
+  id: 3081
+  time: '2026-12-29T06:10:21.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5362
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: >-
+        Most of handheld|helmet lightsources (flashlights, seclites, hardsuits
+        helmets, helmets with flashlights) have received more radius and less
+        power consumption (by 4x).
+    - type: Tweak
+      message: >-
+        Floodlight now covers a massive radius (20), but actually consumes power
+        now.
+  id: 3082
+  time: '2026-12-29T06:10:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5356
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: Added outpost tier walls to the armory, NFR, and bridge of PDV Nuravar.
+    - type: Tweak
+      message: Changed various weapons on PDV Nuravar. Namely Hades -> Leviathan.
+    - type: Fix
+      message: >-
+        Removed maintenance & duplicate heretic console component from PDV
+        Nuravar.
+  id: 3083
+  time: '2026-12-29T10:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5364
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed drydock not going through the full process that shipyard does
+        (like company IFF colors)
+  id: 3084
+  time: '2026-12-29T10:28:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5365
+- author: chaoticevilizardwizard
+  changes:
+    - type: Tweak
+      message: >-
+        Outpost walls are no longer six trillion times stronger than normal
+        walls, being a bit better than reinforced plastit walls found on capital
+        ships.
+    - type: Tweak
+      message: >-
+        Outpost walls are also only a bit more expensive than reinforced plastit
+        walls to repair as they have been made not unbreakable by anything short
+        of the nuke.
+  id: 3085
+  time: '2026-12-29T13:37:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5366
+- author: Corrupt142
+  changes:
+    - type: Tweak
+      message: linked up nuravars turrets to a turret controler
+    - type: Tweak
+      message: added a holopad to the bridge of nuravar
+  id: 3086
+  time: '2026-12-29T14:43:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5367
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed gun prediction maybe?
+  id: 3087
+  time: '2026-12-29T15:23:33.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5369
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Big drone QOL improvements. You can queue up waypoints now (shift+RMB),
+        you can right click on ships now to follow/attack, you can access EMCON
+        panels remotely on them, you can tell them to autodock now, they
+        automatically link on purchase now, they don't shoot eachother, etc.
+    - type: Add
+      message: >-
+        You can select which dock your ship will try to spawn at in shipyard
+        consoles now (it's by the filter options)
+    - type: Tweak
+      message: Missiles don't target the company of the ship they were shot from now.
+    - type: Tweak
+      message: Drones need drone servers now, the cost is based off tile count.
+  id: 3088
+  time: '2026-12-29T19:09:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5373
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Added 2 really expensive sandbox missile variants that are capable of
+        some really advanced guidance stuff. Like, super advanced. The base
+        missiles have also gained some minor capabilities.
+    - type: Tweak
+      message: >-
+        Also some Sandbox nerfs now though, like you need a rack for it instead
+        of dropping it all on the floor (no, ammo loader or crates doesn't
+        work), and it has a doafter for loading the missiles now.
+    - type: Tweak
+      message: Minor Luda update for NFR & some new Sandbox requirements.
+  id: 3089
+  time: '2026-12-29T19:56:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5376
+- author: kasature90, NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Added ore veins you need to mine precisely (either with HML or with ship
+        drills/mining guns). They'll give you like exactly double the amount of
+        ore as you would get if you mined the asteroid normally, and you get to
+        mine the rest of the asteroid normally after them too!
+    - type: Add
+      message: >-
+        Added a spectrometer tab to gunnery & shuttle console for showing
+        asteroid ore compositions
+    - type: Tweak
+      message: Asteroids are 25% bigger now
+    - type: Tweak
+      message: >-
+        Changed asteroid compositions - they now contain more ore and
+        specialized in specific ore(s).
+    - type: Tweak
+      message: M25 firerate 5 -> 2.5. M25 asteroid piercing 0 -> 2.
+    - type: Tweak
+      message: Mining shipguns need a few hits to break rocks now. Drills unchanged.
+    - type: Tweak
+      message: Mining shipguns destroy the tiles under rocks now.
+    - type: Tweak
+      message: You can type desired about of RP in disk printer, up to 150000
+    - type: Tweak
+      message: Added dump port for salvage magnet
+  id: 3090
+  time: '2026-12-29T21:21:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5379
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed a bug that would cause the client to lag and (eventually) crash.
+  id: 3091
+  time: '2026-12-29T23:23:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5384
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: 'Added entity storage state for packets. '
+    - type: Tweak
+      message: Lathes now show their recipe on hovering them.
+    - type: Tweak
+      message: M25 firerate 2.5 -> 5
+  id: 3092
+  time: '2026-12-30T11:01:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5386
+- author: tonotom1
+  changes:
+    - type: Add
+      message: STARSECTOR PLUSHIE REAL
+  id: 3093
+  time: '2026-12-30T11:24:42.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5387
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed some general issues w/ spectrometer & ore pockets
+  id: 3094
+  time: '2026-12-30T12:17:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5388
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: Asteroid's internal ore now depends on their type.
+  id: 3095
+  time: '2026-12-30T14:27:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5389
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: 'You can no longer "remove" (read: dupe) mindshields.'
+    - type: Remove
+      message: Fake mindshield implanters are no longer obtainable.
+  id: 3096
+  time: '2026-12-31T08:27:07.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5393
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Thermal goggles shouldn't constantly reset when trying to change colour
+        anymore.
+    - type: Fix
+      message: >-
+        Unremoveable items, such as cyborg module items, shouldn't be insertable
+        into entity lathes anymore.
+    - type: Fix
+      message: >-
+        Handheld mass scanners should be more optimised now to combat lag spikes
+        disrupting gameplay.
+  id: 3097
+  time: '2026-12-31T09:32:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5396
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added Zhuhai to TSF T1.
+    - type: Add
+      message: Cool plasma gas turbines. I didn't add a way to get them though yet.
+  id: 3098
+  time: '2026-12-31T09:33:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5395
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Expeds are now 1 shared exped, with a new big beautiful procgen
+        environment and objectives. It even has z-levels. It's still rather WIP,
+        but the other stuff can wait. The AI was redone too, so it's cooler
+        squad AI or whatever now instead of the same mob reskinned that walks
+        between 2 tiles endlessly.
+    - type: Add
+      message: >-
+        The ICWS, Anubis, & Shenzhen now have basic integrated thermal optics on
+        the cursor. It's not as good as real thermals though. Don't fucking
+        whine about the balance, I know you people never use these guns in their
+        current state (Shenzhen doesn't count, that's MARSOC).
+    - type: Add
+      message: Added a bit of new furniture, this time it's actually buildable.
+    - type: Add
+      message: Tuned up the thermal shader a bit. You can select WHOT/BHOT now too.
+    - type: Tweak
+      message: You can beat out tilefires with melee now.
+    - type: Tweak
+      message: >-
+        The floor of z-level planets (just Crocus and the new expeds) is no
+        longer an infinite chasm.
+    - type: Fix
+      message: >-
+        Fixed a few z-level issues, like ghosts going up/down stairs, or the
+        blur effect staying sometimes.
+    - type: Fix
+      message: Fixed the Bulldog not having an alt melee attack.
+  id: 3099
+  time: '2026-12-31T12:48:31.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5400
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        Added PDV data miner flatpacks to the PDV uplink for 10 DC! These
+        devices, when anchored on specific points of interest (CC, Freeport or
+        anything strategic), drain significant amounts of power from the grid in
+        order to produce data chits. Producing data chits also alerts the TSFMC
+        and anyone nearby, however! If the battery is allowed to completely
+        fill, the miner produces a massive payload of data chits and leaves a
+        shocking parting gift.
+  id: 3100
+  time: '2026-12-31T13:41:15.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5385
+- author: Ghost581
+  changes:
+    - type: Add
+      message: The Viper Group now has some chat rank display options.
+    - type: Tweak
+      message: Viper Group hardsuits slightly changed
+    - type: Fix
+      message: VG logo displays correctly now in the companies tab.
+  id: 3101
+  time: '2026-12-31T14:47:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5309
+- author: kasature90
+  changes:
+    - type: Add
+      message: Expeds can spawn w/ crocus summer/winter biomes now.
+    - type: Add
+      message: Medical implants report exped deaths now.
+    - type: Tweak
+      message: Changed exped AI loadouts to have less rare weapons like L6/bulldog.
+    - type: Tweak
+      message: Exped AI can shoot back at you now if you try to shoot it from far away.
+    - type: Tweak
+      message: >-
+        Exped AI spawnrates increased, exped AI now roams on paths that aren't
+        just the roads.
+    - type: Tweak
+      message: Expeds are 45 minutes long now instead of 30.
+    - type: Tweak
+      message: Exped contract payouts halved, more exped objectives at lowpop now.
+    - type: Fix
+      message: Fixed expeds not having the music for 2m left.
+  id: 3102
+  time: '2026-12-31T15:08:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5401
+- author: Mrrpip
+  changes:
+    - type: Tweak
+      message: Allows Hydras/Fangs to accept alternative ammo types.
+  id: 3103
+  time: '2026-12-31T16:29:43.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5381

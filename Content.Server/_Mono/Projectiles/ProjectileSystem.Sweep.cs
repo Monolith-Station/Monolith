@@ -4,289 +4,226 @@ using Content.Shared._Mono.Weapons.Ranged.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Projectiles;
-using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
+using Robust.Server.Physics;
 using Robust.Shared.Physics;
-using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Physics.Systems;
-using Pose = Robust.Shared.Physics.Transform;
 
 namespace Content.Server.Projectiles;
 
 public sealed partial class ProjectileSystem
 {
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ProjectileGridPhaseSystem _phase = default!;
     [Dependency] private EntityQuery<ProjectileGridPhaseComponent> _phaseQuery;
     [Dependency] private EntityQuery<RequireProjectileTargetComponent> _targetQuery;
     [Dependency] private RequireProjectileTargetSystem _targeting = default!;
 
-    private List<(EntityUid Uid, ProjectileComponent Projectile, TransformComponent Xform, Fixture Fixture, MapCoordinates Start)> _shots = new();
-    private List<(EntityUid Uid, MapGridComponent Grid, TransformComponent Xform, Pose Start)> _gridStarts = new();
-    private Dictionary<EntityUid, (Pose Before, Pose After)> _gridMotion = new();
-    private Dictionary<MapId, float> _mapDrift = new();
-    private Dictionary<EntityUid, (TransformComponent Xform, MapCoordinates Start)> _hardShots = new();
-    private Dictionary<MapId, float> _shotDrift = new();
-    private HashSet<FixtureProxy> _candidates = new();
+    private ProjectileSweep _sweep = default!;
+
+    private ZSegmentSweep? _zSweep;
+    private Dictionary<EntityUid, CEZShotComponent> _crossings = new();
+    private bool _hasZLaunch;
 
     private void BeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
     {
-        _shots.Clear();
-        _gridStarts.Clear();
-        _gridMotion.Clear();
-        _mapDrift.Clear();
-        _hardShots.Clear();
-        _shotDrift.Clear();
-        if (ev.DeltaTime <= 0)
-            return;
-
-        var query = EntityQueryEnumerator<ProjectileComponent, PhysicsComponent, TransformComponent, FixturesComponent>();
-        while (query.MoveNext(out var uid, out var projectile, out var body, out var xform, out var fixtures))
+        if (_hasZLaunch && ev.DeltaTime > 0f)
         {
-            if (projectile.ProjectileSpent || !body.Awake || !body.CanCollide ||
-                projectile is { OnlyCollideWhenShot: true, Weapon: null } || EntityManager.IsQueuedForDeletion(uid) ||
-                !fixtures.Fixtures.TryGetValue(ProjectileFixture, out var fixture))
-                continue;
-
-            var start = _transformSystem.GetMapCoordinates(xform);
-            if (projectile.LaunchOffset != Vector2.Zero)
-            {
-                var end = start.Position + projectile.LaunchOffset;
-                projectile.LaunchOffset = Vector2.Zero;
-                var position = Sweep(uid, projectile, xform, fixture, start, end, 0f);
-                _transformSystem.SetWorldPosition((uid, xform), position);
-                start = new MapCoordinates(position, xform.MapID);
-            }
-
-            _shots.Add((uid, projectile, xform, fixture, start));
-            if (body.Hard)
-                _hardShots.Add(uid, (xform, start));
-            _mapDrift.TryAdd(start.MapId, 0f);
+            _hasZLaunch = false;
+            PrepareZCrossings(launch: true);
+            FinishZCrossings(ev.DeltaTime, launch: true);
         }
 
-        if (_shots.Count == 0)
-            return;
-
-        var grids = EntityQueryEnumerator<MapGridComponent, PhysicsComponent, TransformComponent>();
-        while (grids.MoveNext(out var grid, out var mapGrid, out var body, out var xform))
-        {
-            if (body.Awake && _mapDrift.ContainsKey(xform.MapID))
-                _gridStarts.Add((grid, mapGrid, xform, _physics.GetPhysicsTransform(grid, xform)));
-        }
+        _sweep.BeforeSolve(ev.DeltaTime);
+        var query = EntityQueryEnumerator<CEZShotComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var state, out var xform))
+            state.Start = _zTransform.GetWorldPosition(xform);
     }
 
     private void AfterSolve(ref PhysicsUpdateAfterSolveEvent ev)
     {
-        foreach (var (grid, mapGrid, xform, before) in _gridStarts)
-        {
-            if (mapGrid.Deleted || xform.Deleted)
-                continue;
+        if (ev.DeltaTime > 0f)
+            PrepareZCrossings(launch: false);
+        _sweep.AfterSolve(ev.DeltaTime);
+        FinishZCrossings(ev.DeltaTime, launch: false);
+    }
 
-            var after = _physics.GetPhysicsTransform(grid, xform);
-            var drift = Vector2.Distance(before.Position, after.Position);
-            var rotation = new Vector2(after.Quaternion2D.C - before.Quaternion2D.C, after.Quaternion2D.S - before.Quaternion2D.S);
-            if (rotation != Vector2.Zero)
+    private void PrepareZCrossings(bool launch)
+    {
+        var query = EntityQueryEnumerator<CEZShotComponent, TransformComponent, PhysicsComponent>();
+        while (query.MoveNext(out var uid, out var state, out var xform, out var body))
+        {
+            var shot = state.Shot;
+            var projectile = state.Projectile;
+            if (projectile == null || projectile.Deleted || projectile.ProjectileSpent || xform.MapUid != shot.Source ||
+                !body.CanCollide || !body.Awake || EntityManager.IsQueuedForDeletion(uid))
             {
-                var bounds = mapGrid.LocalAABB;
-                var radius = Vector2.Max(Vector2.Abs(bounds.BottomLeft), Vector2.Abs(bounds.TopRight)).Length();
-                drift += radius * rotation.Length();
+                RemComp<CEZShotComponent>(uid);
+                continue;
             }
 
-            if (drift == 0)
+            if (launch ? projectile.LaunchOffset == Vector2.Zero : state.Start == null)
                 continue;
 
-            _gridMotion.Add(grid, (before, after));
-            if (drift > _mapDrift.GetValueOrDefault(xform.MapID))
-                _mapDrift[xform.MapID] = drift;
-        }
+            var position = _zTransform.GetWorldPosition(xform);
+            var start = launch ? position : state.Start.GetValueOrDefault();
+            var step = launch ? projectile.LaunchOffset : position - start;
+            state.Start = null;
+            var advance = Vector2.Dot(step, shot.Direction);
+            var toOpening = Vector2.Dot(shot.Aim - start, shot.Direction);
+            if (advance <= 0f || toOpening < -PhysicsConstants.LinearSlop)
+            {
+                RemComp<CEZShotComponent>(uid);
+                continue;
+            }
 
-        foreach (var (xform, start) in _hardShots.Values)
-        {
-            if (xform.Deleted || xform.MapID != start.MapId)
+            if (toOpening > advance)
                 continue;
 
-            var drift = Vector2.Distance(start.Position, _transformSystem.GetWorldPosition(xform));
-            if (drift > _shotDrift.GetValueOrDefault(start.MapId))
-                _shotDrift[start.MapId] = drift;
-        }
-
-        foreach (var (uid, projectile, xform, fixture, start) in _shots)
-        {
-            if (projectile.ProjectileSpent || projectile.Deleted || xform.Deleted || xform.MapID != start.MapId ||
-                EntityManager.IsQueuedForDeletion(uid))
+            var fraction = Math.Clamp(toOpening / advance, 0f, 1f);
+            var crossing = start + step * fraction;
+            if (!TryGetZShotDestination(shot, crossing, out state.Destination) ||
+                !TryComp<FixturesComponent>(uid, out var fixtures) || !fixtures.Fixtures.ContainsKey(ProjectileFixture))
+            {
+                RemComp<CEZShotComponent>(uid);
                 continue;
+            }
 
-            var end = _transformSystem.GetWorldPosition(xform);
-            var position = Sweep(uid, projectile, xform, fixture, start, end, ev.DeltaTime);
-            if (position != end)
-                _transformSystem.SetWorldPosition((uid, xform), position);
+            state.SourceClear = false;
+            state.Remainder = step * (1f - fraction);
+            if (launch)
+            {
+                state.SweepOffset = step * fraction;
+                projectile.LaunchOffset = Vector2.Zero;
+            }
+            else
+            {
+                _zTransform.SetWorldPosition((uid, xform), crossing);
+            }
+            _crossings.Add(uid, state);
         }
     }
 
-    private Vector2 Sweep(EntityUid uid, ProjectileComponent projectile, TransformComponent xform, Fixture fixture,
-        MapCoordinates start, Vector2 end, float stepTime)
+    private void FinishZCrossings(float stepTime, bool launch)
     {
-        var pose = _physics.GetPhysicsTransform(uid, xform);
-        pose.Position = end;
-        var bounds = fixture.Shape.ComputeAABB(pose, 0);
-        var drift = _mapDrift.GetValueOrDefault(start.MapId);
-        var shotDrift = _shotDrift.GetValueOrDefault(start.MapId);
-        var launch = stepTime == 0f;
-        if (!launch && !ShouldRaycastProjectile(Vector2.Distance(start.Position, end) + MathF.Max(drift, shotDrift), stepTime, bounds))
-            return end;
+        if (_crossings.Count == 0)
+            return;
 
-        var swept = bounds.Union(bounds.Translated(start.Position - end));
-        var filter = new QueryFilter { LayerBits = fixture.CollisionLayer, MaskBits = fixture.CollisionMask };
-        _candidates.Clear();
-        if (shotDrift > drift)
-        {
-            filter.Flags = QueryFlags.Dynamic;
-            _lookup.GetFixturesIntersecting(start.MapId, swept.Enlarged(shotDrift),
-                _candidates, new FixtureQueryArgs(filter, Approximate: true));
-            filter.Flags = QueryFlags.Static;
-        }
-        _lookup.GetFixturesIntersecting(start.MapId, swept.Enlarged(drift),
-            _candidates, new FixtureQueryArgs(filter, Approximate: true));
+        _zSweep ??= new ZSegmentSweep(this, EntityManager);
+        if (launch)
+            _zSweep.BeforeSolve(stepTime);
 
-        var phase = _phaseQuery.CompOrNull(uid);
-        var earliest = 1f;
-        var position = end;
-        foreach (var other in _candidates)
+        var sweepRemainder = false;
+        foreach (var (uid, state) in _crossings)
         {
-            if (other.Entity == uid || projectile.IgnoreShooter && (other.Entity == projectile.Shooter || other.Entity == projectile.Weapon) ||
-                phase != null && _phase.ShouldPhase(phase, other.Entity) || EntityManager.IsQueuedForDeletion(other.Entity))
+            if (!state.SourceClear || state.Deleted || state.Projectile.Deleted || state.Projectile.ProjectileSpent ||
+                EntityManager.IsQueuedForDeletion(uid) || !TryComp(uid, out TransformComponent? xform) ||
+                xform.MapUid != state.Shot.Source || !AtOrigin(xform, state.Destination.Position) ||
+                !TryComp(uid, out PhysicsComponent? body))
                 continue;
 
-            var target = _physics.GetPhysicsTransform(other.Entity, other.Xform);
-            var origin = start.Position;
-            if (!launch && _hardShots.TryGetValue(other.Entity, out var moving) && moving.Start.MapId == start.MapId)
-                origin += target.Position - moving.Start.Position;
-            else if (other.Xform.GridUid is { } grid && _gridMotion.TryGetValue(grid, out var motion))
-                origin = Pose.Mul(motion.After, Pose.MulT(motion.Before, origin));
+            CrossZShot(uid, xform, body, state.Destination);
+            if (launch)
+                state.Projectile.LaunchOffset = state.Remainder;
+            else
+            {
+                state.SweepOffset = state.Remainder;
+                sweepRemainder |= state.SweepOffset != Vector2.Zero;
+            }
+        }
 
-            var delta = end - origin;
-            pose.Position = origin;
-            if (!TrySweep(fixture.Shape, pose, other.Fixture.Shape, target, delta, out var enter, out var exit) ||
-                enter >= earliest || enter <= 0 && !launch ||
-                _targetQuery.TryComp(other.Entity, out var required) && _targeting.ShouldPassThrough((other.Entity, required), (uid, projectile)))
+        if (sweepRemainder)
+            _zSweep.BeforeSolve(stepTime);
+
+        foreach (var (uid, state) in _crossings)
+        {
+            if (state.Deleted)
                 continue;
 
-            if (enter <= 0)
-                return origin;
+            if (!state.SourceClear && !state.Projectile.ProjectileSpent &&
+                TryComp(uid, out TransformComponent? xform) && xform.MapUid == state.Shot.Source)
+                continue;
 
-            earliest = enter;
-            var inset = MathF.Min((exit - enter) * 0.5f, PhysicsConstants.LinearSlop / delta.Length());
-            position = origin + delta * (enter + inset);
+            RemComp<CEZShotComponent>(uid);
         }
-        _candidates.Clear();
-        return position;
+        _crossings.Clear();
     }
 
-    private static bool TrySweep(IPhysShape shot, Pose start, IPhysShape target, Pose other, Vector2 delta,
-        out float enter, out float exit)
+    private bool CanSweepHit(Entity<ProjectileComponent> body, EntityUid other)
     {
-        enter = float.NegativeInfinity;
-        exit = 1f;
-        Span<Vector2> a = stackalloc Vector2[PhysicsConstants.MaxPolygonVertices];
-        Span<Vector2> b = stackalloc Vector2[PhysicsConstants.MaxPolygonVertices];
-        start.Position -= other.Position;
-        other.Position = Vector2.Zero;
-        a = a[..GetPoints(shot, start, a)];
-        b = b[..GetPoints(target, other, b)];
-        if (a.IsEmpty || b.IsEmpty)
+        if (body.Comp.IgnoreShooter && (other == body.Comp.Shooter || other == body.Comp.Weapon))
             return false;
 
-        var radius = shot.Radius + target.Radius;
-        if (a.Length > 1 && b.Length > 1)
-            radius *= 0.5f;
-
-        if (!ClipFaces(a, b, -delta, radius, ref enter, ref exit) ||
-            !ClipFaces(b, a, delta, radius, ref enter, ref exit))
-            return false;
-
-        if (a.Length == 1)
-            return ClipCorner(a[0], b, delta, radius, ref enter, ref exit);
-        if (b.Length == 1)
-            return ClipCorner(b[0], a, -delta, radius, ref enter, ref exit);
-        return true;
+        return !_phaseQuery.TryComp(body.Owner, out var phase) || !_phase.ShouldPhase(phase, other);
     }
 
-    private static int GetPoints(IPhysShape shape, Pose pose, Span<Vector2> points)
+    private bool SweepPassesThrough(Entity<ProjectileComponent> body, EntityUid other, CEZShotComponent? crossing)
     {
-        if (shape is PhysShapeCircle circle)
-        {
-            points[0] = Pose.Mul(pose, circle.Position);
-            return 1;
-        }
-
-        if (shape is not PolygonShape polygon)
-            return 0;
-
-        for (var i = 0; i < polygon.VertexCount; i++)
-            points[i] = Pose.Mul(pose, polygon.Vertices[i]);
-        return polygon.VertexCount;
-    }
-
-    private static bool ClipFaces(ReadOnlySpan<Vector2> faces, ReadOnlySpan<Vector2> points, Vector2 delta,
-        float radius, ref float enter, ref float exit)
-    {
-        if (faces.Length == 1)
+        if (_targetQuery.TryComp(other, out var required) && _targeting.ShouldPassThrough((other, required), body))
             return true;
 
-        var previous = faces[^1];
-        foreach (var vertex in faces)
-        {
-            var edge = vertex - previous;
-            previous = vertex;
-            var normal = new Vector2(edge.Y, -edge.X);
-            var distance = float.PositiveInfinity;
-            foreach (var point in points)
-                distance = MathF.Min(distance, Vector2.Dot(normal, point - vertex));
-            distance -= radius * edge.Length();
-            var approach = -Vector2.Dot(normal, delta);
-            if (approach > 0)
-                enter = MathF.Max(enter, distance / approach);
-            else if (approach < 0)
-                exit = MathF.Min(exit, distance / approach);
-            else if (distance > 0)
-                return false;
-
-            if (exit < 0 || enter > exit)
-                return false;
-        }
-        return true;
+        if (crossing != null)
+            crossing.SourceClear = false;
+        return false;
     }
 
-    private static bool ClipCorner(Vector2 center, ReadOnlySpan<Vector2> points, Vector2 delta, float radius,
-        ref float enter, ref float exit)
+    private sealed class ZSegmentSweep(ProjectileSystem system, IEntityManager entities)
+        : SweptCollision<CEZShotComponent>(entities, ProjectileFixture)
     {
-        var atEntry = center + delta * MathF.Max(enter, 0);
-        for (var i = 0; i < points.Length; i++)
+        protected override bool TryStart(Entity<CEZShotComponent> body, out Vector2 launchOffset)
         {
-            var vertex = points[i];
-            var offset = atEntry - vertex;
-            if (Vector2.Dot(offset, points[(i + 1) % points.Length] - vertex) > 0 ||
-                Vector2.Dot(offset, points[(i + points.Length - 1) % points.Length] - vertex) > 0)
-                continue;
-
-            var relative = center - vertex;
-            var a = delta.LengthSquared();
-            var b = Vector2.Dot(relative, delta);
-            var c = relative.LengthSquared() - radius * radius;
-            if (a == 0)
-                return c <= 0;
-
-            var d = b * b - a * c;
-            if (d < 0)
+            launchOffset = body.Comp.SweepOffset;
+            body.Comp.SweepOffset = Vector2.Zero;
+            if (launchOffset == Vector2.Zero)
                 return false;
 
-            var root = MathF.Sqrt(d);
-            enter = MathF.Max(enter, (-b - root) / a);
-            exit = MathF.Min(exit, (-b + root) / a);
-            return enter <= exit && exit >= 0;
+            body.Comp.SourceClear = true;
+            return true;
         }
-        return true;
+
+        protected override bool IsActive(Entity<CEZShotComponent> body) => false;
+        protected override bool ShouldSweep(float distance, float stepTime, Box2 bounds) => false;
+
+        protected override bool CanHit(Entity<CEZShotComponent> body, EntityUid other)
+            => system.CanSweepHit((body.Owner, body.Comp.Projectile), other);
+
+        protected override bool ShouldPassThrough(Entity<CEZShotComponent> body, EntityUid other)
+            => system.SweepPassesThrough((body.Owner, body.Comp.Projectile), other, body.Comp);
+    }
+
+    private sealed class ProjectileSweep(ProjectileSystem system, IEntityManager entities)
+        : SweptCollision<ProjectileComponent>(entities, ProjectileFixture)
+    {
+        protected override bool TryStart(Entity<ProjectileComponent> body, out Vector2 launchOffset)
+        {
+            _crossing = null;
+            launchOffset = body.Comp.LaunchOffset;
+            if (body.Comp.ProjectileSpent || body.Comp is { OnlyCollideWhenShot: true, Weapon: null })
+                return false;
+
+            body.Comp.LaunchOffset = Vector2.Zero;
+            return true;
+        }
+
+        private CEZShotComponent? _crossing;
+
+        protected override bool IsActive(Entity<ProjectileComponent> body)
+        {
+            _crossing = null;
+            if (body.Comp.ProjectileSpent)
+                return false;
+
+            if (system._crossings.Count > 0 && system._crossings.TryGetValue(body.Owner, out _crossing))
+                _crossing.SourceClear = true;
+            return true;
+        }
+
+        protected override bool ShouldSweep(float distance, float stepTime, Box2 bounds)
+            => _crossing != null || system.ShouldRaycastProjectile(distance, stepTime, bounds);
+
+        protected override bool CanHit(Entity<ProjectileComponent> body, EntityUid other)
+            => system.CanSweepHit(body, other);
+
+        protected override bool ShouldPassThrough(Entity<ProjectileComponent> body, EntityUid other)
+            => system.SweepPassesThrough(body, other, _crossing);
     }
 }

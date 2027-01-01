@@ -1,3 +1,4 @@
+using Content.Server._Mono.Construction; // Mono
 using Content.Server.Construction.Components;
 using Content.Server.Power.Components;
 using Content.Shared.Computer;
@@ -51,7 +52,7 @@ public sealed partial class ConstructionSystem
             AddContainer(ent, "board", construction);
 
         // We don't do anything if this is null or empty.
-        if (string.IsNullOrEmpty(component.BoardPrototype))
+        if (string.IsNullOrEmpty(component.BoardPrototype) || HasComp<ConstructionPartsLoadedComponent>(ent)) // Mono
             return;
 
         var container = _container.EnsureContainer<Container>(ent, "board");

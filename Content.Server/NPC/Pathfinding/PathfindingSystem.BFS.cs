@@ -1,4 +1,3 @@
-using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
@@ -6,9 +5,10 @@ namespace Content.Server.NPC.Pathfinding;
 
 public sealed partial class PathfindingSystem
 {
+    // Mono
     private PathResult UpdateBFSPath(IRobustRandom random, BFSPathRequest request)
     {
-        if (request.Task.IsCanceled)
+        if (request.Cancellation.IsCancellationRequested) // Mono
         {
             return PathResult.NoPath;
         }
@@ -55,27 +55,47 @@ public sealed partial class PathfindingSystem
             return PathResult.NoPath;
         }
 
-        request.Frontier.Add((0.0f, startNode));
-        request.CostSoFar[startNode] = 0.0f;
-        var count = 0;
+        // Mono Start
+        if (!request.TrySeedFrontier(startNode))
+            return PathResult.NoPath;
+
+        var count = request.PreviousExpansions;
+        // Mono End
 
         while (request.Frontier.Count > 0 && count < NodeLimit && count < request.ExpansionLimit)
         {
             // Handle whether we need to pause if we've taken too long
-            if (count % 20 == 0 && count > 0 && request.Stopwatch.Elapsed > PathTime)
+            if (count % 20 == 0 && count > request.PreviousExpansions && request.Stopwatch.Elapsed > PathTime) // Mono
             {
                 // I had this happen once in testing but I don't think it should be possible?
                 DebugTools.Assert(request.Frontier.Count > 0);
+                request.PreviousExpansions = count; // Mono
                 return PathResult.Continuing;
             }
+
+            // Mono Start
+            if (count == 20 && request.ExpansionLimit > request.CostSoFar.Count)
+            {
+                var limit = Math.Min(request.ExpansionLimit, NodeLimit);
+                var capacity = limit + Math.Max(count, limit / 4);
+                request.CostSoFar.EnsureCapacity(capacity);
+                request.CameFrom.EnsureCapacity(capacity);
+            }
+            // Mono End
 
             count++;
 
             // Actual pathfinding here
             (_, currentNode) = request.Frontier.Take();
 
+            var currentCost = request.CostSoFar[currentNode]; // Mono
             foreach (var neighbor in currentNode.Neighbors)
             {
+                // Mono Start
+                if (ReferenceEquals(currentNode, neighbor))
+                    continue;
+                // Mono End
+
                 var tileCost = GetTileCost(request, currentNode, neighbor);
 
                 if (tileCost.Equals(0f))
@@ -86,14 +106,12 @@ public sealed partial class PathfindingSystem
                 // f = g + h
                 // gScore is distance to the start node
                 // hScore is distance to the end node
-                var gScore = request.CostSoFar[currentNode] + tileCost;
-                if (request.CostSoFar.TryGetValue(neighbor, out var nextValue) && gScore >= nextValue)
-                {
+                // Mono Start
+                var gScore = currentCost + tileCost;
+                if (!TryVisit(request, currentNode, neighbor, gScore))
                     continue;
-                }
+                // Mono End
 
-                request.CameFrom[neighbor] = currentNode;
-                request.CostSoFar[neighbor] = gScore;
                 request.Frontier.Add((gScore, neighbor));
             }
         }
@@ -103,25 +121,27 @@ public sealed partial class PathfindingSystem
             return PathResult.NoPath;
         }
 
-        // Pick a random node to use?
-        (currentNode, _) = random.Pick(request.CostSoFar);
-
-        var route = ReconstructPath(request.CameFrom, currentNode);
-        var path = new Queue<EntityCoordinates>(route.Count);
-
-        foreach (var node in route)
+        if (request.PreferredDestination is { } goal)
         {
-            // Due to partial planning some nodes may have been invalidated.
-            if (!node.IsValid())
+            currentNode = null;
+            var best = float.PositiveInfinity;
+            foreach (var node in request.CostSoFar.Keys)
             {
-                return PathResult.NoPath;
+                if (node.GraphUid != goal.EntityId || !node.IsValid() || !node.Data.IsFreeSpace)
+                    continue;
+
+                var distance = (node.Box.Center - goal.Position).LengthSquared();
+                if (distance >= best)
+                    continue;
+                best = distance;
+                currentNode = node;
             }
-
-            path.Enqueue(node.Coordinates);
+            if (currentNode == null)
+                return PathResult.NoPath;
         }
+        else
+            (currentNode, _) = random.Pick(request.CostSoFar);
 
-        DebugTools.Assert(route.Count > 0);
-        request.Polys = route;
-        return PathResult.Path;
+        return FinishPath(request, currentNode); // Mono
     }
 }

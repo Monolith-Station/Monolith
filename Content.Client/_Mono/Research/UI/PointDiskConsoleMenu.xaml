@@ -19,28 +19,12 @@
                 <Label Name="TotalLabel"
                        HorizontalAlignment="Center">
                 </Label>
-                <BoxContainer MinHeight="20"></BoxContainer>
-                <Button
-                    Name="Print1KButton"
-                    Text="{Loc 'point-disk-ui-print-1k-button'}"
-                    MaxWidth="240"
-                    HorizontalAlignment="Center"
-                    VerticalExpand="False">
-                </Button>
-                <Button
-                    Name="Print5KButton"
-                    Text="{Loc 'point-disk-ui-print-5k-button'}"
-                    MaxWidth="240"
-                    HorizontalAlignment="Center"
-                    VerticalExpand="False">
-                </Button>
-                <Button
-                    Name="Print10KButton"
-                    Text="{Loc 'point-disk-ui-print-10k-button'}"
-                    MaxWidth="240"
-                    HorizontalAlignment="Center"
-                    VerticalExpand="False">
-                </Button>
+                <BoxContainer Orientation="Vertical" Margin="0 12 0 0" SeparationOverride="4"
+                              HorizontalAlignment="Center" MinWidth="220">
+                    <Label Name="AmountLabel" />
+                    <LineEdit Name="AmountEdit" />
+                    <Button Name="PrintButton" Text="{Loc 'point-disk-ui-print-button'}" Disabled="True" />
+                </BoxContainer>
             </BoxContainer>
         </PanelContainer>
     </BoxContainer>

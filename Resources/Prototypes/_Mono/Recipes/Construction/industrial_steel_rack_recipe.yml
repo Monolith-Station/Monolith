@@ -1,0 +1,18 @@
+- type: construction
+  id: MonoIndustrialSteelRack
+  name: industrial steel rack
+  description: Open steel shelving for tools and spare parts.
+  graph: MonoIndustrialSteelRack
+  startNode: start
+  targetNode: rack
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Storage/rack.rsi
+    state: rack
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  canRotate: false
+  conditions:
+  - !type:TileNotBlocked
+    filterMobs: true

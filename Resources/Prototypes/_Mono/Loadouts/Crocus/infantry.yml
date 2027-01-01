@@ -1,0 +1,10 @@
+- type: loadoutGroup
+  id: CrocusInfantryBoots
+  name: loadout-group-contractor-shoes
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - TsfmcCombatBoots
+  - TsfmcJackboots
+  fallbacks:
+  - TsfmcCombatBoots

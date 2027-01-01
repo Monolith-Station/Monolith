@@ -106,6 +106,11 @@ public sealed partial class CargoSystem
         if (TryComp<MarketModifierComponent>(uid, out var marketModifier) && !marketModifier.Buy)
             otherMultiplier = marketModifier.Mod;
 
+        // Mono Start
+        if (uid.Comp.ApplyMarketModifierToTotal)
+            tradeCrateMultiplier *= otherMultiplier;
+        // Mono End
+
         _uiSystem.SetUiState(uid.Owner,
             CargoPalletConsoleUiKey.Sale, // Frontier: uid<uid.Owner
             new CargoPalletConsoleInterfaceState((int)amount, toSell.Count, true, tradeCrateMultiplier, otherMultiplier));
@@ -488,6 +493,7 @@ public sealed partial class CargoSystem
                 double multiplier = 1;
 
                 if (station != null
+                    && !consoleUid.Comp.ApplyMarketModifierToTotal // Mono
                     && !HasComp<TradeCrateWildcardDestinationComponent>(station)
                     && TryComp<MarketModifierComponent>(consoleUid, out var marketModifier)
                     && !HasComp<IgnoreMarketModifierComponent>(ent)
@@ -544,6 +550,15 @@ public sealed partial class CargoSystem
                 // End Mono
             }
         }
+
+        // Mono Start
+        if (consoleUid.Comp.ApplyMarketModifierToTotal &&
+            TryComp<MarketModifierComponent>(consoleUid, out var rate) && !rate.Buy)
+        {
+            amount *= rate.Mod;
+            noMultiplierAmount *= rate.Mod;
+        }
+        // Mono End
     }
 
     private bool CanSell(EntityUid uid, TransformComponent xform)

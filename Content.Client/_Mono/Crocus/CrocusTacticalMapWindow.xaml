@@ -1,0 +1,24 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:crocus="clr-namespace:Content.Client._Mono.Crocus"
+                      MinSize="704 436" SetSize="744 456">
+    <BoxContainer Orientation="Vertical" Margin="4 3 4 3" SeparationOverride="3">
+        <crocus:CrocusTacticalMapControl Name="Chart" Access="Public" VerticalExpand="True" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="3">
+            <Button Name="Below" Text="-" MinWidth="30" StyleClasses="ButtonSquare" />
+            <Label Name="Level" MinWidth="74" Align="Center" />
+            <Button Name="Above" Text="+" MinWidth="30" StyleClasses="ButtonSquare" />
+            <Button Name="Recenter" Text="{Loc 'navmap-recenter'}" StyleClasses="ButtonSquare" />
+            <BoxContainer HorizontalExpand="True" Margin="6 0" SeparationOverride="3">
+                <LineEdit Name="PinLabel" PlaceHolder="{Loc 'crocus-map-label'}" HorizontalExpand="True" Visible="False" />
+                <Button Name="Place" Text="{Loc 'crocus-map-place'}" StyleClasses="ButtonSquare" Visible="False" />
+            </BoxContainer>
+            <BoxContainer Name="Tools" Visible="False" SeparationOverride="2">
+                <Button Name="Pan" Text="{Loc 'crocus-map-pan'}" StyleClasses="ButtonSquare" />
+                <Button Name="Pen" Text="{Loc 'crocus-map-draw'}" StyleClasses="ButtonSquare" />
+                <Button Name="Pin" Text="{Loc 'crocus-map-pin'}" StyleClasses="ButtonSquare" />
+                <Button Name="Erase" Text="{Loc 'crocus-map-erase'}" StyleClasses="ButtonSquare" />
+            </BoxContainer>
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>

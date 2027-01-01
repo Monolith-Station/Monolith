@@ -1,0 +1,47 @@
+<ui:VehicleDisplayWindow xmlns="https://spacestation14.io"
+                         xmlns:ui="clr-namespace:Content.Client._Mono.ArmoredVehicle"
+                         xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                         SetSize="492 492" MinSize="492 492" Resizable="False" MouseFilter="Stop">
+    <PanelContainer>
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="#1c1e20" BorderColor="#121314" BorderThickness="2"/>
+        </PanelContainer.PanelOverride>
+        <PanelContainer Margin="1">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#242628" BorderColor="#54575a" BorderThickness="2 2 0 0"/>
+            </PanelContainer.PanelOverride>
+            <PanelContainer Margin="0 0 2 2">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#343638" BorderColor="#414446" BorderThickness="2"/>
+                </PanelContainer.PanelOverride>
+                <Control>
+                    <TextureButton Name="Dismiss" StyleClasses="windowCloseButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 10 12 0"/>
+                    <PanelContainer Margin="41">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#212325" BorderColor="#46494b" BorderThickness="0 0 2 2"/>
+                        </PanelContainer.PanelOverride>
+                        <PanelContainer>
+                            <PanelContainer.PanelOverride>
+                                <gfx:StyleBoxFlat BackgroundColor="#212325" BorderColor="#181a1b" BorderThickness="2 2 0 0"/>
+                            </PanelContainer.PanelOverride>
+                            <PanelContainer Margin="7">
+                                <PanelContainer.PanelOverride>
+                                    <gfx:StyleBoxFlat BackgroundColor="#080908" BorderColor="#101112" BorderThickness="3"/>
+                                </PanelContainer.PanelOverride>
+                                <Control>
+                                    <BoxContainer Orientation="Vertical" VerticalAlignment="Center" Margin="78 0" SeparationOverride="22">
+                                        <BoxContainer Name="Instruments" Orientation="Vertical" SeparationOverride="22"/>
+                                        <BoxContainer Name="Readings" Orientation="Vertical" SeparationOverride="7"/>
+                                    </BoxContainer>
+                                    <Label Name="Status" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0 0 0 14"/>
+                                </Control>
+                            </PanelContainer>
+                        </PanelContainer>
+                    </PanelContainer>
+                    <BoxContainer Name="LeftKeys" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left" SeparationOverride="70"/>
+                    <BoxContainer Name="RightKeys" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Right" SeparationOverride="70"/>
+                </Control>
+            </PanelContainer>
+        </PanelContainer>
+    </PanelContainer>
+</ui:VehicleDisplayWindow>

@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server.DoAfter;
 using Content.Server.Gravity;
@@ -100,6 +99,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     private object _obstacles = new();
 
     private int _activeSteeringCount;
+    private List<(EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)> _steeringBatch = new(); // Mono
 
     public override void Initialize()
     {
@@ -132,6 +132,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             foreach (var (comp, mover) in EntityQuery<NPCSteeringComponent, InputMoverComponent>())
             {
                 mover.CurTickSprintMovement = Vector2.Zero;
+                mover.CurTickWalkMovement = Vector2.Zero; // Mono
                 comp.PathfindToken?.Cancel();
                 comp.PathfindToken = null;
             }
@@ -222,6 +223,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (EntityManager.TryGetComponent(uid, out InputMoverComponent? controller))
         {
             controller.CurTickSprintMovement = Vector2.Zero;
+            controller.CurTickWalkMovement = Vector2.Zero; // Mono
 
             var ev = new SpriteMoveEvent(false);
             RaiseLocalEvent(uid, ref ev);
@@ -267,6 +269,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         return closest;
     }
 
+    // Mono
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -275,31 +278,21 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
 
         // Not every mob has the modifier component so do it as a separate query.
-        var npcs = new (EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)[Count<ActiveNPCComponent>()];
-
+        var npcs = _steeringBatch;
+        npcs.Clear();
         var query = EntityQueryEnumerator<ActiveNPCComponent, NPCSteeringComponent, InputMoverComponent, TransformComponent>();
-        var index = 0;
-
         while (query.MoveNext(out var uid, out _, out var steering, out var mover, out var xform))
-        {
-            npcs[index] = (uid, steering, mover, xform);
-            index++;
-        }
+            npcs.Add((uid, steering, mover, xform));
 
         // Dependency issues across threads.
-        var options = new ParallelOptions
-        {
-            MaxDegreeOfParallelism = 1,
-        };
         var curTime = _timing.CurTime;
-
         _activeSteeringCount = 0;
-
-        Parallel.For(0, index, options, i =>
+        var index = npcs.Count;
+        for (var i = 0; i < index; i++)
         {
             var (uid, steering, mover, xform) = npcs[i];
             Steer(uid, steering, mover, xform, frameTime, curTime);
-        });
+        }
 
         ActiveSteeringGauge.Set(_activeSteeringCount);
 
@@ -335,7 +328,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             Array.Clear(steering.Danger);
         }
 
-        component.CurTickSprintMovement = value;
+        // Mono Start
+        var walk = value != Vector2.Zero ? ExpeditionWalk(uid, steering, ref value, component) : 0f;
+        component.CurTickWalkMovement = value * walk;
+        component.CurTickSprintMovement = walk > 0 ? Vector2.Zero : value;
+        // Mono End
         component.LastInputTick = _timing.CurTick;
         component.LastInputSubTick = ushort.MaxValue;
 
@@ -376,7 +373,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
-        Interlocked.Increment(ref _activeSteeringCount);
+        _activeSteeringCount++; // Mono
 
         var agentRadius = steering.Radius;
         var worldPos = _transform.GetWorldPosition(xform);
@@ -426,11 +423,19 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
+        // Mono Start
+        var detectionRadius = MathF.Max(0.35f, agentRadius + 0.25f);
+        var nearby = _entSetPool.Get();
+        _lookup.GetEntitiesInRange(uid, detectionRadius, nearby, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+
         // Avoid static objects like walls
-        CollisionAvoidance(uid, offsetRot, worldPos, agentRadius, layer, mask, xform, danger);
+        CollisionAvoidance(uid, offsetRot, worldPos, detectionRadius, layer, mask, xform, danger, nearby);
         DebugTools.Assert(!float.IsNaN(danger[0]));
 
-        Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);
+        if (body.LinearVelocity != Vector2.Zero)
+            Separation(uid, offsetRot, worldPos, detectionRadius, layer, mask, body, xform, danger, nearby);
+        _entSetPool.Return(nearby);
+        // Mono End
 
         // Blend last and current tick
         Blend(steering, frameTime, interest, danger);
@@ -495,7 +500,10 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
-        steering.PathfindToken = new CancellationTokenSource();
+        // Mono Start
+        using var source = new CancellationTokenSource();
+        steering.PathfindToken = source;
+        // Mono End
 
         var flags = _pathfindingSystem.GetFlags(uid);
 
@@ -504,10 +512,17 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             xform.Coordinates,
             steering.Coordinates,
             steering.Range,
-            steering.PathfindToken.Token,
+            source.Token, // Mono
             flags);
 
+        // Mono Start
+        if (steering.PathfindToken != source)
+            return;
+
         steering.PathfindToken = null;
+        if (source.IsCancellationRequested)
+            return;
+        // Mono End
 
         if (result.Result == PathResult.NoPath)
         {

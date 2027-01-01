@@ -22,3 +22,21 @@
   path: "/Textures/_CE/Shaders/zclouds.swsl"
   params:
     COVERAGE: 1.0
+
+# Mono Start
+# Ported from eris-webserv/Monolith, pzn_planet_redo.
+- type: shader
+  id: CEZProjectedLight
+  kind: source
+  path: /Textures/_CE/Shaders/zlight_projected.swsl
+
+- type: shader
+  id: CEZLightBufferCopy
+  kind: source
+  path: /Textures/_CE/Shaders/zlight_buffer_copy.swsl
+
+- type: shader
+  id: CEZLightCloudMask
+  kind: source
+  path: /Textures/_CE/Shaders/zlight_cloud_mask.swsl
+# Mono End

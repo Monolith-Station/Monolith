@@ -48,7 +48,7 @@ public sealed partial class MindCommand : AuditedToolshedCommand
         var success = false;
         try
         {
-            _mind.TransferTo(mindId, target, mind: mind);
+            _mind.TransferTo(mindId, target, ghostCheckOverride: true, mind: mind); // Monolith: Bugfix
             success = mind.OwnedEntity == target;
         }
         finally

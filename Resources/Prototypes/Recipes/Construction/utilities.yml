@@ -22,8 +22,8 @@
   category: construction-category-utilities
   description: "A surveillance camera monitor for the wall."
   icon:
-    sprite: Structures/Machines/computers.rsi
-    state: telescreen_frame
+    sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono : Structures/Machines/Computers -> _Mono/.../computer_wallmount.rsi
+    state: computer_wallmount_frame
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: true

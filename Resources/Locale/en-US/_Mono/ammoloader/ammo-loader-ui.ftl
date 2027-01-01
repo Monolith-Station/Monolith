@@ -8,6 +8,7 @@ ammo-loader-flushed = Ammo flushed!
 ammo-loader-no-artillery = No ship artillery linked to this loader.
 ammo-loader-transfer-failed = Failed to transfer ammunition to any linked ship artillery.
 ammo-loader-insert-fail = Loader is full.
+ammo-loader-sandbox = This loader can't take Sandbox missiles. Load them by hand!
 ammo-loader-turret-locked = You can't change this turret's ammo!
 ammo-loader-incompatible-ammo = That ammo won't fit this turret!
 ammo-loader-load-failed = Couldn't load the turret!

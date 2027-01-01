@@ -48,6 +48,8 @@ public sealed partial class InfantryShotVisualProfilePrototype : IPrototype
     [DataField] public float SmokeOpacity;
     [DataField] public float TracerLength;
     [DataField] public float TracerWidth;
+    [DataField] public float PredictionDuration;
+    [DataField] public float PredictionRange;
     [DataField] public float HeatDuration;
     [DataField] public float HeatWidth;
     [DataField] public float HeatStrength;

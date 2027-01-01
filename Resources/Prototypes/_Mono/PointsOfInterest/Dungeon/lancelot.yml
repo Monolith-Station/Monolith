@@ -16,6 +16,7 @@
   posX: 4500
   posY: -3900
   spawnGroup: Optional
+  hideWarp: false
   gridPath: /Maps/_Mono/POI/Dungeons/lancelot.yml
   addComponents:
   - type: IFF
@@ -37,6 +38,7 @@
         - type: PersistentPoi
           persistenceKey: lancelot
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 850

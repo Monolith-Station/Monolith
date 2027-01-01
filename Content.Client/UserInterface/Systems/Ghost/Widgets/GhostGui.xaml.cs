@@ -79,7 +79,7 @@ public sealed partial class GhostGui : UIWidget
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
-        if (_respawnTime is null || _gameTiming.CurTime > _respawnTime)
+        if (_respawnTime is null || _gameTiming.CurTime >= _respawnTime) // Mono
         {
             GhostRespawnButton.Text = Loc.GetString("ghost-gui-respawn-button-allowed");
             GhostRespawnButton.Disabled = false;
@@ -87,7 +87,7 @@ public sealed partial class GhostGui : UIWidget
         else
         {
             double delta = (_respawnTime.Value - _gameTiming.CurTime).TotalSeconds;
-            GhostRespawnButton.Text = Loc.GetString("ghost-gui-respawn-button-denied", ("time", $"{delta:f1}"));
+            GhostRespawnButton.Text = Loc.GetString("ghost-gui-respawn-button-denied", ("time", Math.Ceiling(delta))); // Mono
             GhostRespawnButton.Disabled = true;
         }
     }

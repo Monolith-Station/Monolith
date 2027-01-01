@@ -29,7 +29,10 @@ public sealed partial class PipeRestrictOverlapSystem : EntitySystem
     {
         SubscribeLocalEvent<PipeRestrictOverlapComponent, AnchorStateChangedEvent>(OnAnchorStateChanged);
         SubscribeLocalEvent<PipeRestrictOverlapComponent, AnchorAttemptEvent>(OnAnchorAttempt);
-        SubscribeLocalEvent<Shared.RCD.Systems.RpdPlacementAttempt>(OnRpdPlacement); // Mono
+        // Mono Start
+        SubscribeLocalEvent<Shared.RCD.Systems.RpdPlacementAttempt>(OnRpdPlacement);
+        SubscribeLocalEvent<Shared.RCD.Systems.RpdPlanCheck>(OnPlanCheck);
+        // Mono End
 
         _nodeContainerQuery = GetEntityQuery<NodeContainerComponent>();
     }

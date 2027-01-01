@@ -1,10 +1,13 @@
 using System.Numerics;
+using Content.Client._Mono.Crocus; // Mono
+using Content.Shared.CCVar; // Mono - WizDen #45880
 using Content.Shared.Light.Components;
 using Content.Shared.Weather;
 using Robust.Client.Audio;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration; // Mono - WizDen #45880
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -16,14 +19,21 @@ namespace Content.Client.Weather;
 
 public sealed partial class WeatherSystem : SharedWeatherSystem
 {
+    [Dependency] private CrocusAmbienceSystem _crocus = default!; // Mono
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private MapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
+    // Mono Start - WizDen #45880
+    [Dependency] private IConfigurationManager _cfg = default!;
+    private float _weatherGain;
+    // Mono End
+
     public override void Initialize()
     {
         base.Initialize();
+        Subs.CVar(_cfg, CCVars.AmbienceVolume, value => _weatherGain = value, true); // Mono - WizDen #45880
         SubscribeLocalEvent<WeatherComponent, ComponentHandleState>(OnWeatherHandleState);
     }
 
@@ -57,7 +67,12 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
         var occlusion = 0f;
 
         // Work out tiles nearby to determine volume.
-        if (TryComp<MapGridComponent>(entXform.GridUid, out var grid))
+        // Mono Start
+        var gain = _weatherGain;
+        if (_crocus.GetWeatherGain(mapUid.Value) is { } crocusGain)
+            gain = crocusGain;
+        else if (TryComp<MapGridComponent>(entXform.GridUid, out var grid))
+        // Mono End
         {
             TryComp(entXform.GridUid, out RoofComponent? roofComp);
             var gridId = entXform.GridUid.Value;
@@ -119,7 +134,7 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
 
         var alpha = GetPercent(weather, uid);
         alpha *= SharedAudioSystem.VolumeToGain(weatherProto.Sound.Params.Volume);
-        _audio.SetGain(weather.Stream, alpha, comp);
+        _audio.SetGain(weather.Stream, alpha * gain, comp); // Mono - WizDen #45880
         comp.Occlusion = occlusion;
     }
 

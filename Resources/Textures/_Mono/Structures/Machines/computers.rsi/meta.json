@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Gunnery sprites by justanorang for Monolith. Comm_rogue and rogue_key made by supernoob6677 (discord) for Monolith",
+  "copyright": "Gunnery sprites by justanorang for Monolith. Comm_rogue and rogue_key made by supernoob6677 (discord) for Monolith. sandbox_screen converted from the ftl state by Kmc2000 and NSV13 contributors at https://github.com/BeeStation/NSV13/blob/9ba17dd2f169dbdc84fb59a4412d4e9be2d4f2b4/icons/obj/computer.dmi",
   "size": {
     "x": 32,
     "y": 32
@@ -70,6 +70,16 @@
                 0.2
             ]
         ]
+    },
+    {
+      "name": "sandbox_screen",
+      "directions": 4,
+      "delays": [
+        [1.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 1.0]
+      ]
     },
     {
       "name": "shipyard_SHM",

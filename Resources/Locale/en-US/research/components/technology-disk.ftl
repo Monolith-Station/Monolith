@@ -10,6 +10,8 @@ tech-disk-ui-print-button = Print Disk ({$amount})
 tech-disk-ui-print-rare-button = Print Rare Disk ({$amount})
 point-disk-ui-name = research disk terminal
 point-disk-ui-total-label = There are {$amount} points on the selected server
-point-disk-ui-print-1k-button = Print Point Disk ({$amount})
-point-disk-ui-print-5k-button = Print Point Disk ({$amount})
-point-disk-ui-print-10k-button = Print Point Disk ({$amount})
+# Mono Start
+point-disk-ui-amount-label = Research points (1-{$max})
+point-disk-ui-print-button = Print Point Disk
+point-disk-ui-printing = Printing...
+# Mono End

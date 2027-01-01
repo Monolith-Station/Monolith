@@ -36,6 +36,8 @@
 
   # plantbox-specific
   - type: Appearance
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
   - type: Storage
     grid:
     - 0,0,19,9

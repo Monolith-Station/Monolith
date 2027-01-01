@@ -92,7 +92,7 @@
 - type: entity
   name: dirty bomb
   description: A unique weapon, effective at area denial. After a few seconds, degrades into a highly radioactive sludge. Probably illegal in the inner sectors, but that won't stop you.
-  parent: GrenadeBase
+  parent: [ GrenadeBase, BaseFactionGearPDVT1 ]
   id: DirtyRadGrenade
   components:
   - type: OnUseTimerTrigger

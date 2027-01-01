@@ -4,6 +4,9 @@ strategic-sleep-bed-title = Sleep in this bed
 strategic-sleep-bed = Cross-round sleep keeps your gear. If another company captures this outpost, you'll die.
 strategic-sleep-pod = Cross-round sleep keeps your gear. You can only wake here while your company holds the outpost.
 strategic-sleep-failed = Couldn't put you to sleep.
+strategic-sleep-unbuckle-failed = Couldn't unbuckle you from the bed!
+strategic-sleep-pack-failed = Couldn't save your body or gear!
+strategic-sleep-item-failed = Couldn't save {$item}!
 strategic-sleep-pending = Couldn't confirm storage. Ask an admin for help.
 strategic-sleep-block-disabled = Cross-round sleep is disabled.
 strategic-sleep-block-login = Your connection isn't authenticated.
@@ -17,6 +20,8 @@ strategic-sleep-block-anchor = Anchor this berth to the outpost before sleeping 
 strategic-sleep-block-owner = Your company must control this outpost before you can sleep here across rounds.
 strategic-sleep-block-save = This outpost can't save right now.
 strategic-sleep-block-berth = This berth can't take you for cross-round sleep right now.
+strategic-sleep-block-pull = You can't sleep while pulling or being pulled!
+strategic-sleep-block-occupied = Someone's already sleeping here. Try another pod or bed.
 strategic-sleep-block-stored = This character already has a sleep request or a stored body.
 strategic-return-wake = Wake up at {$site}
 strategic-return-away = You can't wake up at your outpost right now.
@@ -53,6 +58,69 @@ strategic-control-bank = Treasury: {$balance}
 strategic-control-rack-hint = Paid from the outpost treasury. Interlocks run in installation order and are lost on capture or release.
 strategic-control-rack-changed = Installation rejected. Check available slots and module limits.
 strategic-control-insufficient = Insufficient funds in the outpost treasury.
+strategic-mount-title = Station machines
+strategic-mount-refresh = Refresh
+strategic-mount-option = {$name} ({$points}pts)
+strategic-mount-extend = Extend hull and install hardpoint
+strategic-mount-off-grid = Pick a tile on the hull or along its edge.
+strategic-mount-obstructed-tile = A ship or object is in the way!
+strategic-mount-points = {$used}/{$total} points (based on tiles above {NATURALFIXED($pressure, 3)}kPa)
+strategic-mount-select = Pick a tile or an empty hardpoint.
+strategic-mount-tile = Tile {$x}, {$y}
+strategic-mount-upkeep = Upkeep: {$cost}/h per hardpoint
+strategic-mount-cost = {$points} points | {$cost}
+strategic-mount-place = Install hardpoint
+strategic-mount-control = Control: {$time}
+strategic-mount-move = Move
+strategic-mount-destination = Pick a destination.
+strategic-mount-cancel = Cancel
+strategic-mount-blocked = Something's in the way!
+strategic-mount-close = Too close to another hardpoint!
+strategic-mount-budget = Not enough points!
+strategic-mount-stale = Layout or stock changed, check your selection!
+strategic-machine-tab = MACHINES
+strategic-category-cargo = Cargo/market
+strategic-category-power = NFR equipment
+strategic-category-services = Outpost services
+strategic-category-industry = Industry
+strategic-category-defense = Gunnery and shields
+strategic-category-shipyards = Shipyards
+strategic-machine-select = Pick a floor tile or a machine.
+strategic-machine-control = Control: {$time} | Required: {$required}
+strategic-machine-locked = Unlocks in {$time}
+strategic-machine-facing = {$width}x{$height} | Facing { $rotation ->
+    [1] east
+    [2] north
+    [3] west
+   *[0] south
+}
+strategic-machine-tabletop = Tabletop
+strategic-machine-cost = Price: {$cost}
+strategic-machine-place = Install machine
+strategic-machine-time = Your company hasn't held this outpost long enough!
+strategic-machine-floor = The whole machine needs to fit on the floor!
+strategic-machine-unavailable = That machine's no longer available!
+strategic-machine-stop = The machine isn't ready to move!
+strategic-machine-busy = The crate machine's still in use!
+strategic-upgrade-tab = CAPACITY
+strategic-upgrade-berths = Company berths
+strategic-upgrade-personal = Personal berths
+strategic-upgrade-materials = Material storage
+strategic-upgrade-company = Company equipment
+strategic-upgrade-equipment = Personal equipment
+strategic-upgrade-column-name = Upgrade
+strategic-upgrade-column-tier = Tier
+strategic-upgrade-column-capacity = Capacity
+strategic-upgrade-column-step = Per tier
+strategic-upgrade-column-points = Points
+strategic-upgrade-column-price = Price
+strategic-upgrade-column-time = Control
+strategic-upgrade-column-actions = Change tier
+strategic-upgrade-step = +{$step}
+strategic-upgrade-occupied = In use
+strategic-upgrade-add = +
+strategic-upgrade-remove = -
+strategic-upgrade-in-use = Still in use!
 strategic-control-module = {$name}   {$count}/{$max}    {$seconds} s
 strategic-control-at-limit = At limit
 strategic-control-install = Install?
@@ -133,14 +201,27 @@ strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 strategic-resource-fuel = fuel
 strategic-resource-munitions = munitions
 strategic-resource-parts = parts
-strategic-io-examine = Per {$seconds}s cycle:
-    Input: {$inputs}
-    Output: {$outputs}
+strategic-io-examine = [color=#c2c9bd]Per {NATURALFIXED($seconds, 2)}s cycle:[/color]
+    Input: [color=#edb96a]{$inputs}[/color]
+    Output: [color=#a6deac]{$outputs}[/color]
+strategic-io-running = Status: [color=#a6deac]Running[/color]
+strategic-io-stopped = Status: [color=#edb96a]Not running[/color]
+
+strategic-replacement-title = Emergency replacements
+strategic-replacement-destination = For {$site} only
+strategic-replacement-buy = Buy ${$price}
+strategic-replacement-bound = [color=#edb96a]Site-locked: {$site}[/color]
+strategic-replacement-delivered = Replacement flatpack delivered.
+strategic-replacement-unavailable = This replacement isn't available anymore.
+strategic-replacement-wrong-site = This flatpack can only be unpacked at {$site}.
+strategic-equipment-move-not-owner = Only members of the controlling company can move this.
+strategic-equipment-move-wrong-site = This equipment can only be bolted down at its own outpost.
+strategic-equipment-unbolted = Bolt this down before using it.
 strategic-io-none = none
 strategic-io-amount = {$amount}u {$resource}
 
 strategic-stockpile-balance-label = Balance:
 strategic-stockpile-passive-label = Income:
 strategic-stockpile-pools-label = Stock:
-strategic-stockpile-passive-value = { $amount } / { $time }s
+strategic-stockpile-passive-value = { $amount } / { NATURALFIXED($time, 2) }s
 strategic-stockpile-pools-value = { $fuel }F / { $munitions }M / { $parts }P

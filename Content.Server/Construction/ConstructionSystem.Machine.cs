@@ -1,4 +1,5 @@
 using System.Linq; // Frontier
+using Content.Server._Mono.Construction; // Mono
 using Content.Server.Construction.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Construction.Prototypes;
@@ -27,7 +28,10 @@ public sealed partial class ConstructionSystem
 
     private void OnMachineMapInit(EntityUid uid, MachineComponent component, MapInitEvent args)
     {
-        CreateBoardAndStockParts(uid, component);
+        // Mono Start
+        if (!HasComp<ConstructionPartsLoadedComponent>(uid))
+            CreateBoardAndStockParts(uid, component);
+        // Mono End
         component.RestoredParts = null; // Mono
         RefreshParts(uid, component); // Frontier: get initial upgrade values
     }

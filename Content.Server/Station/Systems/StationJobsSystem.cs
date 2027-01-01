@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._Mono.Station; // Mono
 using Content.Server._NF.Station.Components;
 using Content.Server.GameTicking;
 using Content.Server.Station.Components;
@@ -44,6 +45,7 @@ public sealed partial class StationJobsSystem : EntitySystem
         SubscribeLocalEvent<StationJobsComponent, StationRenamedEvent>(OnStationRenamed);
         SubscribeLocalEvent<StationJobsComponent, ComponentShutdown>(OnStationDeletion);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
+        _player.PlayerStatusChanged += OnPopulationChanged; // Mono
         Subs.CVar(_configurationManager, CCVars.GameDisallowLateJoins, _ => UpdateJobsAvailable(), true);
     }
 
@@ -84,6 +86,11 @@ public sealed partial class StationJobsSystem : EntitySystem
             x=> (int?)(x.Value[1] < 0 ? null : x.Value[1]));
 
         stationJobs.TotalJobs = stationJobs.JobList.Values.Select(x => x ?? 0).Sum();
+
+        // Mono Start
+        if (TryComp<PopulationJobSlotsComponent>(msg.Station, out var scaling))
+            UpdatePopulationSlots(stationJobs, scaling);
+        // Mono End
 
         UpdateJobsAvailable();
     }
@@ -191,6 +198,11 @@ public sealed partial class StationJobsSystem : EntitySystem
                 if (available + amount < 0 && !clamp)
                     return false;
 
+                // Mono Start
+                if (TrySetPopulationSlots(station, stationJobs, jobPrototypeId, Math.Max(avail + amount, 0)))
+                    return true;
+                // Mono End
+
                 // Clamp to both minimum 0 and maximum MaxJobSlots
                 jobList[jobPrototypeId] = Math.Min(Math.Max(avail + amount, 0), MaxJobSlots);
                 stationJobs.TotalJobs = jobList.Values.Select(x => x ?? 0).Sum();
@@ -254,6 +266,11 @@ public sealed partial class StationJobsSystem : EntitySystem
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
         if (amount < 0)
             throw new ArgumentException("Tried to set a job to have a negative number of slots!", nameof(amount));
+
+        // Mono Start
+        if (TrySetPopulationSlots(station, stationJobs, jobPrototypeId, amount))
+            return true;
+        // Mono End
 
         // Enforce the MaxJobSlots limit
         var clampedAmount = Math.Min(amount, MaxJobSlots);

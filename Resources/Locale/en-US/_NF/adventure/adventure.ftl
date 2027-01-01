@@ -41,5 +41,5 @@ multiauth-already-connected = Already connected to Monolith Official servers.
 
 public-transit-shuttle-name = Bus
 public-transit-departure = Now departing for {$destination}. Estimated travel time: {$flytime} seconds.
-public-transit-arrival = Thank you for choosing NT Public Transit. Next transfer to {$destination} departs in {$waittime} seconds.
-public-transit-instant = Arrived at {$destination}. Next destination in {$waittime} seconds.
+public-transit-arrival = Thank you for choosing NT Public Transit. Next transfer to {$destination} departs in {NATURALFIXED($waittime, 2)}s.
+public-transit-instant = Arrived at {$destination}. Next departure in {NATURALFIXED($waittime, 2)}s.

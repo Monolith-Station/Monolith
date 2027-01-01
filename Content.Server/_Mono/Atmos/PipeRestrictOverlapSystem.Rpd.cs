@@ -18,6 +18,18 @@ public sealed partial class PipeRestrictOverlapSystem
     [Dependency] private AnchorableSystem _anchorable = default!;
     [Dependency] private TagSystem _tags = default!;
 
+    private void OnPlanCheck(ref RpdPlanCheck args)
+    {
+        foreach (var node in NodeHelpers.GetNodesInTile(_nodeContainerQuery, args.Grid, args.Tile, _map))
+        {
+            if (node is not PipeNode { Deleting: false } pipe || pipe.CurrentPipeLayer != args.Layer ||
+                (args.Ports & pipe.CurrentPipeDirection) == 0)
+                continue;
+            args.State = pipe.CurrentPipeDirection == args.Ports ? PlanTileState.Complete : PlanTileState.Blocked;
+            return;
+        }
+    }
+
     private void OnRpdPlacement(ref RpdPlacementAttempt args)
     {
         args.Blocked |= !CanPlacePipe(args.Prototype, args.Coordinates, args.Rotation);

@@ -108,6 +108,10 @@
   - type: EmptyOnMachineDeconstruct
     containers:
       - scanner-body
+  # Mono Start
+  - type: PacketNetwork
+    frequency: MedicalFrequency
+  # Mono End
   - type: CryoPod
   - type: CryoPodAir
   - type: ContainerTemperatureDamageThresholds

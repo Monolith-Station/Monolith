@@ -295,7 +295,8 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
         var query = EntityQueryEnumerator<StrategicResourcePadComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.ParentUid != grid || !xform.Anchored || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+            if (xform.ParentUid != grid || !xform.Anchored || !_depot.TryGetOutpostFromMachine(uid, out _, out _) ||
+                TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
                 continue;
 
             var dist = (xform.Coordinates.Position - consoleCoords.Position).Length();

@@ -13,20 +13,21 @@
       - state: mag-0
         map: ["enum.GunVisualLayers.Mag"]
   - type: GunWieldBonus
-    minAngle: -5
+    minAngle: -3
     maxAngle: -5
   - type: Clothing
     sprite: _NF/Objects/Weapons/Guns/SMGs/drozd.rsi
   - type: Gun
     fireRate: 12
-    damageModifier: 0.9 # 30% AP with 172.8DPS.
+    damageModifier: 0.85 # 30% AP with 163.2DPS.
     selectedMode: FullAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/ltrifle.ogg
-    angleIncrease: 1 # Firing 12 rounds per second...
+    angleIncrease: 2 # Firing 12 rounds per second...
     availableModes:
     - SemiAuto
     - FullAuto
+    angleDecay: 6
   - type: ItemSlots
     slots:
       gun_magazine:

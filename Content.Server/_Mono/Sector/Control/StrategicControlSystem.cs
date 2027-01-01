@@ -1,5 +1,7 @@
 using Content.Server._Mono.Sector.Depot;
+using Content.Server._NF.PublicTransit;
 using Content.Server.Popups;
+using Content.Shared.Database;
 using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
@@ -13,6 +15,7 @@ namespace Content.Server._Mono.Sector.Control;
 public sealed partial class StrategicControlSystem : EntitySystem
 {
     [Dependency] private StrategicDepotSystem _depot = default!;
+    [Dependency] private PublicTransitSystem _transit = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -25,6 +28,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializeMounts();
         Subs.BuiEvents<StrategicControlTerminalComponent>(StrategicControlUiKey.Key,
             subs =>
         {
@@ -32,13 +36,16 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<BoundUIClosedEvent>(OnClosed);
             subs.Event<StrategicControlInterlockMessage>(OnInterlock);
             subs.Event<StrategicControlInstallMessage>(OnInstall);
+            subs.Event<StrategicMountRequest>(OnMountRequest);
             subs.Event<StrategicControlTransferMessage>(OnTransfer);
             subs.Event<StrategicControlClaimMessage>(OnClaim);
             subs.Event<StrategicControlRelinquishMessage>(OnRelinquish);
+            subs.Event<StrategicControlToggleBusStopMessage>(OnToggleBusStop);
             subs.Event<StrategicControlSetTradeMessage>(OnSetTrade);
             subs.Event<StrategicControlRenameMessage>(OnRename);
             subs.Event<StrategicControlSetShopOfferMessage>(OnSetShopOffer);
             subs.Event<StrategicControlShopPriceMessage>(OnSetShopPrice);
+            subs.Event<StrategicControlReplacementMessage>(OnOrderReplacement);
             subs.Event<StrategicControlAddDrydockCompanyMessage>(OnAddDrydockCompany);
             subs.Event<StrategicControlRemoveDrydockCompanyMessage>(OnRemoveDrydockCompany);
         });
@@ -53,6 +60,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
         _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
 
+        TickMountUpkeep();
         var query = EntityQueryEnumerator<StrategicControlTerminalComponent, UserInterfaceComponent>();
         while (query.MoveNext(out var uid, out _, out var ui))
         {
@@ -73,6 +81,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
     private void OnClosed(Entity<StrategicControlTerminalComponent> ent, ref BoundUIClosedEvent args)
     {
+        _mountViews.Remove((ent.Owner, args.Actor));
         if (_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost) &&
             outpost.Capture is { } capture && capture.Terminal == ent.Owner && capture.Operator == args.Actor)
             _depot.CancelClaim(grid, outpost);
@@ -113,6 +122,30 @@ public sealed partial class StrategicControlSystem : EntitySystem
         UpdateUi(ent.Owner, args.Actor);
     }
 
+    private StrategicBusStop? GetBusStop(EntityUid grid, StrategicOutpostComponent outpost) =>
+        _transit.TryGetBusStop(grid, out var enabled)
+            ? new StrategicBusStop(GetNetEntity(grid), outpost.ControlRevision, enabled)
+            : null;
+
+    private void OnToggleBusStop(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlToggleBusStopMessage args)
+    {
+        if (!TryRequireIdleOwner(ent.Owner, args.Actor, out var grid, out var outpost))
+        {
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        if (args.Expected != GetBusStop(grid, outpost))
+            _popup.PopupEntity(Loc.GetString("strategic-control-bus-stop-stale"), ent.Owner, args.Actor);
+        else
+        {
+            var enabled = !args.Expected.Enabled;
+            _transit.SetBusStopOverride(grid, enabled);
+            _audit.Add(LogType.Action, $"{ToPrettyString(args.Actor)} set the bus stop at {ToPrettyString(grid)} to {enabled}.");
+        }
+        UpdateUi(ent.Owner, args.Actor);
+    }
+
     private void UpdateUi(EntityUid terminal, EntityUid actor)
     {
         if (!_depot.TryGetOutpostFromMachine(terminal, out var grid, out var outpost))
@@ -126,7 +159,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
         var session = capture != null && capture.Operator == actor && capture.Terminal == terminal ? capture : null;
         var duration = capture?.Duration ?? config.CaptureDuration(outpost);
 
-        var canSetPrice = isOwner && outpost.Control == SectorControl.Controlled && outpost.ClaimStart == null;
+        var idleOwner = isOwner && outpost.Control == SectorControl.Controlled && outpost.ClaimStart == null;
         var shop = new List<StrategicControlShopOfferDto>();
         foreach (var offerId in outpost.ShopOffers)
         {
@@ -139,14 +172,13 @@ public sealed partial class StrategicControlSystem : EntitySystem
                 Name = entProto.Name,
                 Resources = new Dictionary<StrategicResource, int>(offer.ResourceCost),
                 CashCost = _depot.GetShopPrice(outpost, offer),
-                MinOwnerPrice = canSetPrice && offer.CanSetOwnerPrice ? _depot.MinShopPrice(outpost, offer) : null,
-                OwnerPrice = canSetPrice && outpost.ShopPrices.TryGetValue(offerId, out var price) ? price : null,
+                MinOwnerPrice = idleOwner && offer.CanSetOwnerPrice ? _depot.MinShopPrice(outpost, offer) : null,
+                OwnerPrice = idleOwner && outpost.ShopPrices.TryGetValue(offerId, out var price) ? price : null,
                 Enabled = !outpost.DisabledShopOffers.Contains(offerId),
             });
         }
 
-        var fee = isOwner && outpost.ClaimStart == null && outpost.Control == SectorControl.Controlled
-            ? RenameFee(outpost) : 0;
+        var fee = idleOwner ? RenameFee(outpost) : 0;
         if (fee > 0 && outpost.RenameQuote == Guid.Empty)
             outpost.RenameQuote = Guid.NewGuid();
 
@@ -171,12 +203,14 @@ public sealed partial class StrategicControlSystem : EntitySystem
             Challenge = challenge,
             InterlockSeconds = session?.Challenge != null
                 ? Math.Max(0, (int)Math.Ceiling((session.Deadline - _timing.CurTime).TotalSeconds)) : 0,
+            BusStop = idleOwner ? GetBusStop(grid, outpost) : null,
             BuyEnabled = outpost.BuyEnabled,
             SellEnabled = outpost.SellEnabled,
             ResourcePrices = new Dictionary<StrategicResource, int>(outpost.ResourcePrices),
             Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
             WorldPos = worldPos,
             ShopOffers = shop,
+            Replacements = idleOwner ? _replacements.GetOffers(grid) : [],
             OwnershipRevision = outpost.OwnershipRevision,
             DrydockExtraCompanies = outpost.DrydockExtraCompanies.ToArray(),
             IsOwner = isOwner,
