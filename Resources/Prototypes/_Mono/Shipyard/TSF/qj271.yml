@@ -17,6 +17,10 @@
   - Uranium
   company:
   - TSF
+  addComponents:
+  - type: ShipImprovedThrustPowerGrid
+  - type: ShipShieldDisabledGrid
+  - type: ShipIncreasedRepairSpeedGrid
 
 - type: gameMap
   id: QJ271
