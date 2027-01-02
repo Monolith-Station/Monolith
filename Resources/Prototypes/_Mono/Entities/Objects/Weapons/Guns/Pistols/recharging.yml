@@ -26,10 +26,10 @@
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/hawk_fire.ogg
   - type: BasicEntityAmmoProvider
     proto: BulletHawk
-    capacity: 7
-    count: 7
+    capacity: 4
+    count: 4
   - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 5
+    rechargeCooldown: 9
     rechargeSound:
       path: /Audio/Weapons/Guns/Cock/shotgun_close.ogg
   - type: AmmoCounter
@@ -102,6 +102,7 @@
     - Sidearm
     - Dragoon
     - SafetyDepositBlacklist
+  - type: CanShootWithShield
 
 - type: entity
   id: BulletDragoon
@@ -112,5 +113,5 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 50
+        Piercing: 70
     armorPenetration: 0.20

@@ -1273,6 +1273,8 @@
     whitelist:
       tags:
       - PirateUplink
+  - !type:ListingLimitedStockCondition
+    stock: 1
 
 - type: listing
   id: UplinkPirateWspr
