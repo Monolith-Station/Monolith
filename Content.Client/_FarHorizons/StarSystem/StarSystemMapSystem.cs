@@ -33,6 +33,15 @@ public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
         _cfg.OnValueChanged(FHCCVars.RenderStarSystem, EnsureStarSystem, true);
     }
 
+    // Mono Start
+    public override void Shutdown()
+    {
+        _cfg.UnsubValueChanged(FHCCVars.RenderStarSystem, EnsureStarSystem);
+        EnsureStarSystem(false);
+        base.Shutdown();
+    }
+    // Mono End
+
     private void EnsureStarSystem(bool enabled)
     {
         if (enabled)
