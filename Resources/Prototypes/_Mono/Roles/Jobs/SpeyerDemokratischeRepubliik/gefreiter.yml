@@ -1,0 +1,53 @@
+- type: job
+  id: SDRGefreiter
+  name: job-name-sdr-gefreiter
+  description: job-description-sdr-gefreiter
+  playTimeTracker: JobSDRGefreiter
+  requirements:
+  # - !type:DepartmentTimeRequirement # Disabled until newgens get hours in
+  #   department: SpeyerDemokratischeRepubliik
+  #   time: 18000 # 5 hours
+  - !type:OverallPlaytimeRequirement
+    time: 72000 # 20 hrs
+  startingGear: SDRGefreiterGear
+  alwaysUseSpawner: true
+# hideConsoleVisibility: true
+  icon: "JobIconSDRGefreiter"
+  supervisors: job-supervisors-sdr-erster-offizier
+  assignedCompany: SDR
+  canBeAntag: false
+  weight: 30
+  displayWeight: 30
+  guides:
+  - SDR_Entry
+  special:
+  - !type:AddImplantSpecial
+    implants: [ SdrTrackingImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: MailDisabled
+    - type: SpecialSectorStationRecord
+      recordGeneration: FalseRecord
+    - type: NpcFactionMember
+      factions:
+      - SDR
+    - type: RadioOnCryosleep
+      radioChannel: Sdr
+  - !type:AddLanguageSpecial
+    languagesSpoken:
+    - SpeyerCreoleBasic
+    languagesUnderstood:
+    - SpeyerCreoleBasic
+  accessGroups:
+  - GeneralAccess
+  - SDRHigh
+
+- type: startingGear
+  id: SDRGefreiterGear
+  equipment:
+    pocket1: WeaponPistolPollock
+    pocket2: Magazine9x19mmPistolFMJ
+  storage:
+    back:
+    - RadioHandheldNF
+    - BookSDRLaw

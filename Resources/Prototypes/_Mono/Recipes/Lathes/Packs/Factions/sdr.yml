@@ -1,0 +1,44 @@
+
+- type: latheRecipePack
+  id: MonoSDRWeaponsDynamicRanged
+  recipes:
+  - WeaponRifleAK502SDR
+  - WeaponRifleStg27SDR
+  - WeaponRevolverMatebaSDR
+  - WeaponDP29SDR
+  - WeaponShotgunBigLeadySDR
+  - WeaponRifleAK410SDR
+
+- type: latheRecipePack
+  id: MonoSDRMiscDynamic
+  recipes:
+  - SeismicChargeSDR
+  - TearGasGrenadeSDR
+  - GrenadeShrapnelSDR
+  - GrenadeIncendiarySDR
+
+- type: latheRecipePack
+  id: MonoSDRArmorDynamic
+  recipes:
+  - ClothingOuterArmorBPVestMilitaryGreenSDR
+  - ClothingOuterArmorBPVestMilitaryTanSDR
+  - ClothingOuterHardsuitSdrL10SDR
+  - ClothingOuterHardsuitSdrL10ASDR
+  - ClothingOuterHardsuitSdrL27SDR
+  - ClothingOuterHardsuitSdrM10SDR
+  - ClothingModsuitSDRVaryagSDR
+  - ClothingModsuitSDRZastavnikSDR
+
+- type: latheRecipePack
+  id: MonoSDRVouchersDynamic
+  recipes:
+  - ShipVoucherSdrT0Recipe
+  - ShipVoucherSdrDrakon
+  - ShipVoucherSdrTayfun
+  - ShipVoucherSdrBuran
+
+- type: latheRecipePack
+  id: MonoSDRStatic
+  recipes:
+  - SDRTechfabMachineCircuitboard
+  - ShipVoucherSdrT0Recipe

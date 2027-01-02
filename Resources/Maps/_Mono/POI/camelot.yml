@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/26/2026 14:31:23
-  entityCount: 11902
+  entityCount: 11905
 maps: []
 grids:
 - 1
@@ -120,6 +120,8 @@ entities:
       fixedRotation: False
       bodyType: Dynamic
       bodyStatus: InAir
+    - type: BecomesStation
+      id: SDRCamelot
     - type: Broadphase
     - type: ChunkContainer
       chunkEntities: []
@@ -8074,7 +8076,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -16.5,3.5
-- proto: AirlockHatchUSSP
+- proto: AirlockHatchSDR
   entities:
   - uid: 257
     components:
@@ -8262,7 +8264,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 30.5,47.5
-- proto: AirlockHeavyUSSPLocked
+- proto: AirlockHeavySDRLocked
   entities:
   - uid: 286
     components:
@@ -8352,7 +8354,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 11.5,-15.5
-- proto: AirlockUSSP
+- proto: AirlockSDR
   entities:
   - uid: 299
     components:
@@ -8396,7 +8398,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 10.5,-4.5
-- proto: AirlockUSSPCommand
+- proto: AirlockSDRCommand
   entities:
   - uid: 306
     components:
@@ -8404,7 +8406,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 11.5,-2.5
-- proto: AirlockUSSPGlass
+- proto: AirlockSDRGlass
   entities:
   - uid: 307
     components:
@@ -24232,7 +24234,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 4.5234265,30.464895
-- proto: ClothingBackpackUSSP
+- proto: ClothingBackpackSDR
   entities:
   - uid: 3292
     components:
@@ -24428,7 +24430,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClothingHeadHatUSSPCommissarCap
+- proto: ClothingHeadHatSDRPolitoffizierCap
   entities:
   - uid: 3357
     components:
@@ -24437,7 +24439,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClothingHeadHatUSSPOfficerCap
+- proto: ClothingHeadHatSDROfficerCap
   entities:
   - uid: 3358
     components:
@@ -24446,7 +24448,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClothingNeckCloakUssp
+- proto: ClothingNeckCloakSdr
   entities:
   - uid: 3359
     components:
@@ -24522,7 +24524,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 22.462248,-7.807063
-- proto: ClothingOuterCoatUSSP
+- proto: ClothingOuterCoatSDR
   entities:
   - uid: 3360
     components:
@@ -24584,7 +24586,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClothingUniformUSSP
+- proto: ClothingUniformSDR
   entities:
   - uid: 3296
     components:
@@ -25241,7 +25243,7 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
-- proto: ComputerShipyardUSSP
+- proto: ComputerShipyardSDR
   entities:
   - uid: 3450
     components:
@@ -28770,28 +28772,28 @@ entities:
     - type: Transform
       parent: 1
       pos: -22.5,45.5
-- proto: DefaultStationBeaconUSSPArmory
+- proto: DefaultStationBeaconSDRArmory
   entities:
   - uid: 4074
     components:
     - type: Transform
       parent: 1
       pos: 20.5,-3.5
-- proto: DefaultStationBeaconUSSPDorms
+- proto: DefaultStationBeaconSDRDorms
   entities:
   - uid: 4075
     components:
     - type: Transform
       parent: 1
       pos: 10.5,-0.5
-- proto: DefaultStationBeaconUSSPReception
+- proto: DefaultStationBeaconSDRReception
   entities:
   - uid: 4076
     components:
     - type: Transform
       parent: 1
       pos: -0.5,-8.5
-- proto: DefaultStationBeaconUSSPShipyard
+- proto: DefaultStationBeaconSDRShipyard
   entities:
   - uid: 4077
     components:
@@ -34155,8 +34157,8 @@ entities:
       pos: 0.5,15.5
     - type: DisposalRouter
       tags:
-      - USSP mail
-      - USSP refining
+      - SDR mail
+      - SDR refining
   - uid: 4989
     components:
     - type: Transform
@@ -34219,7 +34221,7 @@ entities:
       pos: 10.5,-5.5
     - type: DisposalRouter
       tags:
-      - USSP mail
+      - SDR mail
   - uid: 4996
     components:
     - type: Transform
@@ -35306,14 +35308,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 19.5,7.5
-- proto: FaxMachineUSSP
+- proto: FaxMachineSDR
   entities:
   - uid: 5158
     components:
     - type: Transform
       parent: 1
       pos: 6.5,-7.5
-- proto: FaxMachineUSSPCommisar
+- proto: FaxMachineSDRPolitoffizier
   entities:
   - uid: 5159
     components:
@@ -57830,7 +57832,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -4.5,22.5
-- proto: HighSecUSSPLocked
+- proto: HighSecSDRLocked
   entities:
   - uid: 8015
     components:
@@ -57852,14 +57854,14 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 16.5,22.5
-- proto: HolopadCommissarBaikal
+- proto: HolopadPolitoffizierBaikal
   entities:
   - uid: 8018
     components:
     - type: Transform
       parent: 1
       pos: 12.5,-2.5
-- proto: HolopadUSSPBaikal
+- proto: HolopadSDRBaikal
   entities:
   - uid: 8019
     components:
@@ -58821,9 +58823,9 @@ entities:
       pos: 6.5,-6.5
     - type: Configuration
       config:
-        tag: USSP mail
+        tag: SDR mail
     - type: MailingUnit
-      tag: USSP mail
+      tag: SDR mail
   - uid: 8147
     components:
     - type: Transform
@@ -64131,7 +64133,7 @@ entities:
       pos: 1.5,39.5
     - type: DeltaPressure
       gridUid: 1
-- proto: ResearchAndDevelopmentServerUssp
+- proto: ResearchAndDevelopmentServerSdr
   entities:
   - uid: 9026
     components:
@@ -66360,14 +66362,33 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.5,37.5
-- proto: SpawnPointUSSPCommissar
+- proto: SpawnPointSDRErsterOffizier
+  entities:
+  - uid: 11903
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-2.5
+- proto: SpawnPointSDRPolitoffizier
   entities:
   - uid: 9220
     components:
     - type: Transform
       parent: 1
       pos: 12.5,0.5
-- proto: SpawnPointUSSPRifleman
+- proto: SpawnPointSDRSanitater
+  entities:
+  - uid: 11904
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,-5.5
+  - uid: 11905
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-5.5
+- proto: SpawnPointSDRSoldat
   entities:
   - uid: 9221
     components:
@@ -66379,7 +66400,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,1.5
-- proto: SpawnPointUSSPSergeant
+- proto: SpawnPointSDRGefreiter
   entities:
   - uid: 9223
     components:
@@ -67651,7 +67672,7 @@ entities:
       locked: False
     - type: PlaceableSurface
       isPlaceable: True
-- proto: SuitStorageCommissar
+- proto: SuitStoragePolitoffizier
   entities:
   - uid: 9418
     components:
@@ -68366,7 +68387,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 27.5,54.5
-- proto: ThrusterLargeUSSP
+- proto: ThrusterLargeSDR
   entities:
   - uid: 9545
     components:
@@ -68494,7 +68515,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -9.5,-10.5
-- proto: ThrusterUSSP
+- proto: ThrusterSDR
   entities:
   - uid: 9566
     components:
@@ -68659,7 +68680,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: USSPLatheImmmovable
+- proto: SDRLatheImmmovable
   entities:
   - uid: 9576
     components:
@@ -68940,7 +68961,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -4.5,50.5
-- proto: VendingMachineUSSP
+- proto: VendingMachineSDR
   entities:
   - uid: 9622
     components:

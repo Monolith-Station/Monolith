@@ -54,4 +54,11 @@ public sealed partial class CompanyPrototype : IPrototype
     /// </summary>
     [DataField]
     public ProtoId<CurrencyPrototype>? CompanyUplinkCurrency { get; private set; }
+
+    /// <summary>
+    /// Whether this company's printed gear should retain uplink currencies.
+    /// Should only be used if their gear is meant to be exchangeable.
+    /// </summary>
+    [DataField]
+    public bool RetainAllCurrencies;
 }

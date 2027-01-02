@@ -1,0 +1,37 @@
+#Author: Starch(!)
+
+- type: vessel
+  id: Gepard
+  parent: BaseVesselIFFDisabled
+  name: RTS Gepard
+  description: A missile corvette designed for long-range harassment, equipped with two Paladins, two AC-35 chainguns and two backwards-facing AK570s.
+  price: 130000
+  category: Small
+  group: Sdr
+  access: SDR
+  shuttlePath: /SharedMaps/_Mono/Shuttles/SDR/gepard.yml
+  guidebookPage: Null
+  class:
+  - Pursuit
+  - Corvette
+  engine:
+  - Uranium
+  cloakHunter: true
+
+- type: gameMap
+  id: Gepard
+  mapName: 'Gepard'
+  mapPath: /SharedMaps/_Mono/Shuttles/SDR/gepard.yml
+  minPlayers: 0
+  stations:
+    Gepard:
+      stationProto: StandardFrontierVessel
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Gepard SDR{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+           SDRSoldat: [ 0, 0 ]

@@ -1,0 +1,45 @@
+- type: technology
+  id: SdrMediumGuns
+  name: research-technology-sdr-guns-medium
+  entityIcon: WeaponRifleStg27
+  discipline: Sdr
+  tier: 2
+  cost: 15000
+  recipeUnlocks:
+  - WeaponRifleStg27SDR
+  - WeaponRevolverMatebaSDR
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: 5, -8
+
+- type: technology
+  id: SdrAdvancedGuns
+  name: research-technology-sdr-guns-advanced
+  entityIcon: WeaponRifleAK502
+  discipline: Sdr
+  tier: 3
+  cost: 35000
+  recipeUnlocks:
+  - WeaponRifleAK502SDR
+  - WeaponShotgunBigLeadySDR
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  - SdrMediumGuns
+  position: 4, -7
+
+- type: technology
+  id: SdrAk410
+  name: research-technology-sdr-guns-ak410
+  entityIcon: WeaponRifleAK410
+  discipline: Sdr
+  tier: 3
+  cost: 80000
+  recipeUnlocks:
+  - WeaponRifleAK410SDR
+  - AmmoBox762x39mmSubsonic
+  - WeaponDP29SDR
+  - MagazineDP29
+  technologyPrerequisites:
+  - UniversalMaterialResearchT3
+  - SdrAdvancedGuns
+  position: 3, -7

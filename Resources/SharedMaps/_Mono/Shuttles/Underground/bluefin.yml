@@ -3683,7 +3683,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -0.5,9.5
-- proto: ThrusterLargeUSSP
+- proto: ThrusterLargeSDR
   entities:
   - uid: 281
     components:
@@ -3697,7 +3697,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -2.5,3.5
-- proto: ThrusterUSSP
+- proto: ThrusterSDR
   entities:
   - uid: 76
     components:

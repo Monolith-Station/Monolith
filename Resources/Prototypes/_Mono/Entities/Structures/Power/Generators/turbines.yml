@@ -26,13 +26,13 @@
 
 # No use really, but just in case.
 - type: entity
-  id: TurbineUSSP
+  id: TurbineSDR
   parent: Turbine
-  suffix: USSP Locked
-  description: A large turbine used for generating power using hot gas. Locked to the USSP.
+  suffix: SDR Locked
+  description: A large turbine used for generating power using hot gas. Locked to the SDR.
   components:
   - type: AccessReader
-    access: [["USSP"]]
+    access: [["SDR"]]
 
 # No use really, but just in case.
 - type: entity
@@ -76,13 +76,13 @@
 
 # No use really, but just in case.
 - type: entity
-  id: TurbineUSSPSmall
+  id: TurbineSDRSmall
   parent: TurbineSmall
-  suffix: USSP Locked
-  description: A large turbine used for generating power using hot gas. Locked to the USSP.
+  suffix: SDR Locked
+  description: A large turbine used for generating power using hot gas. Locked to the SDR.
   components:
   - type: AccessReader
-    access: [["USSP"]]
+    access: [["SDR"]]
 
 # No use really, but just in case.
 - type: entity

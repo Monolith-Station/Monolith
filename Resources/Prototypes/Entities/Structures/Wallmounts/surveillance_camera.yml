@@ -293,13 +293,13 @@
 
 - type: entity
   parent: SurveillanceCameraBase
-  id: SurveillanceCameraUSSP
+  id: SurveillanceCameraSDR # Mono
   name: camera
-  suffix: USSP
+  suffix: SDR # Mono
   components:
   - type: DeviceNetwork
     deviceNetId: Wired
-    receiveFrequencyId: SurveillanceCameraUSSP
+    receiveFrequencyId: SurveillanceCameraSDR # Mono
     transmitFrequencyId: SurveillanceCamera
   - type: SurveillanceCamera
     networkSet: true

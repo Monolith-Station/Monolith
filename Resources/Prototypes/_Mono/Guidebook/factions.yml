@@ -7,7 +7,7 @@
   - TSFMC_Entry
   - PDV_Entry
   - Caelestinus
-  - USSP_Entry
+  - SDR_Entry
   - Viper_Group
   - MMC
   - Underground
@@ -75,24 +75,24 @@
   priority: 0
 
 - type: guideEntry
-  id: USSP_Entry
-  name: USSP
-  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.xml"
+  id: SDR_Entry
+  name: SDR
+  text: "/ServerInfo/_Mono/Guidebook/Factions/SDR_Expeditionary_Fleet.xml"
   priority: 7
   children:
-  - USSP_SoP
-  - USSP_Overview
+  - SDR_SoP
+  - SDR_Overview
 
 - type: guideEntry
-  id: USSP_SoP
+  id: SDR_SoP
   name: S.O.P
-  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP_SOP.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/SDR_SOP.xml"
   priority: 8
 
 - type: guideEntry
-  id: USSP_Overview
-  name: Union of Soviet Socialist Planets
-  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP.xml"
+  id: SDR_Overview
+  name: Speyer Demokratische Republiik
+  text: "/ServerInfo/_Mono/Guidebook/Factions/SDR.xml"
   priority: 9
 
 - type: guideEntry

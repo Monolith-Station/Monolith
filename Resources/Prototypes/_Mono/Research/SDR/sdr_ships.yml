@@ -1,0 +1,40 @@
+- type: technology
+  id: SdrBasicShips
+  name: research-technology-sdr-ships-basic
+  entityIcon: ShipVoucherSDRT0
+  discipline: Sdr
+  tier: 1
+  cost: 45000
+  recipeUnlocks:
+  - ShipVoucherSdrT0Recipe
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: 3, -8
+
+- type: technology
+  id: SdrMediumShips
+  name: research-technology-sdr-ships-medium
+  entityIcon: ShipVoucherDrakon
+  discipline: Sdr
+  tier: 2
+  cost: 65000
+  recipeUnlocks:
+  - ShipVoucherSdrDrakon
+  - ShipVoucherSdrTayfun
+  technologyPrerequisites:
+  - SdrBasicShips
+  position: 3, -16
+
+- type: technology
+  id: SdrAdvancedShips
+  name: research-technology-sdr-ships-advanced
+  entityIcon: ShipVoucherBuran
+  discipline: Sdr
+  tier: 3
+  cost: 95000
+  recipeUnlocks:
+  - ShipVoucherSdrBuran
+  technologyPrerequisites:
+  - SdrMediumShips
+  - UniversalMaterialResearchT3
+  position: 3, -26

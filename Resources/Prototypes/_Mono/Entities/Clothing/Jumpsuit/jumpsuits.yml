@@ -163,28 +163,84 @@
 
 - type: entity
   parent: ClothingUniformBase
-  id: ClothingUniformUSSP
-  name: USSP uniform
-  description: Standard fatigues of the USSP Armed Forces.
+  id: ClothingUniformSDR
+  name: SDR uniform
+  description: Standard fatigues of the SDR Armed Forces.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Uniforms/Jumpsuit/ussp.rsi
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Uniforms/Jumpsuit/ussp.rsi
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr.rsi
   - type: SuitSensor
     randomMode: false
     mode: SensorVitals
 
 - type: entity
   parent: ClothingUniformBase
-  id: ClothingUniformServiceDressUSSP
-  name: USSP Service Dress
+  id: ClothingUniformServiceDressSDR
+  name: SDR Service Dress
   description: More formal attire for servicemen, styled after the uniforms worn during the struggle against the early TSF.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Uniforms/Jumpsuit/ussp_service_dress.rsi
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_service_dress.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Uniforms/Jumpsuit/ussp_service_dress.rsi
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_service_dress.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDRShirt
+  name: SDR shirt
+  description: A comfortable shirt in the colours of the Speyer Demokratische Republiik.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_shirt.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_shirt.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDRCombat
+  name: SDR combat suit
+  description: A uniform designed for the SDR soldaten deeply entrenched in warfare for the Cause.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_combat.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_combat.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDRField
+  name: SDR field suit
+  description: A uniform designed for in the field. A favourite of sanitaters among the Republic's expeditionary fleet.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_field.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_field.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDROfficer
+  name: SDR officer suit
+  description: A uniform marking high rank within the Speyer Demokratische Republiik.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_officer.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_officer.rsi
   - type: SuitSensor
     randomMode: false
     mode: SensorVitals

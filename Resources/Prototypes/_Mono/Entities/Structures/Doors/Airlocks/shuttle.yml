@@ -1,25 +1,29 @@
 - type: entity
   parent: AirlockShuttleSyndicate
-  id: AirlockExternalShuttleUSSPLocked
-  suffix: External, Docking, USSP, Locked
+  id: AirlockExternalShuttleSDRLocked
+  suffix: External, Docking, SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/shuttle-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
 
 - type: entity
   parent: AirlockGlassShuttleSyndicate
-  id: AirlockExternalGlassShuttleUSSPLocked
-  suffix: USSP, Locked, Glass
+  id: AirlockExternalGlassShuttleSDRLocked
+  suffix: SDR, Locked, Glass
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/shuttle-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
 
 - type: entity
-  parent: AirlockExternalShuttleUSSPLocked
-  id: AirlockShuttleUSSPOutpostLocked
-  suffix: OUTPOST ONLY, USSP, Docking, Locked
+  parent: AirlockExternalShuttleSDRLocked
+  id: AirlockShuttleSDROutpostLocked
+  suffix: OUTPOST ONLY, SDR, Docking, Locked
   components:
   - type: Destructible # Mono - buff docking port health
     thresholds:
@@ -35,9 +39,9 @@
           collection: MetalSlam
 
 - type: entity
-  parent: AirlockExternalGlassShuttleUSSPLocked
-  id: AirlockGlassShuttleUSSPOutpostLocked
-  suffix: OUTPOST ONLY, USSP, Docking, Locked
+  parent: AirlockExternalGlassShuttleSDRLocked
+  id: AirlockGlassShuttleSDROutpostLocked
+  suffix: OUTPOST ONLY, SDR, Docking, Locked
   components:
   - type: Destructible # Mono - buff docking port health
     thresholds:

@@ -1,11 +1,11 @@
 - type: entity
   parent: ClothingMiscBase # Mono
-  id: ClothingNeckCloakUssp
-  name: Commissar parade cloak
+  id: ClothingNeckCloakSdr
+  name: Politoffizier parade cloak
   description: An exquisite white, red, blue and gold cloak fitting for those who can assert dominance over their troops.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Neck/Cloaks/ussp.rsi
+    sprite: _Mono/Clothing/Neck/Cloaks/sdr.rsi
   - type: StealTarget
     stealGroup:
     - HeadCloak

@@ -7714,21 +7714,21 @@ entities:
     - type: Transform
       pos: -4.5,2.5
       parent: 2
-- proto: SpawnPointUSSPCommissar
+- proto: SpawnPointSDRPolitoffizier # Mono
   entities:
   - uid: 1158
     components:
     - type: Transform
       pos: -3.5,2.5
       parent: 2
-- proto: SpawnPointUSSPRifleman
+- proto: SpawnPointSDRSoldat # Mono
   entities:
   - uid: 1159
     components:
     - type: Transform
       pos: -3.5,2.5
       parent: 2
-- proto: SpawnPointUSSPSergeant
+- proto: SpawnPointSDRGefreiter # Mono
   entities:
   - uid: 1160
     components:

@@ -1,0 +1,25 @@
+- type: loadout
+  id: SDRHelmet
+  equipment:
+    head: ClothingHeadHelmetCombatSDR
+
+- type: loadout
+  id: SDRHeavyHelmet
+  price: 2000
+  equipment:
+    head: ClothingHeadHelmetHeavySDR
+
+- type: loadout
+  id: SDRBeret
+  equipment:
+    head: ClothingHeadHatSDRBeret
+
+- type: loadout
+  id: SDROfficerCap
+  equipment:
+    head: ClothingHeadHatSDROfficerCap
+
+- type: loadout
+  id: SDRPolitoffizierCap
+  equipment:
+    head: ClothingHeadHatSDRPolitoffizierCap

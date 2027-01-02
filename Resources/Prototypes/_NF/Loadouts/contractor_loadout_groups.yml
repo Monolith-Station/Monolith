@@ -632,7 +632,7 @@
   - ContractorClothingHeadsetAltEngineeringCommon
   - ContractorClothingHeadsetAltMedicalCommon
   - ContractorClothingHeadsetAltScienceCommon
-  # - USSPHeadset # Mono
+  # - SDRHeadset # Mono
   fallbacks:
   - ContractorClothingHeadsetGreyCommon
 

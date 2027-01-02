@@ -470,11 +470,11 @@
   materials:
     PdvComposite: 2000
 
-# Ussp guns
+# Sdr guns
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponRifleSVSUSSP
+  id: WeaponRifleSVSSDR
   result: WeaponRifleSVS
   categories:
   - Rifles
@@ -487,7 +487,7 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponSniperMosinUSSP
+  id: WeaponSniperMosinSDR
   result: WeaponSniperMosin
   categories:
   - Rifles
@@ -501,7 +501,7 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponSubMachineGunAK220USSP
+  id: WeaponSubMachineGunAK220SDR
   result: WeaponSubMachineGunAK220
   categories:
   - SMGs
@@ -515,7 +515,7 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponRifleAK502USSP
+  id: WeaponRifleAK502SDR
   result: WeaponRifleAK502
   categories:
   - Rifles
@@ -529,7 +529,22 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponRifleAK410USSP
+  id: WeaponRifleStg27SDR
+  result: WeaponRifleStg27
+  categories:
+  - Rifles
+  - Ballistic
+  - Weapons
+  materials:
+    Steel: 1800
+    Plasteel: 800
+    Plastic: 1200
+    Silver: 100
+
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponRifleAK410SDR
   result: WeaponRifleAK410
   categories:
   - Rifles
@@ -544,7 +559,7 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponDP29USSP
+  id: WeaponDP29SDR
   result: WeaponDP29
   categories:
   - GPMGs
@@ -558,7 +573,7 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponRevolverMatebaUSSP
+  id: WeaponRevolverMatebaSDR
   result: WeaponRevolverMateba
   categories:
   - Sidearms
@@ -572,7 +587,7 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponShotgunBigLeadyUSSP
+  id: WeaponShotgunBigLeadySDR
   result: WeaponShotgunBigLeady
   categories:
   - Shotguns

@@ -1,29 +1,35 @@
 - type: entity
   parent: AirlockHatchSyndicate
-  id: AirlockHatchUSSP
-  suffix: USSP, Locked
+  id: AirlockHatchSDR
+  suffix: SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/hatch-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
 
 - type: entity
   parent: AirlockHatchSyndicate
-  id: AirlockHatchUSSPSecure
-  suffix: USSP Secure, Locked
+  id: AirlockHatchSDRSecure
+  suffix: SDR Secure, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/hatch-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPHigh ]
+      board: [ DoorElectronicsSDRHigh ]
 
 - type: entity
   parent: AirlockHatchSyndicate
-  id: AirlockHatchUSSPCommand
-  suffix: USSP Command, Locked
+  id: AirlockHatchSDRCommand
+  suffix: SDR Command, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/hatch-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPCommand ]
+      board: [ DoorElectronicsSDRCommand ]
 
 - type: entity
   parent: AirlockHatchSyndicate

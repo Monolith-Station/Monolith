@@ -1,0 +1,53 @@
+- type: job
+  id: SDRErsterOffizier
+  name: job-name-sdr-erster-offizier
+  description: job-description-sdr-erster-offizier
+  playTimeTracker: JobSDRErsterOffizier
+  requirements:
+  # - !type:DepartmentTimeRequirement # Disabled until newgens get hours in
+  #   department: SpeyerDemokratischeRepubliik
+  #   time: 18000 # 5 hours
+  - !type:OverallPlaytimeRequirement
+    time: 108000 # 30 hrs
+  startingGear: SDRErsterOffizierGear
+  alwaysUseSpawner: true
+# hideConsoleVisibility: true
+  icon: "JobIconSDRErsterOffizier"
+  supervisors: job-supervisors-sdr-politoffiziere
+  assignedCompany: SDR
+  canBeAntag: false
+  weight: 35
+  displayWeight: 35
+  guides:
+  - SDR_Entry
+  special:
+  - !type:AddImplantSpecial
+    implants: [ SdrTrackingImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: MailDisabled
+    - type: SpecialSectorStationRecord
+      recordGeneration: FalseRecord
+    - type: NpcFactionMember
+      factions:
+      - SDR
+    - type: RadioOnCryosleep
+      radioChannel: Sdr
+  - !type:AddLanguageSpecial
+    languagesSpoken:
+    - SpeyerCreoleBasic
+    languagesUnderstood:
+    - SpeyerCreoleBasic
+  accessGroups:
+  - GeneralAccess
+  - SDRHigh
+
+- type: startingGear
+  id: SDRErsterOffizierGear
+  equipment:
+    pocket1: WeaponPistolPollock
+    pocket2: Magazine9x19mmPistolFMJ
+  storage:
+    back:
+    - RadioHandheldNF
+    - BookSDRLaw

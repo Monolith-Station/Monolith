@@ -1,5 +1,5 @@
-chat-radio-ussp = USSP TACCOMM
-chat-radio-ussp-command = USSP STRATCOMM
+chat-radio-sdr = SDR TACCOMM
+chat-radio-sdr-command = SDR STRATCOMM
 chat-radio-letoferol = Letoferol Chimera Hivemind
 chat-radio-cortical-borer = Cortical Borer Hivemind
 chat-radio-remnants = Remnants

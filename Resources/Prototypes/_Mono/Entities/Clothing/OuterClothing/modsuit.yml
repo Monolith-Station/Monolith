@@ -1,12 +1,12 @@
 - type: entity
   parent: ClothingModsuitChestplateBase
-  id: ClothingModsuitChestplateUSSPVaryag
+  id: ClothingModsuitChestplateSDRVaryag
   name: Panzerkorps Varyag
   description: Thick plating fused with internal atmosphere control.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/OuterClothing/Modsuits/ussp-varyag.rsi
+    sprite: _Mono/Clothing/OuterClothing/Modsuits/sdr-varyag.rsi
   - type: ClothingSpeedModifier
     walkModifier: 0.90
     sprintModifier: 0.85
@@ -28,13 +28,13 @@
 
 - type: entity
   parent: ClothingModsuitChestplateBase
-  id: ClothingModsuitChestplateUSSPZastavnik
+  id: ClothingModsuitChestplateSDRZastavnik
   name: Brust Zastavnika
   description: An imposing armored shell designed to absorb punishment and maintain stability under pressure.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/OuterClothing/Modsuits/ussp-zastavnik.rsi
+    sprite: _Mono/Clothing/OuterClothing/Modsuits/sdr-zastavnik.rsi
   - type: ClothingSpeedModifier
     walkModifier: 0.75
     sprintModifier: 0.75

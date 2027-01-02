@@ -1,0 +1,49 @@
+{
+    "version": 2,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from shiptest-ss13 spacesuits.dmi at mob/clothing/head, obj/clothing/head, mob/clothing/suits, and obj/clothing/suits, original -reptilian/hydrakin sprite by Zethine / @synthetic_086 (discord), Vox modifications by 10KE. Current Reptilian and Hydrakin helmets adapted from the L-27 base and Vox sprites by kasature90, tweaked slightly by Onezero0.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "icon-flash"
+        },
+        {
+            "name": "off-equipped-HELMET",
+            "directions": 4
+        },
+        {
+            "name": "on-equipped-HELMET",
+            "directions": 4
+        },
+        {
+            "name": "off-equipped-HELMET-reptilian",
+            "directions": 4
+        },
+        {
+            "name": "on-equipped-HELMET-reptilian",
+            "directions": 4
+        },
+        {
+            "name": "off-equipped-HELMET-hydrakin",
+            "directions": 4
+        },
+        {
+            "name": "on-equipped-HELMET-hydrakin",
+            "directions": 4
+        },
+        {
+            "name": "off-equipped-HELMET-vox",
+            "directions": 4
+        },
+        {
+            "name": "on-equipped-HELMET-vox",
+            "directions": 4
+        }
+    ]
+}

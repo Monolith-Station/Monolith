@@ -46,11 +46,17 @@ public abstract partial class SharedContrabandTurnInSystem : EntitySystem
     {
         // Get the company of the person who queued the item. Checks for valid company prototype, as well as an uplink currency attached to the company.
         if (!TryComp<CompanyComponent>(actor, out var company)
-            || !_prot.Resolve(company.CompanyName, out var companyProto)
-            || companyProto.CompanyUplinkCurrency is not { } currency)
+            || !_prot.Resolve(company.CompanyName, out var companyProto))
         {
-            // Otherwise just remove all contraband rewards.
+            // No company, clear all rewards.
             ClearContrabandValue(item);
+            return;
+        }
+
+        if (companyProto.CompanyUplinkCurrency is not { } currency)
+        {
+            if (!companyProto.RetainAllCurrencies) // Otherwise just remove all contraband rewards.
+                ClearContrabandValue(item);
             return;
         }
 

@@ -1,4 +1,6 @@
+using Content.Server.GameTicking.Presets;
 using Content.Shared.Shuttles.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Detection;
 
@@ -19,6 +21,12 @@ public sealed partial class ApplyIFFFlagsOnFirstSpawnComponent : Component
     /// </summary>
     [DataField]
     public bool ApplyOnTotalWar = true;
+
+    /// <summary>
+    /// If this list is not empty, total war is only considered to affect this grid during these specific presets.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<GamePresetPrototype>> TotalWarPresets = new();
 
     public bool Triggered = false;
 }

@@ -1,0 +1,19 @@
+- type: loadout
+  id: SDRClothingL10
+  equipment:
+   outerClothing: ClothingOuterHardsuitSdrL10
+
+- type: loadout
+  id: SDRClothingL10A
+  equipment:
+   outerClothing: ClothingOuterHardsuitSdrL10A
+
+- type: loadout
+  id: SDRClothingL27
+  equipment:
+   outerClothing: ClothingOuterHardsuitSdrL27
+
+- type: loadout
+  id: SDRClothingCoat
+  equipment:
+   outerClothing: ClothingOuterCoatSDR

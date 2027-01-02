@@ -1,40 +1,40 @@
 - type: accessLevel
-  id: USSP
-  name: id-card-access-level-ussp
+  id: SDR
+  name: id-card-access-level-sdr
 
 - type: accessLevel
-  id: USSPHigh
-  name: id-card-access-level-ussp-high
+  id: SDRHigh
+  name: id-card-access-level-sdr-high
 
 - type: accessLevel
-  id: USSPCommand
-  name: id-card-access-level-ussp-command
+  id: SDRCommand
+  name: id-card-access-level-sdr-command
 
 - type: accessGroup
-  id: USSPAA
+  id: SDRAA
   tags:
-  - USSP
-  - USSPHigh
-  - USSPCommand
+  - SDR
+  - SDRHigh
+  - SDRCommand
   - Mercenary
   - Cryogenics
 
 - type: accessGroup
-  id: USSP
+  id: SDR
   tags:
-  - USSP
-  - USSPHigh
-  - USSPCommand
+  - SDR
+  - SDRHigh
+  - SDRCommand
 
 - type: accessGroup
-  id: USSPHigh
+  id: SDRHigh
   tags:
-  - USSP
-  - USSPHigh
+  - SDR
+  - SDRHigh
   - Mercenary
 
 - type: accessGroup
-  id: USSPLow
+  id: SDRLow
   tags:
-  - USSP
+  - SDR
   - Mercenary

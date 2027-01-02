@@ -1,12 +1,12 @@
 - type: entity
   parent: ClothingModsuitGauntletsBase
-  id: ClothingModsuitGauntletsUSSPVaryag
+  id: ClothingModsuitGauntletsSDRVaryag
   name: Ruki Varyaga
   description: Pressure-sealing and shock-resistant gauntlets.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Hands/Modsuits/ussp-varyag.rsi
+    sprite: _Mono/Clothing/Hands/Modsuits/sdr-varyag.rsi
   - type: SealableClothingVisuals
     spriteLayer: sealed
     clothingVisuals:
@@ -17,13 +17,13 @@
 
 - type: entity
   parent: ClothingModsuitGauntletsBase
-  id: ClothingModsuitGauntletsUSSPZastavnik
+  id: ClothingModsuitGauntletsSDRZastavnik
   name: Kuvshiny Zastavnika
   description: Oversized gauntlets with reinforced knuckles and integrated crush dampeners.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Hands/Modsuits/ussp-zastavnik.rsi
+    sprite: _Mono/Clothing/Hands/Modsuits/sdr-zastavnik.rsi
   - type: SealableClothingVisuals
     spriteLayer: sealed
     clothingVisuals:

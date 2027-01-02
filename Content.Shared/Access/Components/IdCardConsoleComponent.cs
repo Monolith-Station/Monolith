@@ -79,9 +79,9 @@ public sealed partial class IdCardConsoleComponent : Component
     "Security",
     "Service",
     "StationTrafficController", // Frontier
-    //"USSP", // Mono
-    //"USSPHigh", // Mono
-    //"USSPCommand", // Mono
+    //"SDR", // Mono
+    //"SDRHigh", // Mono
+    //"SDRCommand", // Mono
     //"Theatre",
     "Frontier", // Frontier //TSF Base access
     "Sergeant", // Frontier //TSF FTL access
@@ -107,9 +107,9 @@ public sealed partial class IdCardConsoleComponent : Component
     "GrandVizier",
     "Caelestinus",
     "CaelestinusCommand",
-    "USSP",
-    "USSPHigh",
-    "USSPCommand",
+    "SDR",
+    "SDRHigh",
+    "SDRCommand",
     "Mieyo",
     "MieyoSecurity",
     "MieyoLiason",

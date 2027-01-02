@@ -1,0 +1,18 @@
+- type: loadout
+  id: SDRCombatWebbing
+  name: chest rig
+  equipment:
+    belt: ClothingBeltWebbingSDR
+
+- type: loadout
+  id: SDRCombatWebbingLarge
+  name: large chest rig
+  equipment:
+    belt: ClothingBeltWebbingSDRLarge
+
+# Brigmedic
+- type: loadout
+  id: SDRCombatWebbingMedical
+  name: chest rig (medical)
+  equipment:
+    belt: ClothingBeltMilitaryWebbingMed

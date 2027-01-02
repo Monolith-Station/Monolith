@@ -23,7 +23,7 @@
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.8
   - type: ExplosionResistance
-    damageCoefficient: 0.90
+    damageCoefficient: 0.95
   - type: StaticPrice
     price: 5000
     vendPrice: 8000
@@ -53,7 +53,7 @@
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.65
   - type: ClothingSpeedModifier
-    sprintModifier: 0.95
+    sprintModifier: 0.9
   - type: ExplosionResistance
     damageCoefficient: 0.80
   - type: StaticPrice
@@ -164,3 +164,46 @@
     sprite: _Mono/Clothing/OuterClothing/Armor/pdv.rsi
   - type: Clothing
     sprite: _Mono/Clothing/OuterClothing/Armor/pdv.rsi
+
+# Modern military prototype
+- type: entity
+  parent: [ ClothingOuterArmorBPVestLight, BaseFactionGearTSFT1 ]
+  id: ClothingOuterArmorBPVestMilitary
+  name: TSFMC QGF-89 bulletproof vest
+  description: A modern TSFMC prototype aiming to improve upon the armour of the light bulletproof vest without sacrificing the manueovrability.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.7
+        Piercing: 0.35
+        Heat: 0.55
+  - type: StaminaDamageResistance
+    coefficient: 0.35
+
+- type: entity
+  parent: [ BaseFactionGearSDRT1, ClothingOuterArmorBPVestMilitary ]
+  id: ClothingOuterArmorBPVestMilitaryGreen
+  name: SDR green bulletproof vest
+  description: A TSFMC QGF-89 stolen by the Speyer Demokratische Republiik. Painted a tasteful green, in the colour of the Revolution.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier_green.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier_green.rsi
+
+- type: entity
+  parent: ClothingOuterArmorBPVestMilitaryGreen
+  id: ClothingOuterArmorBPVestMilitaryTan
+  name: SDR tan bulletproof vest
+  description: A TSFMC QGF-89 stolen by the Speyer Demokratische Republiik. Painted a tasteful tan, in the colour of the Revolution.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier_tan.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/OuterClothing/Armor/pcarrier_tan.rsi

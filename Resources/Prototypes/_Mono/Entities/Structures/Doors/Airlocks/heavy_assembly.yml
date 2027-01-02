@@ -76,14 +76,14 @@
     sprite: _Mono/Structures/Doors/HeavyAirlocks/Standard/pdv.rsi
     state: "assembly"
 
-#USSP
+#SDR
 - type: entity
   parent: AirlockHeavyAssembly
-  id: AirlockHeavyAssemblyUSSP
-  suffix: USSP
+  id: AirlockHeavyAssemblySDR
+  suffix: SDR
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Doors/HeavyAirlocks/Standard/ussp.rsi
+    sprite: _Mono/Structures/Doors/HeavyAirlocks/Standard/sdr.rsi
     state: "assembly"
 
 #Security

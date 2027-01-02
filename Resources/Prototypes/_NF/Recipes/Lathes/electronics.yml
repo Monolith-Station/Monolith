@@ -78,9 +78,9 @@
     Glass: 900
 
 - type: latheRecipe
-  id: ThrusterUSSPMachineCircuitboard
+  id: ThrusterSDRMachineCircuitboard
   parent: BaseCircuitboardRecipe
-  result: ThrusterUSSPMachineCircuitboard
+  result: ThrusterSDRMachineCircuitboard
   materials:
     Steel: 400
     Glass: 900

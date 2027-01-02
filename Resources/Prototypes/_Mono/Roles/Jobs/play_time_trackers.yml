@@ -1,11 +1,17 @@
 - type: playTimeTracker
-  id: JobUSSPCommissar
+  id: JobSDRPolitoffizier
 
 - type: playTimeTracker
-  id: JobUSSPRifleman
+  id: JobSDRSoldat
 
 - type: playTimeTracker
-  id: JobUSSPSergeant
+  id: JobSDRGefreiter
+
+- type: playTimeTracker
+  id: JobSDRErsterOffizier
+
+- type: playTimeTracker
+  id: JobSDRSanitater
 
 - type: playTimeTracker
   id: JobTsfEngineer

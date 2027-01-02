@@ -1,0 +1,149 @@
+- type: roleLoadout
+  id: JobSDRSoldat
+  groups:
+  - SDRHead
+  - SDRJumpsuit
+  - SDRNeck
+  - SDRMisc
+  - SDRGloves
+  - SDRBackpack
+  - SDROuterClothing
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBelt
+  - SDREars
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRSoldatPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearm
+  - SdrMag
+  - SdrRanksSoldat
+
+- type: roleLoadout
+  id: JobSDRSanitater
+  groups:
+  - SDRHead
+  - SDRJumpsuit
+  - SDRNeck
+  - SDRMisc
+  - SDRGloves
+  - SDRBackpack
+  - SDROuterClothing
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBelt
+  - SDREars
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRSanitaterPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearm
+  - SdrMag
+  - SdrRanksSoldat
+
+- type: roleLoadout
+  id: JobSDRGefreiter
+  groups:
+  - SDRHeadOfficer
+  - SDRJumpsuitOfficer
+  - SDRNeck
+  - SDRMisc
+  - SDRGloves
+  - SDRBackpack
+  - SDROuterClothingOfficer
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBeltOfficer
+  - SDREarsCommand
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRGefreiterPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearm
+  - SdrMag
+  - SdrRanksGefreiter
+
+- type: roleLoadout
+  id: JobSDRErsterOffizier
+  groups:
+  - SDRHeadOfficer
+  - SDRJumpsuitOfficerHigh
+  - SDRNeck
+  - SDRMisc
+  - SDRGloves
+  - SDRBackpack
+  - SDROuterClothingOfficer
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBeltOfficer
+  - SDREarsCommand
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRErsterOffizierPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearm
+  - SdrMag
+  - SdrRanksErsterOffizier
+
+- type: roleLoadout
+  id: JobSDRPolitoffizier
+  groups:
+  - SDRHeadPolitoffizier
+  - SDRJumpsuitOfficerHigh
+  - SDRNeck
+  - SDRMisc
+  - SDRPolitoffizierGloves
+  - SDRBackpack
+  - SDROuterClothingOfficer
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBeltOfficer
+  - SDREarsCommand
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRPolitoffizierPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearmPolitoffizier
+  - SdrMagPolitoffizier
+  - SdrRanksPolitoffizier

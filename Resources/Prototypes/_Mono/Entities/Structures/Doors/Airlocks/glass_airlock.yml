@@ -1,29 +1,35 @@
 - type: entity
   parent: AirlockSecurityGlass
-  id: AirlockUSSPGlass
-  suffix: USSP, Locked
+  id: AirlockSDRGlass
+  suffix: SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
 
 - type: entity
   parent: AirlockSecurityGlass
-  id: AirlockUSSPSecureGlass
-  suffix: USSP Secure, Locked
+  id: AirlockSDRSecureGlass
+  suffix: SDR Secure, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPHigh ]
+      board: [ DoorElectronicsSDRHigh ]
 
 - type: entity
   parent: AirlockSecurityGlass
-  id: AirlockUSSPCommandGlass
-  suffix: USSP Command, Locked
+  id: AirlockSDRCommandGlass
+  suffix: SDR Command, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPCommand ]
+      board: [ DoorElectronicsSDRCommand ]
 
 - type: entity
   parent: AirlockNfsdGlass

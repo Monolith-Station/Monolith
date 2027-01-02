@@ -1,7 +1,7 @@
 - type: entity
-  id: SuitStorageWallmountUssp
-  parent: [SuitStorageWallmount, SuitStorageUssp]
+  id: SuitStorageWallmountSdr
+  parent: [SuitStorageWallmount, SuitStorageSdr]
 
 - type: entity
-  id: SuitStorageWallmountUsspL10
-  parent: [SuitStorageWallmount, SuitStorageUsspL10]
+  id: SuitStorageWallmountSdrL10
+  parent: [SuitStorageWallmount, SuitStorageSdrL10]

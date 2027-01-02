@@ -5032,8 +5032,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 1965
     components:
     - type: Transform
@@ -5048,8 +5046,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2490
     components:
     - type: Transform
@@ -5058,8 +5054,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2491
     components:
     - type: Transform
@@ -5069,8 +5063,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2492
     components:
     - type: Transform
@@ -5079,8 +5071,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2493
     components:
     - type: Transform
@@ -5089,8 +5079,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2494
     components:
     - type: Transform
@@ -5100,8 +5088,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2495
     components:
     - type: Transform
@@ -5111,8 +5097,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2498
     components:
     - type: Transform
@@ -5122,8 +5106,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2854
     components:
     - type: Transform
@@ -5132,8 +5114,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2857
     components:
     - type: Transform
@@ -5143,8 +5123,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2858
     components:
     - type: Transform
@@ -5154,8 +5132,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 2859
     components:
     - type: Transform
@@ -5165,8 +5141,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 3970
     components:
     - type: Transform
@@ -5175,8 +5149,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 4534
     components:
     - type: Transform
@@ -5185,8 +5157,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 4547
     components:
     - type: Transform
@@ -5196,8 +5166,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
   - uid: 5580
     components:
     - type: Transform
@@ -5213,8 +5181,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 6026
-      configurators:
-      - invalid
 - proto: BarSignEmprah
   entities:
   - uid: 2277

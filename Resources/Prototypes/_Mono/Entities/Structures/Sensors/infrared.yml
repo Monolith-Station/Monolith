@@ -26,8 +26,8 @@
   parent: SensorInfraredTSF
   id: SensorInfraredPDV
   name: STYX
-  description: An IRST module produced and exported in absurd amounts by USSP manufacturers, and used by both the PDV and USSP for their ships. Capable of identifying range, and bearing of thermal signatures.
-  suffix: PDV/USSP, infrared
+  description: An IRST module produced and exported in absurd amounts by SDR manufacturers, and used by both the PDV and SDR for their ships. Capable of identifying range, and bearing of thermal signatures.
+  suffix: PDV/SDR, infrared
   placement:
     mode: SnapgridCenter
   components:

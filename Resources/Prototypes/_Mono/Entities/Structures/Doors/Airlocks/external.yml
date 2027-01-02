@@ -1,22 +1,26 @@
 - type: entity
   parent: AirlockExternalGlass
-  id: AirlockExternalGlassUSSPLocked
-  suffix: External, Glass, USSP, Locked
+  id: AirlockExternalGlassSDRLocked
+  suffix: External, Glass, SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/external-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
   - type: Wires
     layoutId: AirlockCommand
 
 - type: entity
   parent: AirlockExternal
-  id: AirlockExternalUSSPLocked
-  suffix: External, USSP, Locked
+  id: AirlockExternalSDRLocked
+  suffix: External, SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/external-sdr.rsi
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
   - type: Wires
     layoutId: AirlockCommand
 

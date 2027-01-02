@@ -12,7 +12,7 @@
   #- ContractorSpecialGunVector9mm
   #- ContractorSpecialGunVector45Acp
   - ContractorSpecialGunBandit
-  # USSP -> MERC/CIV playtime guns
+  # SDR -> MERC/CIV playtime guns
   - ContractorSpecialGunAk502
   - ContractorSpecialGunBigLeady
   # Rogue playtime guns
@@ -98,7 +98,7 @@
   inhand:
   - WeaponCaseLongMR3CRegistered
 
-# USSP -> MERC/CIV playtime weapons
+# SDR -> MERC/CIV playtime weapons
 
 - type: loadout
   id: ContractorSpecialGunAk502

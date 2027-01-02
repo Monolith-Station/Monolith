@@ -8,12 +8,12 @@
       time: 18000 # 5 hrs
 
 - type: loadoutEffectGroup
-  id: MonoCivUsspVet
+  id: MonoCivSdrVet
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
       !type:DepartmentTimeRequirement
-      department: UnionOfSovietSocialistPlanets
+      department: SpeyerDemokratischeRepubliik
       time: 18000 # 5 hrs
 
 - type: loadoutEffectGroup

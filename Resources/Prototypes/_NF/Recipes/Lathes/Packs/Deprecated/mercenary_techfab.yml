@@ -89,9 +89,9 @@
   - BaseBallBatNF
   - CrossbowModern
   - WeaponPistolPollock
-  - WeaponRifleSVSUSSP #Mono
-  - WeaponSniperMosinUSSP #Mono
-  - WeaponSubMachineGunAK220USSP #Mono
+  - WeaponRifleSVSSDR #Mono
+  - WeaponSniperMosinSDR #Mono
+  - WeaponSubMachineGunAK220SDR #Mono
   ## Cyborg Modules
   - BorgModuleMercenary # mono
 

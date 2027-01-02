@@ -1,0 +1,52 @@
+- type: job
+  id: SDRSanitater
+  name: job-name-sdr-sanitater
+  description: job-description-sdr-sanitater
+  playTimeTracker: JobSDRSanitater
+  startingGear: SDRSanitaterGear
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 72000 # 20 hours - mono
+  alwaysUseSpawner: true
+# hideConsoleVisibility: true
+  icon: "JobIconSDRSanitater"
+  supervisors: job-supervisors-sdr-gefreiter
+  assignedCompany: SDR
+  canBeAntag: false
+  weight: 5
+  displayWeight: 5
+  guides:
+  - SDR_Entry
+  special:
+  - !type:AddImplantSpecial
+    implants: [ SdrTrackingImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: MailDisabled
+    - type: SpecialSectorStationRecord
+      recordGeneration: FalseRecord
+    - type: NpcFactionMember
+      factions:
+      - SDR
+    - type: RadioOnCryosleep
+      radioChannel: Sdr
+  - !type:AddLanguageSpecial
+    languagesSpoken:
+    - SpeyerCreoleBasic
+    languagesUnderstood:
+    - SpeyerCreoleBasic
+  accessGroups:
+  - GeneralAccess
+  - SDRLow
+
+- type: startingGear
+  id: SDRSanitaterGear
+  equipment:
+    pocket1: WeaponPistolPollock
+    pocket2: Magazine9x19mmPistolFMJ
+  storage:
+    back:
+    - RadioHandheldNF
+    - BookSDRLaw
+    - MedkitCombatFilled
+    - Hypospray

@@ -87,7 +87,7 @@
         TheViperGroup: ComputerShipyardViper
         DrakeIndustries: ComputerShipyardDrakeIndustries
         SteelHammerManufacturing: ComputerShipyardSHM
-        USSP: ComputerShipyardUSSP
+        SDR: ComputerShipyardSDR
         PDV: ComputerShipyardBlackMarket
         MMC: ComputerShipyardMMC
         Colonial: ComputerShipyardSr
@@ -112,7 +112,7 @@
       ComputerShipyardViper: ComputerTabletopShipyardViper
       ComputerShipyardDrakeIndustries: ComputerTabletopShipyardDrakeIndustries
       ComputerShipyardSHM: ComputerTabletopShipyardSHM
-      ComputerShipyardUSSP: ComputerTabletopShipyardUSSP
+      ComputerShipyardSDR: ComputerTabletopShipyardSDR
       ComputerShipyardBlackMarket: ComputerTabletopShipyardBlackMarket
       ComputerShipyardMMC: ComputerTabletopShipyardMMC
       ComputerShipyardSr: ComputerTabletopShipyardSr

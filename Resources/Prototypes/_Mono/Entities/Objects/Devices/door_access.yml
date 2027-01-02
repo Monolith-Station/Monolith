@@ -1,26 +1,26 @@
 - type: entity
   parent: DoorElectronics
-  id: DoorElectronicsUSSP
-  suffix: USSP, Locked
+  id: DoorElectronicsSDR
+  suffix: SDR, Locked
   components:
   - type: AccessReader
-    access: [["USSP"]]
+    access: [["SDR"]]
 
 - type: entity
   parent: DoorElectronics
-  id: DoorElectronicsUSSPHigh
-  suffix: USSP Secure, Locked
+  id: DoorElectronicsSDRHigh
+  suffix: SDR Secure, Locked
   components:
   - type: AccessReader
-    access: [["USSPHigh"]]
+    access: [["SDRHigh"]]
 
 - type: entity
   parent: DoorElectronics
-  id: DoorElectronicsUSSPCommand
-  suffix: USSP Command, Locked
+  id: DoorElectronicsSDRCommand
+  suffix: SDR Command, Locked
   components:
   - type: AccessReader
-    access: [["USSPCommand"]]
+    access: [["SDRCommand"]]
 
 - type: entity
   parent: DoorElectronics

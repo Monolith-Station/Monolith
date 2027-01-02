@@ -1,0 +1,60 @@
+- type: job
+  id: SDRPolitoffizier
+  name: job-name-sdr-politoffiziere
+  description: job-description-sdr-politoffiziere
+  playTimeTracker: JobSDRPolitoffizier
+  requirements:
+  # - !type:DepartmentTimeRequirement # Disabled until newgens get hours in
+  #   department: SpeyerDemokratischeRepubliik
+  #   time: 72000 # 20 hours
+  # - !type:RoleTimeRequirement
+  #   role: JobSDRGefreiter
+  #   time: 10800 # 3 hrs
+  - !type:OverallPlaytimeRequirement
+    time: 144000 # 40 hrs
+  startingGear: SDRPolitoffizierGear
+  alwaysUseSpawner: true
+# hideConsoleVisibility: true
+  icon: "JobIconSDRPolitoffizier"
+  supervisors: job-supervisors-sdr-highcomm
+  assignedCompany: SDR
+  canBeAntag: false
+  weight: 40
+  displayWeight: 40
+  guides:
+  - SDR_Entry
+  special:
+  - !type:AddImplantSpecial
+    implants: [ SdrTrackingImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: MailDisabled
+    - type: SpecialSectorStationRecord
+      recordGeneration: FalseRecord
+    - type: NpcFactionMember
+      factions:
+      - SDR
+    - type: RadioOnCryosleep
+      radioChannel: Sdr
+  - !type:AddLanguageSpecial
+    languagesSpoken:
+    - SpeyerCreoleBasic
+    languagesUnderstood:
+    - SpeyerCreoleBasic
+  accessGroups:
+  - GeneralAccess
+  - SDRAA
+
+- type: startingGear
+  id: SDRPolitoffizierGear
+  equipment:
+    pocket1: WeaponRevolverMatebaAP
+    pocket2: SpeedLoader357_magnumAP
+  storage:
+    back:
+    - RadioHandheldNF
+    - RubberStampSDRTaccomm
+    - BookSDRLaw
+    - BookTheCommonCauseFirstEdition
+    - SDRHandheldOverwatchConsole
+    - WarDeclaratorSdr

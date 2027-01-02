@@ -1,100 +1,100 @@
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPShipyard
-  suffix: USSP Shipyard
+  id: DefaultStationBeaconSDRShipyard
+  suffix: SDR Shipyard
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-shipyard
+    defaultText: station-beacon-sdr-shipyard
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPDockAlpha
-  suffix: USSP Docks
+  id: DefaultStationBeaconSDRDockAlpha
+  suffix: SDR Docks
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-dock-alpha
+    defaultText: station-beacon-sdr-dock-alpha
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPDockBeta
-  suffix: USSP Docks
+  id: DefaultStationBeaconSDRDockBeta
+  suffix: SDR Docks
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-dock-beta
+    defaultText: station-beacon-sdr-dock-beta
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPControl
-  suffix: USSP Control Room
+  id: DefaultStationBeaconSDRControl
+  suffix: SDR Control Room
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-control
+    defaultText: station-beacon-sdr-control
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPReception
-  suffix: USSP Reception
+  id: DefaultStationBeaconSDRReception
+  suffix: SDR Reception
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-reception
+    defaultText: station-beacon-sdr-reception
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPDorms
-  suffix: USSP Dorms
+  id: DefaultStationBeaconSDRDorms
+  suffix: SDR Dorms
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-dorms
+    defaultText: station-beacon-sdr-dorms
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPCommissar
-  suffix: USSP Commissar
+  id: DefaultStationBeaconSDRPolitoffizier
+  suffix: SDR Politoffizier
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-commissar
+    defaultText: station-beacon-sdr-politoffiziere
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPArmory
-  suffix: USSP Armory
+  id: DefaultStationBeaconSDRArmory
+  suffix: SDR Armory
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-armory
+    defaultText: station-beacon-sdr-armory
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPCargo
-  suffix: USSP Cargo
+  id: DefaultStationBeaconSDRCargo
+  suffix: SDR Cargo
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-cargo
+    defaultText: station-beacon-sdr-cargo
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPBrig
-  suffix: USSP Brig
+  id: DefaultStationBeaconSDRBrig
+  suffix: SDR Brig
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-brig
+    defaultText: station-beacon-sdr-brig
     color: "#b40044"
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconUSSPServers
-  suffix: USSP Servers
+  id: DefaultStationBeaconSDRServers
+  suffix: SDR Servers
   components:
   - type: NavMapBeacon
-    defaultText: station-beacon-ussp-servers
+    defaultText: station-beacon-sdr-servers
     color: "#b40044"
 
 # Used in Colossus Central

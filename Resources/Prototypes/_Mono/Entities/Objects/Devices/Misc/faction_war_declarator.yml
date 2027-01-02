@@ -31,3 +31,16 @@
   - type: FactionWarDeclarator
     faction: PDV
     warDeclarationMessage: war-declaration-pdv
+  - type: ExtendDescription
+    descriptionList: 
+    - description: The PDV can only declare hostilities during the Insurgency gamemode. However, total war will also only reveal Nuravar's IFF during Insurgency.
+      color: "#4f94ad"
+
+- type: entity
+  parent: BaseFactionWarDeclarator
+  id: WarDeclaratorSdr
+  name: SDR war declarator
+  components:
+  - type: FactionWarDeclarator
+    faction: SDR
+    warDeclarationMessage: war-declaration-sdr

@@ -37,8 +37,8 @@
   parent: BaseTranslatorRecipe
 
 - type: latheRecipe
-  id: NovaCygniClassicalTranslator
-  result: NovaCygniClassicalTranslator
+  id: SpeyerCreoleClassicalTranslator
+  result: SpeyerCreoleClassicalTranslator
   parent: BaseTranslatorRecipe
 
 - type: latheRecipe
@@ -58,8 +58,8 @@
   parent: BaseTranslatorImplanterRecipe
 
 - type: latheRecipe
-  id: NovaCygniTranslatorImplanter
-  result: NovaCygniTranslatorImplanter
+  id: SpeyerCreoleTranslatorImplanter
+  result: SpeyerCreoleTranslatorImplanter
   parent: BaseTranslatorImplanterRecipe
 
 - type: latheRecipe
@@ -78,8 +78,8 @@
   parent: BaseTranslatorImplanterRecipe
 
 - type: latheRecipe
-  id: NovaCygniClassicalTranslatorImplanter
-  result: NovaCygniClassicalTranslatorImplanter
+  id: SpeyerCreoleClassicalTranslatorImplanter
+  result: SpeyerCreoleClassicalTranslatorImplanter
   parent: BaseTranslatorImplanterRecipe
 
 - type: latheRecipe

@@ -7799,21 +7799,21 @@ entities:
     - type: Transform
       pos: -4.5,2.5
       parent: 2
-- proto: SpawnPointUSSPCommissar
+- proto: SpawnPointSDRPolitoffizier
   entities:
   - uid: 1178
     components:
     - type: Transform
       pos: -3.5,2.5
       parent: 2
-- proto: SpawnPointUSSPRifleman
+- proto: SpawnPointSDRSoldat
   entities:
   - uid: 1179
     components:
     - type: Transform
       pos: -3.5,2.5
       parent: 2
-- proto: SpawnPointUSSPSergeant
+- proto: SpawnPointSDRGefreiter
   entities:
   - uid: 1180
     components:

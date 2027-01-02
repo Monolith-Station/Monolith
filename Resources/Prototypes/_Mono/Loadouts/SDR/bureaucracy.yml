@@ -1,0 +1,17 @@
+- type: loadout
+  id: SDRCommonCause
+  storage:
+    back:
+    - BookTheCommonCause
+
+- type: loadout
+  id: SDRCommonCauseFirstEdition
+  storage:
+    back:
+    - BookTheCommonCauseFirstEdition
+
+- type: loadout
+  id: SDRFolder
+  storage:
+    back:
+    - BoxFolderRed

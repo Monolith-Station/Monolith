@@ -30,7 +30,7 @@
         emitter: WeaponPistolCHIMP
         minSeparation: 5
   civilianYards: [Shipyard, Expedition, Medical, Scrap]
-  militaryYards: [Security, BlackMarket, Ussp, Viper, Syndicate, Mieyo, Sr]
+  militaryYards: [Security, BlackMarket, Sdr, Viper, Syndicate, Mieyo, Sr]
   militaryClasses: [Mercenary, Fighter, Corvette, Pursuit, Patrol, Brawler, MissileCarrier]
   capitalClasses: [Capital, Destroyer, Cruiser]
   rareFactionLootChance: 0.05
@@ -105,15 +105,15 @@
       - WeaponRifleVympel
       - WeaponShotgunSultanPulsar
       - WeaponVT7
-    Ussp:
+    Sdr:
       common:
-      - ClothingHeadHelmetCombatUSSP
-      - ClothingHeadHelmetHeavyUSSP
+      - ClothingHeadHelmetCombatSDR
+      - ClothingHeadHelmetHeavySDR
       - ClothingHeadHatUshanka
-      - ClothingOuterCoatUSSP
-      - ClothingUniformUSSP
-      - ClothingBackpackDuffelUSSP
-      - ClothingBackpackSatchelUSSP
+      - ClothingOuterCoatSDR
+      - ClothingUniformSDR
+      - ClothingBackpackDuffelSDR
+      - ClothingBackpackSatchelSDR
       - ClothingBeltMilitaryWebbingMed
       - ClothingBeltWebbingsBigRangerGreen
       - ClothingEyesBallisticGogglesGreen
@@ -130,10 +130,10 @@
       - WeaponSniperMosin
       - WeaponRifleSVS
       rare:
-      - ClothingOuterHardsuitUsspL10
-      - ClothingOuterHardsuitUsspL27
-      - ClothingOuterHardsuitUsspM10
-      - ClothingModsuitUSSPZastavnikPowerCell
+      - ClothingOuterHardsuitSdrL10
+      - ClothingOuterHardsuitSdrL27
+      - ClothingOuterHardsuitSdrM10
+      - ClothingModsuitSDRZastavnikPowerCell
       - SeismicCharge
       - WeaponRifleAK502
       - WeaponRifleAK410

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "DMI to RSI conversion from tgstation/TerraGov-Marine-Corps contributors: https://github.com/tgstation/TerraGov-Marine-Corps/blob/HEAD/icons/mob/clothing/headwear/marine_hats.dmi [\"beret\" (#14)]; https://github.com/tgstation/TerraGov-Marine-Corps/blob/HEAD/icons/obj/clothing/headwear/marine_hats.dmi [\"beret\" (#16)]. License: https://creativecommons.org/licenses/by-sa/3.0/",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "icon"
+    }
+  ]
+}

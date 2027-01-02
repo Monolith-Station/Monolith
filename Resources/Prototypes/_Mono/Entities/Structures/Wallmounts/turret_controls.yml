@@ -151,46 +151,46 @@
 
 - type: entity
   parent: WeaponEnergyTurretStationControlPanel
-  id: WeaponEnergyTurretUSSPControlPanel
-  name: USSP sentry turret control panel
-  suffix: USSP Secure access
+  id: WeaponEnergyTurretSDRControlPanel
+  name: SDR sentry turret control panel
+  suffix: SDR Secure access
   description: A wall-mounted interface that allows a local artifical intelligence to adjust the operational parameters of linked sentry turrets.
   components:
   - type: AccessReader
-    access: [["USSPHigh"]]
+    access: [["SDRHigh"]]
   - type: TurretTargetSettings
     exemptAccessLevels:
-    - USSPCommand
-    - USSPHigh
-    - USSP
+    - SDRCommand
+    - SDRHigh
+    - SDR
   - type: DeviceNetwork
-    receiveFrequencyId: TurretAIUSSP
-    transmitFrequencyId: TurretControlAIUSSP
+    receiveFrequencyId: TurretAISDR
+    transmitFrequencyId: TurretControlAISDR
 
 - type: entity
   parent: BallisticTurretHeavyAIBase
-  id: BallisticTurretHeavyAIUSSP
-  name: USSP heavy remote sentry turret
-  suffix: USSP
+  id: BallisticTurretHeavyAISDR
+  name: SDR heavy remote sentry turret
+  suffix: SDR
   components:
   - type: AccessReader
-    access: [["USSPHigh"]]
+    access: [["SDRHigh"]]
   - type: TurretTargetSettings
     exemptAccessLevels:
-    - USSPCommand
-    - USSPHigh
-    - USSP
+    - SDRCommand
+    - SDRHigh
+    - SDR
   - type: DeviceNetwork
-    receiveFrequencyId: TurretControlAIUSSP
-    transmitFrequencyId: TurretAIUSSP
+    receiveFrequencyId: TurretControlAISDR
+    transmitFrequencyId: TurretAISDR
 
 - type: deviceFrequency
-  id: TurretControlAIUSSP
+  id: TurretControlAISDR
   name: device-frequency-prototype-name-turret-control
   frequency: 1685
 
 - type: deviceFrequency
-  id: TurretAIUSSP
+  id: TurretAISDR
   name: device-frequency-prototype-name-turret
   frequency: 1686
 
@@ -198,16 +198,16 @@
   parent: WeaponEnergyTurretStationControlPanel
   id: WeaponEnergyTurretFreeportControlPanel
   name: freeport sentry turret control panel
-  suffix: USSP Commissar access
+  suffix: SDR Politoffizier access
   description: A wall-mounted interface that allows a local artifical intelligence to adjust the operational parameters of linked sentry turrets.
   components:
   - type: AccessReader
-    access: [["USSPHigh"]]
+    access: [["SDRHigh"]]
   - type: TurretTargetSettings
     exemptAccessLevels:
-    - USSPCommand
-    - USSPHigh
-    - USSP
+    - SDRCommand
+    - SDRHigh
+    - SDR
     - ViperCommand
     - Viper
     - Mercenary
@@ -223,12 +223,12 @@
   suffix: FREEPORT
   components:
   - type: AccessReader
-    access: [["USSPHigh"]]
+    access: [["SDRHigh"]]
   - type: TurretTargetSettings
     exemptAccessLevels:
-    - USSPCommand
-    - USSPHigh
-    - USSP
+    - SDRCommand
+    - SDRHigh
+    - SDR
     - ViperCommand
     - Viper
     - Mercenary

@@ -1,10 +1,13 @@
-# MARK: USSP
-job-name-ussp-commissar = USSP Commissar
-job-name-ussp-sergeant = USSP Serzhant
-job-name-ussp-rifleman = USSP Rifleman
-job-supervisors-ussp-highcomm = the Nova Cygni command.
-job-supervisors-ussp-commissars = the Commissar
-job-supervisors-ussp-sergeant = the Serzhants
+# MARK: SDR
+job-name-sdr-politoffiziere = SDR Politoffizier
+job-name-sdr-erster-offizier = SDR Erster Offizier
+job-name-sdr-gefreiter = SDR Gefreiter
+job-name-sdr-soldat = SDR Soldat
+job-name-sdr-sanitater = SDR Sanitater
+job-supervisors-sdr-highcomm = the Speyer Autarchy High Command
+job-supervisors-sdr-politoffiziere = the Politoffizier
+job-supervisors-sdr-erster-offizier = the Erster Offizier
+job-supervisors-sdr-gefreiter = the Gefreite
 
 # MARK: CAELESTINUS
 job-name-md-medic = CST Medic

@@ -1,53 +1,53 @@
-# USSP
+# SDR
 
 - type: entity
-  id: SuitStorageUssp
+  id: SuitStorageSdr
   parent: SuitStorageBase
-  suffix: USSP L-27
+  suffix: SDR L-27
   components:
   - type: StorageFill
     contents:
         - id: OxygenTankFilled
         - id: NitrogenTankFilled
-        - id: ClothingOuterHardsuitUsspL27
+        - id: ClothingOuterHardsuitSdrL27
         - id: ClothingMaskGasSecurity
         - id: JetpackVoidFilled
         - id: ClothingShoesBootsMagSecurity
   - type: AccessReader
-    access: [["USSP"]]
+    access: [["SDR"]]
 
 - type: entity
-  id: SuitStorageUsspL10
+  id: SuitStorageSdrL10
   parent: SuitStorageBase
-  suffix: USSP L-10
+  suffix: SDR L-10
   components:
   - type: StorageFill
     contents:
         - id: OxygenTankFilled
         - id: NitrogenTankFilled
-        - id: ClothingOuterHardsuitUsspL10
+        - id: ClothingOuterHardsuitSdrL10
         - id: ClothingMaskGasSecurity
         - id: JetpackMiniFilled
         - id: ClothingShoesBootsMagSecurity
-  - type: AccessReader #USSP Access currently unused
-    access: [["USSP"]]
+  - type: AccessReader #SDR Access currently unused
+    access: [["SDR"]]
 
 - type: entity
-  id: SuitStorageCommissar
+  id: SuitStoragePolitoffizier
   parent: SuitStorageBase
-  suffix: USSP Commissar Suits
+  suffix: SDR Politoffizier Suits
   components:
   - type: StorageFill
     contents:
         - id: OxygenTankFilled
         - id: NitrogenTankFilled
         - id: ClothingOuterHardsuitOfficerCombat
-        - id: ClothingOuterHardsuitUsspL30
+        - id: ClothingOuterHardsuitSdrL30
         - id: ClothingMaskGasSecurity
         - id: JetpackVoidFilled
         - id: ClothingShoesBootsMagSecurity
   - type: AccessReader
-    access: [["USSPCommand"]]
+    access: [["SDRCommand"]]
 
 # TSFMC
 

@@ -1,0 +1,42 @@
+#Author: Hverabrao on Github and Discord.
+
+- type: vessel
+  id: Buran
+  parent: BaseVesselIFFDisabled
+  name: VEF Buran
+  description: SDR capital-sized frigate with tremendous broadside firepower and thick armor. Glory to political directorate.
+  limit: 2
+  price: 330809
+  purchasable: false # voucher only
+  category: Large
+  group: Sdr
+  access: SDR
+  shuttlePath: /SharedMaps/_Mono/Shuttles/SDR/buran.yml
+  guidebookPage: ShipyardNFROperation
+  class:
+  - Frigate
+  - Brawler
+  engine:
+  - NFR
+
+- type: gameMap
+  id: Buran
+  mapName: 'Buran'
+  mapPath: /SharedMaps/_Mono/Shuttles/SDR/buran.yml
+  minPlayers: 0
+  stations:
+    Buran:
+      stationProto: StandardFrontierVessel
+      gridComponents:
+      - type: VesselInfo
+        description: "Outdated, yet still reliable."
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Buran SDR{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+           SDRSoldat: [ 0, 0 ]
+

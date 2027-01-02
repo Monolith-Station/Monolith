@@ -159,20 +159,20 @@ public sealed class SectorPoiPersistenceTest
             EntityUid Part(EntityUid owner, string slot) => containers.GetContainer(owner, slot).ContainedEntities.Single();
 
             Place(pair, map, "AirlockGlass", 0);
-            Place(pair, map, "AirlockHeavyUSSPLocked", 1);
+            Place(pair, map, "AirlockHeavySDRLocked", 1);
             var custom = Place(pair, map, "Windoor", 2);
             entities.DeleteEntity(Part(custom, "board"));
             Assert.That(entities.TrySpawnInContainer("DoorElectronicsExternal", custom, "board", out _), Is.True);
             var board = Part(custom, "board");
             var reader = entities.GetComponent<AccessReaderComponent>(board);
-            readers.SetAccesses(board, reader, ["USSP"]);
+            readers.SetAccesses(board, reader, ["SDR"]);
             reader.LoggingDisabled = true;
 
             var empty = Place(pair, map, "Airlock", 3);
             entities.DeleteEntity(Part(empty, "board"));
             var locker = Place(pair, map, "SuitStorageCE", 4);
             Assert.That(containers.GetContainer(locker, "entity_storage").Count, Is.Positive);
-            var cleared = Part(Place(pair, map, "AirlockHeavyUSSPLocked", 5), "board");
+            var cleared = Part(Place(pair, map, "AirlockHeavySDRLocked", 5), "board");
             readers.SetAccesses(cleared, entities.GetComponent<AccessReaderComponent>(cleared), []);
             var intercom = Place(pair, map, "IntercomCommon", 6);
             Assert.That(containers.GetContainer(intercom, "key_slots").Count, Is.Positive);
@@ -205,7 +205,7 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(doors.HasAccess(windoor, user), Is.False);
             Assert.That(doors.HasAccess(Restored(5), user), Is.True);
             entities.AddComponent<AccessComponent>(user);
-            Assert.That(server.System<SharedAccessSystem>().TrySetTags(user, ["USSP"]), Is.True);
+            Assert.That(server.System<SharedAccessSystem>().TrySetTags(user, ["SDR"]), Is.True);
             Assert.That(doors.HasAccess(locked, user), Is.True);
             Assert.That(doors.HasAccess(windoor, user), Is.True);
 

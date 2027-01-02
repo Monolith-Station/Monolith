@@ -11,7 +11,7 @@
   name: 'PDV Mothership Nuravar'
   minimumDistance: 23000
   maximumDistance: 28000
-  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoRogueUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraPdv ]
+  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoRogueSDR, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraPdv ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/Supercapitals/nuravar.yml
   addComponents:
@@ -57,6 +57,9 @@
         removeFlags:
         - Hide
         applyOnTotalWar: false
+        totalWarPresets:
+        - MonoRogueTSF
+        - MonoRogueSDR
       - type: ApplyIFFFlagsOnTotalWar # portstrike makes it unable to hide
         addFlags:
         - None
@@ -65,6 +68,9 @@
         - HideLabelAlways
         reverseAddFlags:
         - HideLabelAlways
+        requiredPresets:
+        - MonoRogueTSF
+        - MonoRogueSDR
       - type: ShipRadarCrossSectionReducedGrid
       - type: ShipRadarEmissionReductionGrid
       - type: MaximumDetectionRange

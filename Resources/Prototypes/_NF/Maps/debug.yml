@@ -112,9 +112,9 @@
             TsfBorg: [ -1, -1 ]
             PdvBorg: [ -1, -1 ]
             # Prisoner: [ -1, -1] # Mono
-            USSPCommissar: [ -1, -1]
-            USSPSergeant: [ -1, -1]
-            USSPRifleman: [ -1, -1]
+            SDRPolitoffizier: [ -1, -1]
+            SDRGefreiter: [ -1, -1]
+            SDRSoldat: [ -1, -1]
             TsfEngineer: [ -1, -1 ]
             VGInfanteer: [ -1, -1 ]
             VGLieutenant: [ -1, -1 ]
@@ -133,18 +133,18 @@
           # for testing just add everything in here yo
         - type: StationCargoBountyDatabase
           availableBounties:
-          - USSPBountyArtifact
-          - USSPBountyBread
-          - USSPBountySoup
-          - USSPBountyPizza
-          - USSPBountyVodka
-          - USSPBountyCivilianMech
-          - USSPBountyPotato
-          - USSPBountyBiomass
-          - USSPBountyMilitaryMech
-          - USSPKevlarVest
-          - USSPVT7
-          - USSPBountyLaserGun
+          - SDRBountyArtifact
+          - SDRBountyBread
+          - SDRBountySoup
+          - SDRBountyPizza
+          - SDRBountyVodka
+          - SDRBountyCivilianMech
+          - SDRBountyPotato
+          - SDRBountyBiomass
+          - SDRBountyMilitaryMech
+          - SDRKevlarVest
+          - SDRVT7
+          - SDRBountyLaserGun
           - MMCBountyT2IndustrialParts
           - MMCBountyT4ArmorPlates
           - MMCBountyT3Processors

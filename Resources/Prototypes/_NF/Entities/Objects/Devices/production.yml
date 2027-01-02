@@ -111,12 +111,12 @@
     prototype: ThrusterNfsd
 
 - type: entity
-  id: ThrusterUSSPMachineCircuitboard
+  id: ThrusterSDRMachineCircuitboard
   parent: ThrusterMachineCircuitboard
-  name: USSP thruster machine board
+  name: SDR thruster machine board
   components:
   - type: MachineBoard
-    prototype: ThrusterUSSP
+    prototype: ThrusterSDR
 
 - type: entity
   id: ThrusterRogueMachineCircuitboard

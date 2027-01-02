@@ -1,0 +1,9 @@
+- type: loadout
+  id: SDRHeadset
+  equipment:
+    ears: ClothingHeadsetSDR
+
+- type: loadout
+  id: SDRHeadsetCommand
+  equipment:
+    ears: ClothingHeadsetSDRCommand

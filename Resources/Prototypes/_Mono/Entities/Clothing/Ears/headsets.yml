@@ -95,12 +95,12 @@
   - type: Clothing
     sprite: _Mono/Clothing/Ears/Headsets/tsf.rsi
 
-#USSP
+#SDR
 - type: entity
   parent: ClothingHeadsetAlt
-  id: ClothingHeadsetUSSPCommand
-  name: USSP command headset
-  description: A modular headset issued exclusively to high ranking USSP personnel. This headset will accept standard encryption keys and comes prefitted with a key for USSP Tactical Communications. Switching to the Strategic channel produces only static.
+  id: ClothingHeadsetSDRCommand
+  name: SDR command headset
+  description: A modular headset issued exclusively to high ranking SDR personnel. This headset will accept standard encryption keys and comes prefitted with a key for SDR Tactical and Strategic Communications.
   components:
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
@@ -110,14 +110,15 @@
     containers:
       key_slots:
       - EncryptionKeyStationFactionAllCivilian
-      - EncryptionKeyUssp
+      - EncryptionKeySdr
+      - EncryptionKeySdrCommand
       - EncryptionKeyFreeport
 
 - type: entity
   parent: ClothingHeadsetAlt
-  id: ClothingHeadsetUSSP
-  name: USSP headset
-  description: The standard-issue headset of the USSP Armed Forces for decades. This headset will accept standard encryption keys and comes prefitted with a key for USSP Tactical Communications.
+  id: ClothingHeadsetSDR
+  name: SDR headset
+  description: The standard-issue headset of the SDR Armed Forces for decades. This headset will accept standard encryption keys and comes prefitted with a key for SDR Tactical Communications.
   components:
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
@@ -127,7 +128,7 @@
     containers:
       key_slots:
       - EncryptionKeyStationFactionAllCivilian
-      - EncryptionKeyUssp
+      - EncryptionKeySdr
       - EncryptionKeyFreeport
 
 #PDV

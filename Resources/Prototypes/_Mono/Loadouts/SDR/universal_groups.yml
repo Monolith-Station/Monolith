@@ -1,0 +1,220 @@
+- type: loadoutGroup
+  id: SDRBackpack
+  name: loadout-group-contractor-backpack
+  minLimit: 1
+  loadouts:
+  - SDRBackpack
+  - SDRDuffel
+  - SDRSatchel
+  fallbacks:
+  - SDRBackpack
+
+- type: loadoutGroup
+  id: SDRBelt
+  name: loadout-group-contractor-belt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SDRCombatWebbing
+  - SDRCombatWebbingLarge
+  - SDRCombatWebbingMedical
+  - MercenaryClothingBeltWebbingsNormalBlack
+  - MercenaryClothingBeltWebbingsBigBlack
+  - MercenaryClothingBeltWebbingsNormalRangerGreen
+  - MercenaryClothingBeltWebbingsBigRangerGreen
+  - MercenaryClothingBeltWebbingsNormalTan
+  - MercenaryClothingBeltWebbingsBigTan
+  fallbacks:
+  - SDRCombatWebbing
+
+- type: loadoutGroup
+  id: SDRBeltOfficer
+  name: loadout-group-contractor-belt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge
+  - MercenaryClothingBeltSecurityEmpty
+  subgroups:
+  - SDRBelt
+
+- type: loadoutGroup
+  id: SDROuterClothingOfficer
+  name: loadout-group-contractor-outerclothing
+  loadouts:
+  - SDRClothingCoat
+  - SDRClothingL10A
+  subgroups:
+# - TsfmcOuterClothing # I'm keeping this commented out as a mark of shame for whoever did this. "oh i'm sure there's no issues with maintainability here"
+  - SDROuterClothing
+
+- type: loadoutGroup
+  id: SDROuterClothing
+  name: loadout-group-contractor-outerclothing
+  loadouts:
+  - SDRClothingL27
+  - SDRClothingL10
+  - ContractorClothingOuterMilBomber
+  - ContractorClothingOuterMilBomberCorpsman
+  - ContractorClothingOuterMilFormal
+  - ContractorClothingOuterMilLongcoat
+  - TsfmcClothingOuterArmorBPVestLight
+  - TsfmcClothingOuterArmorBPVestMedium
+#  subgroups:
+#  - TsfmcOuterClothing # I'm keeping this commented out as a mark of shame for whoever did this. "oh i'm sure there's no issues with maintainability here"
+
+- type: loadoutGroup
+  id: SDRJumpsuit
+  name: loadout-group-contractor-jumpsuit
+  minLimit: 1
+  loadouts:
+  - SDRClothingJumpsuit
+  - SDRClothingJumpsuitCombat
+  - SDRClothingJumpsuitField
+  - SDRClothingJumpsuitShirt
+  fallbacks:
+  - SDRClothingJumpsuit
+
+- type: loadoutGroup
+  id: SDRJumpsuitOfficer
+  name: loadout-group-contractor-jumpsuit
+  minLimit: 1
+  loadouts:
+  - SDRClothingServiceDress
+  - SDRClothingJumpsuit
+  - SDRClothingJumpsuitCombat
+  - SDRClothingJumpsuitField
+  - SDRClothingJumpsuitShirt
+  fallbacks:
+  - SDRClothingJumpsuit
+
+- type: loadoutGroup
+  id: SDRJumpsuitOfficerHigh
+  name: loadout-group-contractor-jumpsuit
+  minLimit: 1
+  loadouts:
+  - SDRClothingJumpsuitOfficer
+  - SDRClothingServiceDress
+  - SDRClothingJumpsuit
+  - SDRClothingJumpsuitCombat
+  - SDRClothingJumpsuitField
+  - SDRClothingJumpsuitShirt
+  fallbacks:
+  - SDRClothingJumpsuitOfficer
+
+- type: loadoutGroup
+  id: SDRGlasses
+  name: loadout-group-contractor-glasses
+  minLimit: 1
+  loadouts:
+  - SDRMedHud
+  - MercenaryClothingEyesBallisticGogglesGreen
+  - MercenaryClothingEyesBallisticGogglesRed
+  - MercenaryClothingEyesGlassesSunglasses
+
+- type: loadoutGroup
+  id: SDRHead
+  name: loadout-group-contractor-head
+  loadouts:
+  - SDRHelmet
+  - SDRHeavyHelmet
+  - SDRBeret
+  - ContractorClothingHeadHatUshanka
+
+- type: loadoutGroup
+  id: SDREars
+  name: loadout-group-contractor-ears
+  hidden: true # No point in showing this, it gets auto-selected.
+  minLimit: 1
+  loadouts:
+  - SDRHeadset
+  fallbacks:
+  - SDRHeadset
+
+- type: loadoutGroup
+  id: SDREarsCommand
+  name: loadout-group-contractor-ears
+  hidden: true # No point in showing this, it gets auto-selected.
+  minLimit: 1
+  loadouts:
+  - SDRHeadsetCommand
+  fallbacks:
+  - SDRHeadsetCommand
+
+- type: loadoutGroup
+  id: SDRHeadPolitoffizier
+  name: loadout-group-contractor-head
+  loadouts:
+  - SDRPolitoffizierCap
+  - ContractorClothingHeadHatUshanka
+
+- type: loadoutGroup
+  id: SDRHeadOfficer
+  name: loadout-group-contractor-head
+  loadouts:
+  - SDROfficerCap
+  subgroups:
+  - SDRHead
+
+- type: loadoutGroup
+  id: SDRGloves
+  name: loadout-group-contractor-gloves
+  loadouts:
+  - MercenaryClothingHandsGlovesTacticalCombatBlack
+  - MercenaryClothingHandsGlovesTacticalCombatRangerGreen
+  - MercenaryClothingHandsGlovesTacticalCombatTan
+
+- type: loadoutGroup
+  id: SDRPolitoffizierGloves
+  name: loadout-group-contractor-gloves
+  hidden: true # No point in showing this, it gets auto-selected.
+  loadouts:
+  - MercenaryClothingHandsGlovesTacticalCombatWhite
+  fallbacks:
+  - MercenaryClothingHandsGlovesTacticalCombatWhite
+
+- type: loadoutGroup
+  id: SDRBalaclava
+  name: loadout-group-contractor-balaclava
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - MercenaryClothingBalaclavaSkiMaskBlack
+  - MercenaryClothingBalaclavaSkiMaskRangerGreen
+  - MercenaryClothingBalaclavaSkiMaskTan
+
+- type: loadoutGroup
+  id: SDRMisc
+  name: loadout-group-contractor-misc
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ContractorCDDogtags
+  - ContractorClothingNeckStethoscope
+  - ContractorClothingNeckIFFRed
+
+- type: loadoutGroup
+  id: SDRNeck
+  name: loadout-group-contractor-neck
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ContractorClothingNeckOvercoat
+  - ContractorClothingNeckHeavyOvercoat
+  - ContractorClothingNeckPonchoBlack
+  - ContractorClothingNeckPonchoArctic
+  - ContractorClothingNeckPonchoSmallBlack
+  - ContractorClothingNeckPonchoSmallWhite
+
+- type: loadoutGroup
+  id: SDRBureaucracy
+  name: loadout-group-contractor-bureaucracy
+  minLimit: 1
+  maxLimit: 3
+  loadouts:
+  - SDRCommonCause
+  - ContractorHandLabeler
+  - SDRFolder
+  fallbacks:
+  - SDRCommonCause

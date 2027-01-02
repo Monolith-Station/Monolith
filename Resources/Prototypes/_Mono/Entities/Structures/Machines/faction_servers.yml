@@ -119,21 +119,38 @@
     - NavalWeaponry
 
 - type: entity
-  id: ResearchAndDevelopmentServerUssp
+  id: ResearchAndDevelopmentServerSdr
   parent: BaseRdServerFaction
-  name: USSP R&D server
-  description: Contains the collective knowledge of the USSP in this sector.
+  name: SDR R&D server
+  description: Contains the collective knowledge of the SDR in this sector.
   components:
   - type: Sprite
     sprite: _Mono/Structures/Machines/server.rsi
     layers:
     - state: server
-    - state: variant-ussp
+    - state: variant-sdr
     - state: server_o
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: TechnologyDatabase
     supportedDisciplines:
-    - Ussp
+    - Sdr
+    - ViperGroup
+    - FactionUniversal
+    - Industrial
+    - Arsenal
+    - Experimental
+    - CivilianServices
+    - MechaEngineering
+    - NavalWeaponry
+
+- type: entity
+  id: ResearchAndDevelopmentServerViper
+  parent: ResearchAndDevelopmentServerSdr
+  name: VG R&D server
+  description: Contains the collective knowledge of the Viper Group in this sector.
+  components:
+  - type: TechnologyDatabase
+    supportedDisciplines:
     - ViperGroup
     - FactionUniversal
     - Industrial
@@ -211,7 +228,7 @@
     - RogueGear
     - RogueEquipment
     - RogueShipyard
-    - Ussp
+    - Sdr
     - ViperGroup
     - Mieyo
     - FactionUniversal

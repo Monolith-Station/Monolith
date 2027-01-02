@@ -1,10 +1,10 @@
 - type: entity
-  id: RadioImplanterUssp
-  suffix: radio Ussp
+  id: RadioImplanterSdr
+  suffix: radio Sdr
   parent:  BaseImplantOnlyImplanter
   components:
   - type: Implanter
-    implant: UsspTrackingImplant
+    implant: SdrTrackingImplant
 
 - type: entity
   id: UndergroundCodespeakTranslatorImplanter

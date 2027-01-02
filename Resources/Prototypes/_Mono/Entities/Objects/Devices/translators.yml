@@ -16,18 +16,18 @@
     - Gary
 
 - type: entity
-  id: NovaCygniTranslator
+  id: SpeyerCreoleTranslator
   parent: [ TranslatorPoweredBase ]
-  name: Nova Cygni translator
-  description: Translates speech between Nova Cygni and Andromeda Standard. You probably already know the word for comrade.
+  name: Speyer Creole translator
+  description: Translates speech between Speyer Creole and Andromeda Standard. You probably already know the word for comrade.
   components:
   - type: HandheldTranslator
     spoken:
     - TauCetiBasic
-    - NovaCygniBasic
+    - SpeyerCreoleBasic
     understood:
     - TauCetiBasic
-    - NovaCygniBasic
+    - SpeyerCreoleBasic
     requires:
     - TauCetiBasic
-    - NovaCygniBasic
+    - SpeyerCreoleBasic

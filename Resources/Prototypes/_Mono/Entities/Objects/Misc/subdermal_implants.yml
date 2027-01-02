@@ -1,8 +1,8 @@
 - type: entity
   parent: BaseSubdermalImplant
-  id: UsspTrackingImplant
-  name: ussp tracking implant
-  description: This implant has a tracking device monitor for the GLORIOUS UNION OF SOVIET SOCIALIST PLANETS radio channel.
+  id: SdrTrackingImplant
+  name: sdr tracking implant
+  description: This implant has a tracking device monitor for the GLORIOUS SPEYER DEMOKRATISCHE REPUBLIIK radio channel.
   categories: [ HideSpawnMenu ]
   components:
     - type: SubdermalImplant
@@ -11,7 +11,7 @@
       - Critical
       - Dead
     - type: Rattle
-      radioChannel: "Ussp"
+      radioChannel: "Sdr"
 
 - type: entity
   parent: BaseSubdermalImplant

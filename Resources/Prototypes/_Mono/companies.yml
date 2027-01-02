@@ -105,12 +105,13 @@
   image: /Textures/_Mono/Companies/MACo.png
 
 - type: company
-  id: USSP
-  name: USSP
-  color: "#B01340"
-  disabled: true # USSP are now USSP-pilled.
-  description: ussp-description
-  image: /Textures/_Mono/Companies/USSP.png
+  id: SDR
+  name: Speyer Demokratische Republiik
+  color: "#515a45"
+  disabled: true
+  description: sdr-description
+  retainAllCurrencies: true
+  image: /Textures/_Mono/Companies/SDR.png
 
 - type: company
   id: MMC

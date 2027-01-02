@@ -1,10 +1,10 @@
 - type: entity
-  id: LockableButtonUSSP
-  suffix: USSP
+  id: LockableButtonSDR
+  suffix: SDR
   parent: LockableButton
   components:
   - type: AccessReader
-    access: [["USSP"]]
+    access: [["SDR"]]
 
 - type: entity
   id: LockableButtonViper

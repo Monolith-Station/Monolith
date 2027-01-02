@@ -2,15 +2,21 @@ frontier-lobby-tsfmc-secondary-subtext = A backup operating center for the TSFMC
 frontier-lobby-tsfmc-secondary-description = The TFSMC Secondary Outpost is a alternate backup outpost, incase the main TSFMC Flagship is rendered inoperable. It contains a basic shipyard, and not much else.
 
 frontier-lobby-camelot-subtext = A rickety old station cobbled together by many groups.
-frontier-lobby-camelot-description = Freeport Camelot serves as a point of unity, with parties largely neutral to the overall conflict surrounding the Colossus calling it their home.
-   It is called home by the [bold]Viper Group[/bold] and the last surviving remnants of the [bold]USSP[/bold].
+frontier-lobby-camelot-description = Freeport Camelot is the shared home of multiple groups.
+   It is called home by the [bold]Viper Group[/bold] and the [bold]Speyer Demokratische Republiik expeditionary fleet[/bold].
+
+   - [bold]Freeport Camelot runs on a [color=red]nuclear reactor which must be set up manually[/color] before it becomes operational.[/bold]
+   - [bold]Additionally, the station's maintenance and abandoned areas contain several [color=red]shotgun traps and hostile fauna[/color].[/bold]
+   For these reasons, it is not recommended for new players and those who choose to weather its difficulties are advised to pack a firearm to defend themselves with.
+frontier-lobby-camelot-description-no-sdr = Freeport Camelot is the shared home of multiple groups.
+   It is called home by the [bold]Viper Group[/bold].
 
    - [bold]Freeport Camelot runs on a [color=red]nuclear reactor which must be set up manually[/color] before it becomes operational.[/bold]
    - [bold]Additionally, the station's maintenance and abandoned areas contain several [color=red]shotgun traps and hostile fauna[/color].[/bold]
    For these reasons, it is not recommended for new players and those who choose to weather its difficulties are advised to pack a firearm to defend themselves with.
 
 frontier-lobby-zvezda-subtext = A crumbling old habitat "operated" by vagrants.
-frontier-lobby-zvezda-description = Originally built as a potential civilian habitat by the USSP before their destruction, Zvezda finds itself half-abandoned and decaying.
+frontier-lobby-zvezda-description = Originally built as a potential civilian habitat by the SDR before their destruction, Zvezda finds itself half-abandoned and decaying.
    However, as there is officially nobody left to operate it, it still attracts anarchists and other rebellious vagrants who don't feel comfortable living under a major power.
 
    - [bold]Zvezda Orbital Habitation runs on a [color=red]nuclear reactor which must be set up manually[/color] before it becomes operational.[/bold]

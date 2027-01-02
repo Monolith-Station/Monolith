@@ -7,6 +7,7 @@
   cost: 20000
   recipeUnlocks:
   - ClothingOuterHardsuitM86Tsf
+  - ClothingOuterArmorBPVestMilitaryTSF
   technologyPrerequisites:
   - UniversalMaterialResearchT1
   position: 2, -13

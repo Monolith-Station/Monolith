@@ -27,7 +27,7 @@
     - ValyrianStandardTranslator # Harpies
     - ChittinTranslator # Chitinids and arachnids
     # - GaryTranslator # Trait language ## LOUD INCORRECT BUZZER
-    # - NovaCygniTranslator # Trait language ## LOUD INCORRECT BUZZER
+    # - SpeyerCreoleTranslator # Trait language ## LOUD INCORRECT BUZZER
     - SiikMaasTranslator # No tajara here ## LOUD INCORRECT BUZZER
     #- MarishTranslator # No shadowkin here
     - NewKinPidginTranslator # Vox
@@ -35,7 +35,7 @@
     - HydraspeakTranslator
     - ScratchTranslator
     - SqueakishTranslator
-    - NovaCygniClassicalTranslator
+    - SpeyerCreoleClassicalTranslator
     - FelyaicTranslator
 
 - type: entity
@@ -66,7 +66,7 @@
     - ValyrianStandardTranslator
     - ChittinTranslator
     # - GaryTranslator # Trait language ## LOUD INCORRECT BUZZER
-    # - NovaCygniTranslator # Trait language ## LOUD INCORRECT BUZZER
+    # - SpeyerCreoleTranslator # Trait language ## LOUD INCORRECT BUZZER
     - SiikMaasTranslator # No tajara here ## LOUD INCORRECT BUZZER
     #- MarishTranslator # No shadowkin here
     - AdvancedGalaticCommonTranslatorImplanter
@@ -80,7 +80,7 @@
     - ValyrianStandardTranslatorImplanter
     - ChittinTranslatorImplanter
     # - GaryTranslatorImplanter # Trait language ## LOUD INCORRECT BUZZER
-    # - NovaCygniTranslatorImplanter # Trait language ## LOUD INCORRECT BUZZER
+    # - SpeyerCreoleTranslatorImplanter # Trait language ## LOUD INCORRECT BUZZER
     - SiikMaasTranslatorImplanter # No tajara here ## LOUD INCORRECT BUZZER
     #- MarishTranslatorImplanter # No shadowkin here
     - AnimalTranslator
@@ -92,10 +92,10 @@
     - HydraspeakTranslatorImplanter
     - ScratchTranslatorImplanter
     - SqueakishTranslatorImplanter
-    - NovaCygniClassicalTranslatorImplanter
+    - SpeyerCreoleClassicalTranslatorImplanter
     - FelyaicTranslatorImplanter
     - HydraspeakTranslator
     - ScratchTranslator
     - SqueakishTranslator
-    - NovaCygniClassicalTranslator
+    - SpeyerCreoleClassicalTranslator
     - FelyaicTranslator

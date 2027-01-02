@@ -70,7 +70,7 @@
     boardName: wires-board-name-airalarm
     layoutId: AirAlarm
   - type: AccessReader
-  # access: [["Atmospherics"], ["Captain"], ["USSPHigh"], ["USSPCommand"]] # Frontier: allowed ["Captain"] to access air alarms, Mono: added USSP access and then just removed it
+  # access: [["Atmospherics"], ["Captain"], ["SDRHigh"], ["SDRCommand"]] # Frontier: allowed ["Captain"] to access air alarms, Mono: added SDR access and then just removed it
   - type: ContainerFill
     containers:
       board: [ AirAlarmElectronics ]

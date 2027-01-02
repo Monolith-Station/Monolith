@@ -1,0 +1,27 @@
+- type: entity
+  id: ThrusterSDR
+  parent: ThrusterSecurity
+  suffix: SDR
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Shuttles/thrustersdr.rsi
+  - type: Machine
+    board: ThrusterSDRMachineCircuitboard
+
+- type: entity
+  id: DebugThrusterSDR
+  parent: DebugThrusterSecurity
+  suffix: DEBUG, SDR
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Shuttles/thrustersdr.rsi
+  - type: Machine
+    board: ThrusterSDRMachineCircuitboard
+
+- type: entity
+  id: ThrusterLargeSDR
+  parent: ThrusterLarge
+  suffix: SDR
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Shuttles/thrustersdr_large.rsi

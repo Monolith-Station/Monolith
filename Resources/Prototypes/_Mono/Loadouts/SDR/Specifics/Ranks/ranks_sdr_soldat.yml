@@ -1,0 +1,44 @@
+- type: loadout
+  id: SdrRankOR1
+  name: SDR OR-1 (Soldat)
+  components:
+  - type: ChatRank
+    rank: sdr-or1
+
+- type: loadout
+  id: SdrRankOR2
+  name: SDR OR-2 (Efreitor)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrEfr
+  components:
+  - type: ChatRank
+    rank: sdr-or2
+
+- type: loadoutEffectGroup
+  id: SdrEfr
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:DepartmentTimeRequirement
+      department: SpeyerDemokratischeRepubliik
+      time: 108000 # 30hr
+
+- type: loadout
+  id: SdrRankOR3TimeLock100HR
+  name: SDR OR-3 (Obergefreiter)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrMSzt100hr
+  components:
+  - type: ChatRank
+    rank: sdr-or3
+
+- type: loadoutEffectGroup
+  id: SdrMSzt100hr
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:DepartmentTimeRequirement
+      department: SpeyerDemokratischeRepubliik
+      time: 360000 # 100hr

@@ -383,8 +383,8 @@
     - Nfsd # Frontier
     - Syndicate # Mono
     - Freelance # Mono
-    - Ussp # Mono
-    # - UsspCommand # Mono
+    - Sdr # Mono
+    # - SdrCommand # Mono
     extraCount: 6
     lightBreakChancePerSecond: 0.0003
     doorToggleChancePerSecond: 0 # Mono

@@ -15,7 +15,7 @@
   - MercenaryClothingUniformJumpsitDrakeIndustriesWatchdog
   subgroups:
   - MonoMercenaryJumpsuit # Mono
-  # - MonoUSSPJumpsuit # Mono
+  # - MonoSDRJumpsuit # Mono
   - PilotJumpsuit
   - ContractorJumpsuit
   fallbacks:
@@ -35,7 +35,7 @@
   - SecurityDuffel
   subgroups:
   - MonoMercenaryBackpack # Mono
-  # - MonoUSSPBackpack # Mono
+  # - MonoSDRBackpack # Mono
   - PilotBackpack
   - ContractorBackpack
   fallbacks:
@@ -55,7 +55,7 @@
   #- MercenaryClothingOuterArmorCaptainCarapace > Commented out by Monolith
   subgroups:
   - MonoMercenaryOuterClothing # Mono
-  # - MonoUSSPOuterClothing # Mono
+  # - MonoSDROuterClothing # Mono
   - PilotOuterClothing
   - ContractorOuterClothing
 
@@ -87,7 +87,7 @@
   - SecurityHelmet
   - SecurityBeret
   subgroups:
-  # - MonoUSSPHead # Mono
+  # - MonoSDRHead # Mono
   - PilotHead
   - ContractorHead
   - MonoMercenaryHead

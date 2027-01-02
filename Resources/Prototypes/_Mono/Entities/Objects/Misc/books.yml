@@ -1,8 +1,8 @@
 - type: entity
-  id: BookUSSPLaw
+  id: BookSDRLaw
   parent: BaseGuidebook
-  name: USSP Service Regulations
-  description: A field manual carried by all servicemen of the USSP Armed Forces. Every serzhant can quote it from memory, usually at an intensity unsuitable for cramped spaces.
+  name: SDR Service Regulations
+  description: A field manual carried by all servicemen of the SDR Armed Forces. Every gefreiter can quote it from memory, usually at an intensity unsuitable for cramped spaces.
   components:
   - type: Sprite
     layers:
@@ -15,7 +15,7 @@
       color: "#ffd900"
   - type: GuideHelp
     guides:
-    - USSP_Entry
+    - SDR_Entry
   - type: Tag
     tags:
     - Book
@@ -24,7 +24,7 @@
   id: BookTheCommonCause
   parent: BookBase
   name: The Common Cause
-  description: A mass-printed civic text issued to all citizens, of the Union. Its short passages emphasize duty, labour, discipline, and the moral value of collective life.
+  description: A mass-printed civic text issued to all citizens, of the Republic. Its short passages emphasize duty, labour, discipline, and the moral value of collective life.
   components:
   - type: Sprite
     layers:
@@ -36,7 +36,7 @@
     - state: icon_text
       color: "#ffd900"
   - type: Paper
-    content: book-text-ussp-common-cause
+    content: book-text-sdr-common-cause
   - type: Tag
     tags:
     - Book
@@ -58,7 +58,7 @@
     - state: icon_text
       color: "#c8a03a"
   - type: Paper
-    content: book-text-ussp-common-cause-first-edition
+    content: book-text-sdr-common-cause-first-edition
   - type: Tag
     tags:
     - Book

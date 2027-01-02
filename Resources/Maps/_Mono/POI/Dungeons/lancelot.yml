@@ -2582,7 +2582,7 @@ entities:
         36:
         - - DoorStatus
           - DoorBolt
-- proto: AirlockExternalGlassUSSPLocked
+- proto: AirlockExternalGlassSDRLocked
   entities:
   - uid: 38
     components:
@@ -2608,7 +2608,7 @@ entities:
         41:
         - - DoorStatus
           - DoorBolt
-- proto: AirlockExternalUSSPLocked
+- proto: AirlockExternalSDRLocked
   entities:
   - uid: 40
     components:
@@ -2675,14 +2675,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,-64.5
-- proto: AirlockHatchUSSP
+- proto: AirlockHatchSDR
   entities:
   - uid: 47
     components:
     - type: Transform
       parent: 1
       pos: 15.5,-8.5
-- proto: AirlockHatchUSSPSecure
+- proto: AirlockHatchSDRSecure
   entities:
   - uid: 48
     components:
@@ -2778,7 +2778,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 0.5,6.5
-- proto: AirlockUSSP
+- proto: AirlockSDR
   entities:
   - uid: 63
     components:
@@ -2790,7 +2790,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.5,-7.5
-- proto: AirlockUSSPSecure
+- proto: AirlockSDRSecure
   entities:
   - uid: 65
     components:
@@ -19038,7 +19038,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.236404,-11.291325
-- proto: HighSecUSSPSecureLocked
+- proto: HighSecSDRSecureLocked
   entities:
   - uid: 2962
     components:
@@ -20844,7 +20844,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.5,-14.5
-- proto: SuitStorageWallmountUssp
+- proto: SuitStorageWallmountSdr
   entities:
   - uid: 3249
     components:

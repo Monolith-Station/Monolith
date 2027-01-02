@@ -208,8 +208,8 @@
     Zipties: 100
 
 - type: loadoutShop
-  id: UsspFieldSupply
-  departments: [UnionOfSovietSocialistPlanets]
+  id: SdrFieldSupply
+  departments: [SpeyerDemokratischeRepubliik]
   commonFills:
   - CrateEmergencyFire
   - ToolboxEmergencyFilled
@@ -259,7 +259,7 @@
   - Sheriff
   - PirateFirstMate
   - PirateCaptain
-  - USSPCommissar
+  - SDRPolitoffizier
   - VGCommander
   - MMCLiason
   - Godfather

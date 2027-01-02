@@ -1,18 +1,18 @@
 - type: entity
   parent: NFHolopadPoiBase
-  id: HolopadUSSPBaikal
-  suffix: USSP Baikal, POI
+  id: HolopadSDRBaikal
+  suffix: SDR Baikal, POI
   components:
   - type: Label
-    currentLabel: holopad-ussp-baikal
+    currentLabel: holopad-sdr-baikal
 
 - type: entity
   parent: NFHolopadPoiBase
-  id: HolopadCommissarBaikal
-  suffix: USSP Commissar
+  id: HolopadPolitoffizierBaikal
+  suffix: SDR Politoffizier
   components:
   - type: Label
-    currentLabel: holopad-ussp-commissar
+    currentLabel: holopad-sdr-politoffiziere
 
 - type: entity
   parent: NFHolopadPoiBase

@@ -1160,8 +1160,10 @@
     energy: 1.6
     color: "#b89f25"
   - type: AccessReader
-    #access: [["Quartermaster"]] #Monolith Change: Allows Serzhants and Kommissars to skip bounties
-    #access: [["USSPHigh"]] # USSP no longer has the only bounty computer
+    # Mono Start
+    #access: [["Quartermaster"]] #Monolith Change: Allows Gefreite and Politoffiziere to skip bounties
+    #access: [["SDRHigh"]] # SDR no longer has the only bounty computer
+    # Mono End
   # - type: GuideHelp # Frontier
   #   guides: # Frontier
   #   - CargoBounties # Frontier

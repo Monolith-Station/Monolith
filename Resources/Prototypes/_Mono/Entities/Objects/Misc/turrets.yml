@@ -53,12 +53,12 @@
 
 - type: entity
   parent: BaseWeaponBallisticTurret
-  id: WeaponTurretUSSP
-  suffix: USSP
+  id: WeaponTurretSDR
+  suffix: SDR
   components:
   - type: NpcFactionMember
     factions:
-    - USSPTurret
+    - SDRTurret
 
 - type: entity
   parent: BaseWeaponBallisticTurret

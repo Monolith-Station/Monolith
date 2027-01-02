@@ -1,10 +1,10 @@
 - type: entity
-  id: NovaCygniTranslatorImplanter
+  id: SpeyerCreoleTranslatorImplanter
   parent: [ BaseTranslatorImplanter ]
-  name: nova cygni translator implanter
+  name: Speyer Creole translator implanter
   components:
   - type: Implanter
-    implant: NovaCygniTranslatorImplant
+    implant: SpeyerCreoleTranslatorImplant
 
 - type: entity
   id: GaryTranslatorImplanter
@@ -39,12 +39,12 @@
     implant: SqueakishTranslatorImplant
 
 - type: entity
-  id: NovaCygniClassicalTranslatorImplanter
+  id: SpeyerCreoleClassicalTranslatorImplanter
   parent: [ BaseTranslatorImplanter ]
-  name: nova-cygni classical translator implanter
+  name: Classical Speyer Creole translator implanter
   components:
   - type: Implanter
-    implant: NovaCygniClassicalTranslatorImplant
+    implant: SpeyerCreoleClassicalTranslatorImplant
 
 - type: entity
   id: FelyaicTranslatorImplanter

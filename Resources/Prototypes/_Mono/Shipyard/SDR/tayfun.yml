@@ -1,0 +1,39 @@
+#Author: Starch(!)
+
+- type: vessel
+  id: Tayfun
+  parent: BaseVesselIFFDisabled
+  name: NCS Tayfun
+  description: An armored gunship with 4 57mms, 2 20mms, and 2 VESPERA missile pods.
+  price: 98532
+  purchasable: false # voucher only
+  category: Medium
+  group: Sdr
+  access: SDR
+  shuttlePath: /SharedMaps/_Mono/Shuttles/SDR/tayfun.yml
+  guidebookPage: Null
+  class:
+  - Pursuit
+  - Patrol
+  - Escort
+  - Corvette
+  engine:
+  - AME
+
+- type: gameMap
+  id: Tayfun
+  mapName: 'Tayfun'
+  mapPath: /SharedMaps/_Mono/Shuttles/SDR/tayfun.yml
+  minPlayers: 0
+  stations:
+    Tayfun:
+      stationProto: StandardFrontierVessel
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Tayfun SDR{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+           SDRSoldat: [ 0, 0 ]

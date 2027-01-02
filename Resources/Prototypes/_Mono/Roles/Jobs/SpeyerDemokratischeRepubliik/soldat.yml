@@ -1,0 +1,47 @@
+- type: job
+  id: SDRSoldat
+  name: job-name-sdr-soldat
+  description: job-description-sdr-soldat
+  playTimeTracker: JobSDRSoldat
+  startingGear: SDRSoldatGear
+  alwaysUseSpawner: true
+# hideConsoleVisibility: true
+  icon: "JobIconSDRSoldat"
+  supervisors: job-supervisors-sdr-gefreiter
+  assignedCompany: SDR
+  canBeAntag: false
+  weight: 10
+  displayWeight: 10
+  guides:
+  - SDR_Entry
+  special:
+  - !type:AddImplantSpecial
+    implants: [ SdrTrackingImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: MailDisabled
+    - type: SpecialSectorStationRecord
+      recordGeneration: FalseRecord
+    - type: NpcFactionMember
+      factions:
+      - SDR
+    - type: RadioOnCryosleep
+      radioChannel: Sdr
+  - !type:AddLanguageSpecial
+    languagesSpoken:
+    - SpeyerCreoleBasic
+    languagesUnderstood:
+    - SpeyerCreoleBasic
+  accessGroups:
+  - GeneralAccess
+  - SDRLow
+
+- type: startingGear
+  id: SDRSoldatGear
+  equipment:
+    pocket1: WeaponPistolPollock
+    pocket2: Magazine9x19mmPistolFMJ
+  storage:
+    back:
+    - RadioHandheldNF
+    - BookSDRLaw

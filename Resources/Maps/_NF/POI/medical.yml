@@ -4916,9 +4916,9 @@ entities:
       - - StationTrafficController
       - - SyndicateAgent
       - - Theatre
-      - - USSP
-      - - USSPCommand
-      - - USSPHigh
+      - - SDR
+      - - SDRCommand
+      - - SDRHigh
       - - Wizard
     missingComponents:
     - Destructible
@@ -32474,9 +32474,9 @@ entities:
       - - StationTrafficController
       - - SyndicateAgent
       - - Theatre
-      - - USSP
-      - - USSPCommand
-      - - USSPHigh
+      - - SDR
+      - - SDRCommand
+      - - SDRHigh
       - - Wizard
 - proto: WindoorSecurePlasma
   entities:

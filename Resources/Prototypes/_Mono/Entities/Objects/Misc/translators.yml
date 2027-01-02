@@ -50,21 +50,21 @@
     - Squeakish
 
 - type: entity
-  id: NovaCygniClassicalTranslator
+  id: SpeyerCreoleClassicalTranslator
   parent: [ TranslatorPoweredBase ]
-  name: nova cygni classical translator
-  description: Translates speech between Nova-Cygni Classical and Andromeda Standard.
+  name: Classical Speyer Creole translator
+  description: Translates speech between Classical Speyer Creole and Andromeda Standard.
   components:
   - type: HandheldTranslator
     spoken:
     - TauCetiBasic
-    - NovaCygniClassical
+    - SpeyerCreoleClassical
     understood:
     - TauCetiBasic
-    - NovaCygniClassical
+    - SpeyerCreoleClassical
     requires:
     - TauCetiBasic
-    - NovaCygniClassical
+    - SpeyerCreoleClassical
 
 - type: entity
   id: FelyaicTranslator

@@ -484,12 +484,12 @@
 
 - type: entity
   parent: BaseNFFlatpack
-  id: RDServerUSSPFlatpack
-  name: ussp research and development server flatpack
-  description: A flatpack used for constructing a USSP research and development server.
+  id: RDServerSDRFlatpack
+  name: sdr research and development server flatpack
+  description: A flatpack used for constructing an SDR research and development server.
   components:
   - type: Flatpack
-    entity: ResearchAndDevelopmentServerUssp
+    entity: ResearchAndDevelopmentServerSdr
   - type: StaticPrice
     vendPrice: 105000 #Faction token + 5%
   - type: Sprite
@@ -554,12 +554,12 @@
 
 - type: entity
   parent: BaseNFFlatpack
-  id: USSPLatheFlatpack
-  name: ussp field assembler flatpack
-  description: A flatpack used for constructing a techfab for manufacturing USSP-specific recipes.
+  id: SDRLatheFlatpack
+  name: sdr field assembler flatpack
+  description: A flatpack used for constructing a techfab for manufacturing SDR-specific recipes.
   components:
   - type: Flatpack
-    entity: USSPLathe
+    entity: SDRLathe
   - type: StaticPrice
     vendPrice: 26250 #1.75x the price of a Mercenary fab.
   - type: Sprite

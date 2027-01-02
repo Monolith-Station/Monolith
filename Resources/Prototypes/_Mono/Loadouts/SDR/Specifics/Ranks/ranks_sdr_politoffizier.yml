@@ -1,0 +1,44 @@
+- type: loadout
+  id: SdrRankCM1
+  name: SDR CM-1 (Politoffizier)
+  components:
+  - type: ChatRank
+    rank: sdr-cm1
+
+- type: loadout
+  id: SdrRankCM2
+  name: SDR CM-2 (Starshiy Politoffizier)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrStPol
+  components:
+  - type: ChatRank
+    rank: sdr-cm2
+
+- type: loadoutEffectGroup
+  id: SdrStPol
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobSDRPolitoffizier
+      time: 180000 # 50hr
+
+- type: loadout
+  id: SdrRankCM3
+  name: SDR CM-3 (Batalionny Politoffizier)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrBKom
+  components:
+  - type: ChatRank
+    rank: sdr-cm3
+
+- type: loadoutEffectGroup
+  id: SdrBKom
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobSDRPolitoffizier
+      time: 360000 # 100hr

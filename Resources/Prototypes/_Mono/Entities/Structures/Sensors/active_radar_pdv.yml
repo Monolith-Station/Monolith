@@ -2,8 +2,8 @@
   parent: BaseSensor
   id: SensorRadarPdvOrekh
   name: KOLS-4 Orekh
-  description: A perfect little search radar. Manufactured in the USSP.
-  suffix: PDV/USSP, search radar
+  description: A perfect little search radar. Manufactured in the SDR.
+  suffix: PDV/SDR, search radar
   placement:
     mode: SnapgridCenter
   components:
@@ -36,8 +36,8 @@
   parent: BaseSensor
   id: SensorRadarPdvFCR
   name: SN/5-K1 FCR
-  description: An FCR manufactured in the USSP. Can only provide directional search functionality, but can serve as a low-cost solution to provide fire control capabilities to supplement KOLS-4.
-  suffix: PDV/USSP, FCR
+  description: An FCR manufactured in the SDR. Can only provide directional search functionality, but can serve as a low-cost solution to provide fire control capabilities to supplement KOLS-4.
+  suffix: PDV/SDR, FCR
   placement:
     mode: SnapgridCenter
   components:
@@ -76,8 +76,8 @@
   parent: BaseSensor
   id: SensorRadarPdvFregat
   name: KOLS-8 Fregat-PMM
-  description: A high-powered basic search radar design for light ships. Manufactured in the USSP. Low power draw, no FCR. Very sensitive to both ships & chaff.
-  suffix: PDV/USSP, search radar
+  description: A high-powered basic search radar design for light ships. Manufactured in the SDR. Low power draw, no FCR. Very sensitive to both ships & chaff.
+  suffix: PDV/SDR, search radar
   placement:
     mode: SnapgridCenter
   components:
@@ -124,8 +124,8 @@
   parent: BaseSensor
   id: SensorRadarPdvKara
   name: KOLS-23 Kara
-  description: A large AESA radar kit operated primarily by the PDV & USSP. Practically perfect - if you can handle the thermal signature and power draw.
-  suffix: PDV/USSP, search & FCR
+  description: A large AESA radar kit operated primarily by the PDV & SDR. Practically perfect - if you can handle the thermal signature and power draw.
+  suffix: PDV/SDR, search & FCR
   placement:
     mode: SnapgridCenter
   components:
@@ -172,8 +172,8 @@
   parent: BaseSensor
   id: SensorRadarPdvMainstay
   name: P-300 Mainstay
-  description: An extremely high-powered AESA radar for PDV & USSP vessels. Can practically detect the entire sector, but has an insane power draw.
-  suffix: PDV/USSP, search & FCR
+  description: An extremely high-powered AESA radar for PDV & SDR vessels. Can practically detect the entire sector, but has an insane power draw.
+  suffix: PDV/SDR, search & FCR
   placement:
     mode: SnapgridCenter
   components:

@@ -1,0 +1,63 @@
+- type: loadout
+  id: SdrRankOR3
+  name: SDR OR-3 (Obergefreiter)
+  components:
+  - type: ChatRank
+    rank: sdr-or3
+
+- type: loadout
+  id: SdrRankOR4
+  name: SDR OR-4 (Gefreiter)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrSzt
+  components:
+  - type: ChatRank
+    rank: sdr-or4
+
+- type: loadoutEffectGroup
+  id: SdrSzt
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobSDRGefreiter
+      time: 36000 # 10hr
+
+- type: loadout
+  id: SdrRankOR5
+  name: SDR OR-5 (Starshiy Gefreiter)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrStSzt
+  components:
+  - type: ChatRank
+    rank: sdr-or5
+
+- type: loadoutEffectGroup
+  id: SdrStSzt
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobSDRGefreiter
+      time: 180000 # 50hr
+
+- type: loadout
+  id: SdrRankOR6
+  name: SDR OR-6 (Starshina)
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SdrSts
+  components:
+  - type: ChatRank
+    rank: sdr-or6
+
+- type: loadoutEffectGroup
+  id: SdrSts
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobSDRGefreiter
+      time: 360000 # 100hr
