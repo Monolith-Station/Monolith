@@ -1,0 +1,39 @@
+# Author Info
+# GitHub: deltarune2103
+# Discord: deltarune2103
+
+# Shuttle Notes:
+#
+- type: vessel
+  id: Threadsnake
+  parent: BaseVessel
+  name: VG Threadsnake
+  description: A fighter comissioned by the Viper Group. Includes a DS-50 Shield, magboots suggested.
+  price: 54000
+  category: Small
+  group: Viper
+  access: Viper
+  shuttlePath: /SharedMaps/_Mono/Shuttles/VG/threadsnake.yml
+  guidebookPage: Null
+  class:
+  - Scrapyard
+  - Fighter
+  engine:
+  - Bananium
+  addComponents:
+    - type: ShipImprovedThrustPowerGrid
+
+- type: gameMap
+  id: Threadsnake
+  mapName: 'VG Threadsnake'
+  mapPath: /SharedMaps/_Mono/Shuttles/VG/threadsnake.yml
+  minPlayers: 0
+  stations:
+    Threadsnake:
+      stationProto: StandardFrontierVessel
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Threadsnake VG{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
