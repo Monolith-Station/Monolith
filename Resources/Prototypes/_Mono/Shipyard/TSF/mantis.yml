@@ -1,0 +1,41 @@
+#a0kay (discord) / pizzay30td (github)
+- type: vessel
+  id: Mantis
+  parent: BaseVesselIFFDisabled
+  name: TSF-ASW Mantis
+  description: A ultralight brawler designed for speed with little compromise. Equipped with a weak frontal shield emitter and with drastic engine modifications to increase speed. Armed with two Heavy Cerberus Plasma Cannons for brawling and light L-1 Phalanx rear point defense.
+  price: 140000 #original price 10888, 25% markup: 140000 post-roundup
+  purchasable: false # voucher only - T1
+  category: Medium
+  group: Security
+  access: Tsfmc
+  shuttlePath: /SharedMaps/_Mono/Shuttles/TSF/mantis.yml
+  guidebookPage: Null
+  class:
+  - Pursuit
+  - Patrol
+  - Brawler
+  engine:
+  - Plasma
+  addComponents:
+    - type: ShipImprovedThrustPowerGrid
+    - type: ShipImprovedTurnRateGrid
+
+- type: gameMap
+  id: Mantis
+  mapName: 'Mantis'
+  mapPath: /SharedMaps/_Mono/Shuttles/TSF/mantis.yml
+  minPlayers: 0
+  stations:
+    Mantis:
+      stationProto: StandardFrontierSecurityVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Mantis TSF{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Deputy: [ 0, 0 ]
+          TsfBorg: [ 0, 0 ]

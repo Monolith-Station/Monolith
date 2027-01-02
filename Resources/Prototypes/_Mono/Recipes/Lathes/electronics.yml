@@ -113,6 +113,12 @@
   id: MachineShieldDS50Circuitboard
   result: MachineShieldDS50Circuitboard
 
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MachineShieldDS100Circuitboard
+  result: MachineShieldDS100Circuitboard
+
 - type: latheRecipe
   parent: BaseGoldCircuitboardRecipe
   id: MachineShieldDS150Circuitboard
