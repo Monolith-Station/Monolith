@@ -14,18 +14,18 @@
   categories:
   - UplinkWeaponry
 
-- type: listing
-  id: UplinkRevolverPython
-  name: uplink-revolver-python-name
-  description: uplink-revolver-python-desc
-  productEntity: WeaponRevolverPythonAP
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 10 # Mono
-  cost:
-    Telecrystal: 20 # Mono # Originally was 13 and then 8 TC but was not used due to high cost
-  categories:
-  - UplinkWeaponry
+#- type: listing
+#  id: UplinkRevolverPython
+#  name: uplink-revolver-python-name
+#  description: uplink-revolver-python-desc
+#  productEntity: WeaponRevolverPythonAP
+#  discountCategory: rareDiscounts
+#  discountDownTo:
+#    Telecrystal: 10 # Mono
+#  cost:
+#    Telecrystal: 20 # Mono # Originally was 13 and then 8 TC but was not used due to high cost
+#  categories:
+#  - UplinkWeaponry
 
 # Inbuilt suppressor so it's sneaky + more expensive.
 - type: listing
@@ -203,19 +203,19 @@
 #   categories:
 #   - UplinkWeaponry
 
-- type: listing
-  id: UplinkL6SawBundle
-  name: uplink-l6-saw-bundle-name
-  description: uplink-l6-saw-bundle-desc
-  icon: { sprite: /Textures/Objects/Weapons/Guns/LMGs/l6.rsi, state: icon }
-  productEntity: ClothingBackpackDuffelSyndicateFilledLMG
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 100 # Mono # 24->20 Mono Edit
-  cost:
-    Telecrystal: 125 # Mono # 30->25 Mono Edit
-  categories:
-  - UplinkWeaponry
+#- type: listing
+#  id: UplinkL6SawBundle
+#  name: uplink-l6-saw-bundle-name
+#  description: uplink-l6-saw-bundle-desc
+#  icon: { sprite: /Textures/Objects/Weapons/Guns/LMGs/l6.rsi, state: icon }
+#  productEntity: ClothingBackpackDuffelSyndicateFilledLMG
+#  discountCategory: veryRareDiscounts
+#  discountDownTo:
+#    Telecrystal: 100 # Mono # 24->20 Mono Edit
+#  cost:
+#    Telecrystal: 125 # Mono # 30->25 Mono Edit
+#  categories:
+#  - UplinkWeaponry
 
 # Explosives
 
@@ -524,15 +524,15 @@
   - UplinkAmmo
 
 # for the hristov
-- type: listing
-  id: UplinkHristovAmmo
-  name: uplink-sniper-ammo-name
-  description: uplink-sniper-ammo-desc
-  productEntity: AmmoBox145x114mm
-  cost:
-    Telecrystal: 10 # Mono
-  categories:
-  - UplinkAmmo
+#- type: listing
+#  id: UplinkHristovAmmo
+#  name: uplink-sniper-ammo-name
+#  description: uplink-sniper-ammo-desc
+#  productEntity: AmmoBox145x114mm
+#  cost:
+#    Telecrystal: 10 # Mono
+#  categories:
+#  - UplinkAmmo
 
 - type: listing
   id: UplinkAmmoBundle
@@ -1326,19 +1326,19 @@
   categories:
     - UplinkImplants
 
-- type: listing
-  id: UplinkDnaScramblerImplant
-  name: uplink-dna-scrambler-implanter-name
-  description: uplink-dna-scrambler-implanter-desc
-  icon: { sprite: /Textures/Mobs/Species/Human/parts.rsi, state: full }
-  productEntity: DnaScramblerImplanter
-  discountCategory: usualDiscounts
-  discountDownTo:
-    Telecrystal: 10 # Mono
-  cost:
-    Telecrystal: 25 # Mono
-  categories:
-    - UplinkImplants
+#- type: listing
+#  id: UplinkDnaScramblerImplant
+#  name: uplink-dna-scrambler-implanter-name
+#  description: uplink-dna-scrambler-implanter-desc
+#  icon: { sprite: /Textures/Mobs/Species/Human/parts.rsi, state: full }
+#  productEntity: DnaScramblerImplanter
+#  discountCategory: usualDiscounts
+#  discountDownTo:
+#    Telecrystal: 10 # Mono
+#  cost:
+#    Telecrystal: 25 # Mono
+#  categories:
+#    - UplinkImplants
 
 - type: listing
   id: UplinkEmpImplanter
@@ -1499,9 +1499,9 @@
   productEntity: ClothingMaskGasVoiceChameleon
   discountCategory: usualDiscounts
   discountDownTo:
-    Telecrystal: 5 # Mono
+    Telecrystal: 30 # Mono
   cost:
-    Telecrystal: 10 # Mono
+    Telecrystal: 40 # Mono
   categories:
   - UplinkWearables
 
@@ -1565,18 +1565,18 @@
   categories:
   - UplinkWearables
 
-- type: listing
-  id: UplinkClothingOuterVestWeb
-  name: uplink-clothing-outer-vest-web-name
-  description: uplink-clothing-outer-vest-web-desc
-  productEntity: ClothingOuterVestWeb
-  discountCategory: usualDiscounts
-  discountDownTo:
-    Telecrystal: 5 # Mono
-  cost:
-    Telecrystal: 15 # Mono
-  categories:
-  - UplinkWearables
+#- type: listing
+#  id: UplinkClothingOuterVestWeb
+#  name: uplink-clothing-outer-vest-web-name
+#  description: uplink-clothing-outer-vest-web-desc
+#  productEntity: ClothingOuterVestWeb
+#  discountCategory: usualDiscounts
+#  discountDownTo:
+#    Telecrystal: 5 # Mono
+#  cost:
+#    Telecrystal: 15 # Mono
+#  categories:
+#  - UplinkWearables
 
 - type: listing
   id: UplinkClothingShoesBootsMagSyndie

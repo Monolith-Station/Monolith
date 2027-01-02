@@ -22,7 +22,7 @@
     maxAngle: 45
     angleIncrease: 5
     angleDecay: 20
-    fireRate: 9.5 # Mono
+    fireRate: 8.5 # Mono
     soundGunshot:
       path: /Audio/_DV/Weapons/Guns/Gunshots/typewriter.ogg
   - type: ChamberMagazineAmmoProvider

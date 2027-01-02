@@ -5,10 +5,10 @@
   entityIcon: ClothingOuterVestWeb
   discipline: RogueEquipment
   tier: 1
-  cost: 20000
+  cost: 5000
   recipeUnlocks:
-  - ClothingOuterVestWebRogue
-  - ClothingOuterVestWebEliteRogue
+# - ClothingOuterVestWebRogue
+# - ClothingOuterVestWebEliteRogue
   - MechIFFPDV
   - ClothingShoesBootsMagSyndieRogue
   - ClothingMaskGasSyndicateRogue

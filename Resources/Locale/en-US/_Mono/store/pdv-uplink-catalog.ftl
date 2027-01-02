@@ -295,8 +295,11 @@ uplink-pirate-blast-grenade-desc = A highly lethal 40mm thermobaric grenade for 
 
 # MARK: Equipment
 
-uplink-pirate-combat-hardsuit-name = SCAF Tacsuit
-uplink-pirate-combat-hardsuit-desc = Basic protective gear of PDV military groups.
+uplink-pirate-mercenary-hardsuit-name = Mercenary Hardsuit
+uplink-pirate-mercenary-hardsuit-desc = A civilian-grade "combat" hardsuit. Questionable quality, but at least it's cheap and low-profile.
+
+uplink-pirate-combat-hardsuit-name = PDV SCAF Tacsuit
+uplink-pirate-combat-hardsuit-desc = A modified high-quality civilian-grade armored hardsuit. The armour has been degraded for both mobility and logistical reasons.
 
 uplink-pirate-cv32-hardsuit-name = CV-32 Combat Hardsuit
 uplink-pirate-cv32-hardsuit-desc = A hardsuit equipped with generalist protective plating.
@@ -327,7 +330,7 @@ uplink-pirate-elite-webvest-name = Elite Webvest
 uplink-pirate-elite-webvest-desc = A modified web vest specialised to counter the TSFMC's energy-based weaponry. Great heat resist, poor pierce resist.
 
 uplink-pirate-syndie-mask-name = Advanced Gas Mask
-uplink-pirate-syndie-mask-desc = A tactical flash resistant gas mask that can be connected to an air supply.
+uplink-pirate-syndie-mask-desc = A tactical, lightly protective gas mask that can be connected to an air supply.
 
 uplink-pirate-modsuit-name = RX-01 PDV Modsuit
 uplink-pirate-modsuit-desc = An experimental modsuit prototype developed by Ullman Industries. When powered it provides enhanced agility and boosted sensors. "The original client died so uh, go nuts" - Felix Ullman

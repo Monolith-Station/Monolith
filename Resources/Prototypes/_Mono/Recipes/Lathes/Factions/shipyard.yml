@@ -153,7 +153,7 @@
   completetime: 50
   materialDiscountScale: 0.2
   materials:
-    PdvComposite: 1000
+    PdvComposite: 2300
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
