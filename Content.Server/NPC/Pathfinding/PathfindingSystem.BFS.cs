@@ -92,7 +92,8 @@ public sealed partial class PathfindingSystem
             foreach (var neighbor in currentNode.Neighbors)
             {
                 // Mono Start
-                if (ReferenceEquals(currentNode, neighbor))
+                if (ReferenceEquals(currentNode, neighbor) || request.RequireClearance && neighbor.Data.IsFreeSpace &&
+                    (neighbor.Box.Width < request.Diameter || neighbor.Box.Height < request.Diameter))
                     continue;
                 // Mono End
 
@@ -130,7 +131,12 @@ public sealed partial class PathfindingSystem
                 if (node.GraphUid != goal.EntityId || !node.IsValid() || !node.Data.IsFreeSpace)
                     continue;
 
-                var distance = (node.Box.Center - goal.Position).LengthSquared();
+                // Mono Start
+                if (request.MinProgress > 0 && (node.Box.Center - request.Start.Position).LengthSquared() >
+                    request.ExpansionRange * request.ExpansionRange)
+                    continue;
+                var distance = PatrolScore(request.Start.Position, node.Box.Center, goal.Position, request.Previous, request.MinProgress);
+                // Mono End
                 if (distance >= best)
                     continue;
                 best = distance;

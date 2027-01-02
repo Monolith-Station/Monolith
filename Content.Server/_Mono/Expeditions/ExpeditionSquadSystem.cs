@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server._EinsteinEngines.Language;
+using Content.Server._NF.CryoSleep;
 using Content.Server.Chat.Systems;
 using Content.Server.Interaction;
 using Content.Server.Radio;
@@ -172,7 +173,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             occupants.Clear();
             _lookup.GetEntitiesIntersecting(point.MapId, Box2.UnitCentered.Translated(point.Position), occupants,
                 LookupFlags.Dynamic | LookupFlags.Static);
-            if (occupants.Count == 0)
+            if (occupants.Count == 0 && !HasCryopod(next.Tile))
             {
                 var index = preferred == null ? -1 : formation!.IndexOf(next.Tile - center);
                 if (index >= 0)
@@ -217,6 +218,16 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 ordered.Add(positions[fallback++]);
         }
         return ordered;
+
+        bool HasCryopod(Vector2i tile)
+        {
+            foreach (var item in _map.GetAnchoredEntities(grid, mapGrid, tile))
+            {
+                if (HasComp<CryoSleepComponent>(item))
+                    return true;
+            }
+            return false;
+        }
     }
 
     internal async Task SpawnDistrictPatrol(EntityUid grid, MapGridComponent mapGrid, List<Vector2i> route,

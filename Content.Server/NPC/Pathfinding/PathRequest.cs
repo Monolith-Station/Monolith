@@ -1,7 +1,10 @@
+using System.Numerics; // Mono
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Shared.Access; // Mono
 using Content.Shared.NPC;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes; // Mono
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -14,7 +17,13 @@ public abstract class PathRequest
 {
     public EntityCoordinates Start;
 
-    internal CancellationToken Cancellation { get; } // Mono
+    // Mono Start
+    internal CancellationToken Cancellation { get; }
+    internal float Diameter;
+    internal EntityCoordinates BlockedStep;
+    internal float DetourCost;
+    internal ICollection<ProtoId<AccessLevelPrototype>>? AccessTags;
+    // Mono End
     public Task<PathResult> Task => Tcs.Task;
     public readonly TaskCompletionSource<PathResult> Tcs;
 
@@ -100,7 +109,12 @@ public sealed class BFSPathRequest : PathRequest
     /// </summary>
     public int ExpansionLimit;
 
-    public EntityCoordinates? PreferredDestination; // Mono
+    // Mono Start
+    public EntityCoordinates? PreferredDestination;
+    internal float MinProgress;
+    internal bool RequireClearance;
+    internal Vector2? Previous;
+    // Mono End
 
     public BFSPathRequest(
         float expansionRange,

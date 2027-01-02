@@ -302,7 +302,12 @@ namespace Content.Server.NPC.Pathfinding
             CancellationToken cancelToken,
             int limit = 40,
             PathFlags flags = PathFlags.None,
-            EntityCoordinates? preferredDestination = null)
+            // Mono Start
+            EntityCoordinates? preferredDestination = null,
+            float minProgress = 0,
+            Vector2? previous = null,
+            EntityCoordinates? landing = null)
+            // Mono End
         {
             if (!TryComp(entity, out TransformComponent? start))
                 return new PathResultEvent(PathResult.NoPath, new List<PathPoly>());
@@ -315,10 +320,16 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            var request = new BFSPathRequest(maxRange, limit, start.Coordinates, flags, layer, mask, cancelToken)
+            // Mono Start
+            var request = new BFSPathRequest(maxRange, limit, landing ?? start.Coordinates, flags, layer, mask, cancelToken)
             {
+                RequireClearance = landing != null,
                 PreferredDestination = preferredDestination,
+                MinProgress = minProgress,
+                Previous = previous,
             };
+            ConfigureExpeditionPath(entity, request);
+            // Mono End
             var path = await GetPath(request);
 
             if (path.Result != PathResult.Path)
@@ -483,7 +494,11 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            // Mono Start
+            var request = new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            ConfigureExpeditionPath(entity, request);
+            return request;
+            // Mono End
         }
 
         public PathFlags GetFlags(EntityUid uid)
@@ -496,7 +511,7 @@ namespace Content.Server.NPC.Pathfinding
             // Mono Start
             var flags = GetFlags(npc.Blackboard);
             if (HasComp<Content.Server._Mono.Expeditions.ExpeditionSoldierComponent>(uid))
-                flags |= PathFlags.AvoidHazards;
+                flags |= PathFlags.AvoidHazards | PathFlags.Access;
             return flags;
             // Mono End
         }

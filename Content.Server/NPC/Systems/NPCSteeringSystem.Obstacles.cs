@@ -1,3 +1,4 @@
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Destructible;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
@@ -79,6 +80,28 @@ public sealed partial class NPCSteeringSystem
             var isDoor = (poly.Data.Flags & PathfindingBreadcrumbFlag.Door) != 0x0;
             var isAccessRequired = (poly.Data.Flags & PathfindingBreadcrumbFlag.Access) != 0x0;
             var isClimbable = (poly.Data.Flags & PathfindingBreadcrumbFlag.Climb) != 0x0;
+
+            // Mono Start
+            const PathFlags openDoor = PathFlags.Interact | PathFlags.Access;
+            if (isDoor && (component.Flags & openDoor) == openDoor)
+            {
+                foreach (var ent in obstacleEnts)
+                {
+                    if (!TryComp<DoorComponent>(ent, out var door))
+                        continue;
+                    if (door.State == DoorState.Closed)
+                        _interaction.InteractionActivate(uid, ent);
+                    if (door.State == DoorState.Opening)
+                        return SteeringObstacleStatus.Continuing;
+                    if (door.State == DoorState.Open)
+                        return SteeringObstacleStatus.Completed;
+                    if (TryComp<ExpeditionSoldierComponent>(uid, out var soldier))
+                        soldier.RememberBlockedStep(poly.Coordinates, component.LastStuckTime, _timing.CurTime);
+                    return SteeringObstacleStatus.Failed;
+                }
+                return SteeringObstacleStatus.Completed;
+            }
+            // Mono End
 
             // Just walk into it stupid
             if (isDoor && !isAccessRequired)

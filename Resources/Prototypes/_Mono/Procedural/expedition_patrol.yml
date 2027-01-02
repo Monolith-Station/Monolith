@@ -490,6 +490,8 @@
     rollStacks: 1.25
     rollRecovery: 5
     detourTime: 0.35
+    detourMemory: 12
+    detourCost: 16
     detourRetry: 3
     fullAutoRange: 5
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]

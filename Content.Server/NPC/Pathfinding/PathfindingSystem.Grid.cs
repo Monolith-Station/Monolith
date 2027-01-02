@@ -232,6 +232,38 @@ public sealed partial class PathfindingSystem
         }
     }
 
+    // Mono Start
+    internal static Vector2 SampleThinFixture(Box2 bounds, Vector2 point)
+    {
+        if (bounds.Width < 2 * StepOffset && MathF.Abs(bounds.Center.X - point.X) <= StepOffset)
+            point.X = bounds.Center.X;
+        if (bounds.Height < 2 * StepOffset && MathF.Abs(bounds.Center.Y - point.Y) <= StepOffset)
+            point.Y = bounds.Center.Y;
+        return point;
+    }
+
+    internal static bool OverlapsSamples(Box2 bounds, Box2 samples)
+    {
+        var nearest = Vector2.Clamp(bounds.Center, samples.BottomLeft, samples.TopRight);
+        return bounds.Contains(SampleThinFixture(bounds, nearest));
+    }
+
+    private static bool OverlapsSamples(FixturesComponent fixtures, Box2 samples)
+    {
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            if (!fixture.Hard)
+                continue;
+            foreach (var proxy in fixture.Proxies)
+            {
+                if (OverlapsSamples(proxy.AABB, samples))
+                    return true;
+            }
+        }
+        return false;
+    }
+    // Mono End
+
     private bool IsBodyRelevant(FixturesComponent fixtures)
     {
         foreach (var fixture in fixtures.Fixtures.Values)
@@ -303,21 +335,19 @@ public sealed partial class PathfindingSystem
             return;
         }
 
-        var gridUid = ev.Component.GridUid;
         // Mono Start
-        var oldOrigin = GetOrigin(ev.OldPosition.Position);
-        if ((ev.ParentChanged || oldOrigin != GetOrigin(ev.NewPosition.Position)) &&
-            TryComp<GridPathfindingComponent>(ev.OldPosition.EntityId, out var oldGrid))
-        {
-            QueueChunk((ev.OldPosition.EntityId, oldGrid), oldOrigin, true);
-        }
-        // Mono End
+        var gridUid = ev.Component.GridUid;
+        var current = _lookup.GetAABBNoContainer(ev.Sender, ev.NewPosition.Position, ev.NewRotation);
+        var previous = ev.OldRotation == ev.NewRotation
+            ? current.Translated(ev.OldPosition.Position - ev.NewPosition.Position)
+            : _lookup.GetAABBNoContainer(ev.Sender, ev.OldPosition.Position, ev.OldRotation);
+        if (ev.ParentChanged || GetOrigin(previous.BottomLeft) != GetOrigin(current.BottomLeft) ||
+            GetOrigin(previous.TopRight) != GetOrigin(current.TopRight))
+            DirtyChunkArea(ev.OldPosition.EntityId, previous);
 
         if (gridUid != null)
-        {
-            var aabb = _lookup.GetAABBNoContainer(ev.Sender, ev.NewPosition.Position, ev.NewRotation);
-            DirtyChunkArea(gridUid.Value, aabb);
-        }
+            DirtyChunkArea(gridUid.Value, current);
+        // Mono End
     }
 
     private void OnGridInit(GridInitializeEvent ev)
@@ -458,10 +488,10 @@ public sealed partial class PathfindingSystem
                 tilePolys.Clear();
 
                 var tile = _maps.GetTileRef(grid.Owner, grid.Comp, tilePos);
-                var flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
                 // Mono Start
+                var tileFlags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
                 if (!tile.Tile.IsEmpty && HazardousTile(grid.Owner, grid.Comp, tilePos))
-                    flags |= PathfindingBreadcrumbFlag.Hazard;
+                    tileFlags |= PathfindingBreadcrumbFlag.Hazard;
                 // Mono End
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
@@ -483,11 +513,14 @@ public sealed partial class PathfindingSystem
 
                     var xform = _xformQuery.GetComponent(ent);
 
+                    // Mono Start
                     if (xform.ParentUid != grid.Owner ||
-                        _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) != tilePos)
+                        _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) != tilePos &&
+                        !OverlapsSamples(fixtures, new Box2(tilePos, tilePos + Vector2i.One).Enlarged(-StepOffset)))
                     {
                         continue;
                     }
+                    // Mono End
 
                     tileEntities.Add(ent);
                     chunk.SampledBodies.Add(ent); // Mono
@@ -495,7 +528,7 @@ public sealed partial class PathfindingSystem
 
                 // Mono Start
                 if (tileEntities.Count == 0 && chunk.Polygons[GetIndex(x, y)] is [var current] &&
-                    current.Data.Equals(new PathfindingData(flags, 0, 0, 0f)))
+                    current.Data.Equals(new PathfindingData(tileFlags, 0, 0, 0f)))
                     continue;
                 // Mono End
 
@@ -508,6 +541,7 @@ public sealed partial class PathfindingSystem
 
                         // Subtile
                         var localPos = new Vector2(StepOffset + gridOrigin.X + x + (float) subX / SubStep, StepOffset + gridOrigin.Y + y + (float) subY / SubStep);
+                        var flags = tileFlags; // Mono
                         var collisionMask = 0x0;
                         var collisionLayer = 0x0;
                         var damage = 0f;
@@ -530,15 +564,19 @@ public sealed partial class PathfindingSystem
                                 }
 
                                 // Do an AABB check first as it's probably faster, then do an actual point check.
+                                // Mono Start
                                 var intersects = false;
-
+                                var sample = localPos;
                                 foreach (var proxy in fixture.Proxies)
                                 {
-                                    if (!proxy.AABB.Contains(localPos))
+                                    sample = SampleThinFixture(proxy.AABB, localPos);
+                                    if (!proxy.AABB.Contains(sample))
                                         continue;
 
                                     intersects = true;
+                                    break;
                                 }
+                                // Mono End
 
                                 if (!intersects ||
                                     !_xformQuery.TryGetComponent(ent, out var xform))
@@ -546,7 +584,7 @@ public sealed partial class PathfindingSystem
                                     continue;
                                 }
 
-                                if (!_fixtures.TestPoint(fixture.Shape, new Transform(xform.LocalPosition, xform.LocalRotation), localPos))
+                                if (!_fixtures.TestPoint(fixture.Shape, new Transform(xform.LocalPosition, xform.LocalRotation), sample)) // Mono
                                 {
                                     continue;
                                 }

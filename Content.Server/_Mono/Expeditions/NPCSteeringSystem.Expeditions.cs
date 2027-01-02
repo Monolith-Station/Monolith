@@ -24,7 +24,8 @@ public sealed partial class NPCSteeringSystem
         EntityUid grid, MapGridComponent floor, Vector2 origin, Vector2 direction)
     {
         if (soldier.Squad is not { Members.Count: > 1 } squad || soldier.QueueGap <= 0 ||
-            soldier.EscapeUntil > _timing.CurTime || xform.ParentUid != grid)
+            soldier.EscapeUntil > _timing.CurTime || xform.ParentUid != grid ||
+            _timing.CurTime >= steering.LastStuckTime + soldier.DetourTime)
             return false;
 
         var gap = soldier.QueueGap;
@@ -35,7 +36,9 @@ public sealed partial class NPCSteeringSystem
 
             var delta = other.LocalPosition - xform.LocalPosition;
             if (delta.LengthSquared() >= gap * gap || Vector2.Dot(_transform.GetWorldPosition(other) - origin, direction) <= 0 ||
-                !TryComp<MobStateComponent>(member, out var state) || state.CurrentState != MobState.Alive)
+                !TryComp<MobStateComponent>(member, out var state) || state.CurrentState != MobState.Alive ||
+                !TryComp<NPCSteeringComponent>(member, out var lead) || lead.Status != SteeringStatus.Moving ||
+                !_physicsQuery.TryGetComponent(member, out var body) || Vector2.Dot(body.LinearVelocity, direction) <= 0)
                 continue;
 
             var here = _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates);
@@ -48,9 +51,6 @@ public sealed partial class NPCSteeringSystem
             if (!Narrow(ahead, side) && (here == ahead || !Narrow(here, side)))
                 continue;
 
-            if (!TryComp<NPCSteeringComponent>(member, out var lead) || lead.Status != SteeringStatus.Moving ||
-                lead.Coordinates.EntityId == grid && Vector2.Dot(lead.Coordinates.Position - other.LocalPosition, delta) >= 0)
-                ResetStuck(steering, xform.Coordinates);
             return true;
         }
         return false;

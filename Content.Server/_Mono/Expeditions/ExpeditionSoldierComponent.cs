@@ -58,6 +58,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     internal Stack<ExpeditionStair>? ReturnStairs;
     internal ExpeditionStair? Approach;
+    internal EntityUid FailedRamp;
     internal TimeSpan StairDeadline;
     internal TimeSpan RetryStairsAt;
     internal TimeSpan StairAwakeUntil;
@@ -355,6 +356,27 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public TimeSpan DetourTime;
 
+    [DataField(required: true)]
+    public TimeSpan DetourMemory;
+
+    [DataField(required: true)]
+    public float DetourCost;
+
+    private EntityCoordinates _blockedStep;
+    private TimeSpan _blockedAt;
+
+    internal void RememberBlockedStep(EntityCoordinates step, TimeSpan stuckSince, TimeSpan now)
+    {
+        if (_blockedAt > stuckSince)
+            return;
+
+        _blockedStep = step;
+        _blockedAt = now;
+    }
+
+    internal EntityCoordinates? BlockedStep(TimeSpan now) =>
+        _blockedStep.EntityId.IsValid() && now < _blockedAt + DetourMemory ? _blockedStep : null;
+
     public TimeSpan RollAfter;
     public TimeSpan SteerUntil;
     public Vector2 SteerDirection;
@@ -424,6 +446,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionSquad? Squad;
     public int PatrolOrder = -1;
     public TimeSpan PatrolDeadline;
+    internal TimeSpan RetryPatrolAt;
 
     [DataField]
     public ExpeditionAssault? Assault;

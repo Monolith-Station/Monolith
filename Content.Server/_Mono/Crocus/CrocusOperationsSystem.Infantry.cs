@@ -88,7 +88,10 @@ public sealed partial class CrocusOperationsSystem
                 continue;
 
             if (squad.Patrol?.Roam is { } roam)
+            {
                 roam.ObjectiveFloor = CompOrNull<TransformComponent>(ops.Target)?.MapUid ?? ops.Map;
+                roam.ObjectiveRadius = ops.Radius;
+            }
 
             var workers = EntityQueryEnumerator<CrocusDockworkerComponent>();
             while (workers.MoveNext(out var worker, out _))
