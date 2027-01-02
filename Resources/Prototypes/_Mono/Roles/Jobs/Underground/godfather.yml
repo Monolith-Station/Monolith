@@ -21,6 +21,7 @@
       inverted: true
       traits:
       - Heretic
+      - Ironman
   whitelisted: true # I am NOT trusting regular players to not just use this role to frag out.
   startingGear: GodfatherGear
   icon: JobIconGodfather
@@ -47,6 +48,7 @@
         FederationMilitaryCredit: 400 # bounty on your head
     - type: RadioOnCryosleep
       radioChannel: Syndicate # Syndicate = Underground
+    - type: Ironman
     - type: AddComponentsAfterTime # heresy
       addComponentsOnSelection:
       - type: Contraband
@@ -74,3 +76,4 @@
     - Magazine9x19mmPistolHighCapacityFMJ
     - Magazine9x19mmPistolHighCapacityFMJ
     - ContractorIDCard
+    - ShipVoucherUndergroundJailbroken

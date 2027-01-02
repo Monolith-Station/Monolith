@@ -20960,7 +20960,7 @@ entities:
       parent: 1
     - type: Advertise
       nextAdvertisementTime: 500.6422244
-- proto: VendingMachineBountyVendPOI
+- proto: VendingMachineTelecrystalExchange
   entities:
   - uid: 3022
     components:

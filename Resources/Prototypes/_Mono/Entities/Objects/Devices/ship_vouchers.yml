@@ -873,6 +873,70 @@
     vessels:
     - Petra
 
+# Underground
+- type: entity
+  parent: BaseShipLPCOneUse
+  id: ShipVoucherUndergroundJailbroken
+  name: jailbroken LPC # given to fugis roundstart because ironman
+  description: Allows purchase of any civilian-grade or low-tier black market vessel.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+    layers:
+    - state: icon_fighter
+    - state: screen
+      color: "#9c2323"
+    - state: screen6
+      color: "#9c2323"
+      shader: unshaded
+  - type: ShipyardVoucher
+    vessels: # i hate this
+    - Mudskipper
+    - Bluefin
+    - Sandbox
+    - Guppy
+    - Arribane
+    - Autumn
+    - Caracara
+    - Fluyt
+    - Noble
+    - Peregrine
+    - Pillbox
+    - Rosetta
+    - Sakuratsu
+    - Shuilian
+    - Spessbite
+    - Takeaway
+    - Tiger
+    - Victoria
+    - Windreign
+    - Zeros
+    - Zhuangzi
+    - Femur
+    - Kunai
+    - QJ270
+    - QJ340
+    - QJ490
+    - QJ490classic
+    - Sellsword
+    - Sturnus
+    - Talon
+    - Xinhua
+    - Duran
+    - Meteor
+    - Pelican
+    - Sirius
+    - Sabinemk2
+    - Medicus
+    - Kuldi
+    - Shirokami
+    - Skalpel
+    - Stubby
+    - Triage
+    - Velios
+    destroyOnEmpty: true
+
+
 # Used for drydock
 
 - type: entity

@@ -85,3 +85,6 @@ uplink-faction-materials-advanced-desc = A crate containing 50 sheets of plasma,
 
 uplink-faction-materials-exotic-name = Exotic Materials Crate
 uplink-faction-materials-exotic-desc = A crate containing 10 sheets of plastitanium, 5 bars of depleted uranium, and 3 plates of fissile uranium.
+
+uplink-voucher-jailbroken-name = Jailbroken LPC
+uplink-voucher-jailbroken-desc = A ship voucher with the safeguards removed. Can purchase any civilian-grade or underground vessel.
