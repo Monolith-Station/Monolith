@@ -6,7 +6,10 @@
   loadouts:
   - CrocusDockworkerCap
   - CrocusDockworkerCapAlt
-  - CrocusDockworkerHardhat
+  - CrocusDockworkerHardhatYellow
+  - CrocusDockworkerHardhatBlue
+  - CrocusDockworkerHardhatRed
+  - CrocusDockworkerHardhatCE
 
 - type: loadoutGroup
   id: CrocusDockworkerJumpsuit
@@ -19,8 +22,9 @@
   - CrocusDockworkerJumpsuitBlue
   - CrocusDockworkerJumpsuitTan
   - CrocusDockworkerJumpsuitBrown
+  - CrocusDockworkerJumpsuitCE
   fallbacks:
-  - CrocusDockworkerJumpsuit
+  - CrocusDockworkerJumpsuitEngineering
 
 - type: loadoutGroup
   id: CrocusDockworkerGloves
@@ -28,7 +32,13 @@
   minLimit: 0
   maxLimit: 1
   loadouts:
-  - CrocusDockworkerGloves
+  - CrocusDockworkerGlovesYellow
+  - CrocusDockworkerGlovesBlack
+  - CrocusDockworkerGlovesFingerless
+  - CrocusDockworkerGlovesBrown
+  - CrocusDockworkerGlovesCE
+  fallbacks:
+  - CrocusDockworkerGlovesYellow
 
 - type: loadoutGroup
   id: CrocusDockworkerOuterClothing
@@ -37,9 +47,11 @@
   maxLimit: 1
   loadouts:
   - CrocusDockworkerOuterClothing
-  - CrocusDockworkerOuterClothingWinterCoat
+  - CrocusDockworkerOuterClothingWinterCoatBlack
+  - CrocusDockworkerOuterClothingWinterCoatYellow
+  - CrocusDockworkerOuterClothingWinterCoatCE
   fallbacks:
-  - CrocusDockworkerOuterClothing
+  - CrocusDockworkerOuterClothingWinterCoatYellow #Because freezing to death is a poor choice
 
 - type: loadoutGroup
   id: CrocusDockworkerBelt
@@ -47,9 +59,11 @@
   minLimit: 0
   maxLimit: 1
   loadouts:
-  - CrocusDockworkerBelt
+  - CrocusDockworkerWebbing
+  - CrocusDockworkerToolbelt
+  - CrocusDockworkerToolbeltCE #Includes standard tools
   fallbacks:
-  - CrocusDockworkerBelt
+  - CrocusDockworkerToolbelt
 
 - type: loadoutGroup
   id: CrocusDockworkerShoes
@@ -57,6 +71,9 @@
   minLimit: 0
   maxLimit: 1
   loadouts:
-  - CrocusDockworkerShoes
+  - CrocusDockworkerShoesWork
+  - CrocusDockworkerShoesWinterYellow
+  - CrocusDockworkerShoesJackboots
+  - CrocusDockworkerShoesWinterCE
   fallbacks:
-  - CrocusDockworkerShoes
+  - CrocusDockworkerShoesWinterYellow

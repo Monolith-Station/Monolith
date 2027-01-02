@@ -11,7 +11,28 @@
     head: ClothingHeadHatCargosoft
 
 - type: loadout
-  id: CrocusDockworkerHardhat
+  id: CrocusDockworkerHardhatYellow
   price: 0
   equipment:
     head: ClothingHeadHatHardhatYellow
+
+- type: loadout
+  id: CrocusDockworkerHardhatBlue
+  price: 0
+  equipment:
+    head: ClothingHeadHatHardhatBlue
+
+- type: loadout
+  id: CrocusDockworkerHardhatRed
+  price: 0
+  equipment:
+    head: ClothingHeadHatHardhatRed
+
+- type: loadout
+  id: CrocusDockworkerHardhatCE
+  price: 0
+  equipment:
+    head: ClothingHeadHatHardhatWhite
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: CrocusDockworkerSenior

@@ -2,7 +2,7 @@
   id: Crocus
   normalTemperature: 285.15
   winterTemperature: 270.15
-  dockworkerCoat: ClothingOuterWinterCrocus
+  dockworkerCoat: ClothingOuterWinterCrocusBlack
   snowTiles:
     FloorPlanetGrassCrocus: FloorPlanetSnowCrocus
     FloorPlanetRedGrassCrocus: FloorPlanetSnowCrocus
@@ -53,7 +53,25 @@
 
 - type: entity
   parent: ClothingOuterWinterColorBlack
-  id: ClothingOuterWinterCrocus
+  id: ClothingOuterWinterCrocusBlack
+  suffix: Crocus
+  components:
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.05
+
+- type: entity
+  parent: ClothingOuterWinterEngi
+  id: ClothingOuterWinterCrocusYellow
+  suffix: Crocus
+  components:
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.05
+
+- type: entity
+  parent: ClothingOuterWinterCE
+  id: ClothingOuterWinterCrocusCE
   suffix: Crocus
   components:
   - type: TemperatureProtection

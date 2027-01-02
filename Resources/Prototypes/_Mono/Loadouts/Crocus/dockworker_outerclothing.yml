@@ -5,7 +5,22 @@
     outerClothing: ClothingOuterVestHazard
 
 - type: loadout
-  id: CrocusDockworkerOuterClothingWinterCoat
+  id: CrocusDockworkerOuterClothingWinterCoatBlack
   price: 0
   equipment:
-    outerClothing: ClothingOuterWinterCrocus
+    outerClothing: ClothingOuterWinterCrocusBlack
+
+- type: loadout
+  id: CrocusDockworkerOuterClothingWinterCoatYellow
+  price: 0
+  equipment:
+    outerClothing: ClothingOuterWinterCrocusYellow
+
+- type: loadout
+  id: CrocusDockworkerOuterClothingWinterCoatCE
+  price: 0
+  equipment:
+    outerClothing: ClothingOuterWinterCrocusCE
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: CrocusDockworkerSenior

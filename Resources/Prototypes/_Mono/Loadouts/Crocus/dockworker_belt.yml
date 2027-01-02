@@ -1,5 +1,34 @@
 - type: loadout
-  id: CrocusDockworkerBelt
+  id: CrocusDockworkerWebbing
   price: 0
   equipment:
     belt: ClothingBeltSalvageWebbingFilledNF
+
+- type: loadout
+  id: CrocusDockworkerToolbelt
+  price: 0
+  equipment:
+    belt: ClothingBeltUtilityEngineering
+
+- type: loadout
+  id: CrocusDockworkerToolbeltCE
+  price: 0
+  equipment:
+    belt: ClothingBeltCrocusCEFilled
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: CrocusDockworkerSenior
+
+- type: entity
+  id: ClothingBeltCrocusCEFilled #Makes it only cosmetic, frontier already made CE belt storage size the exact same
+  parent: ClothingBeltChiefEngineer
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+      - id: CrowbarYellow
+      - id: Wrench
+      - id: Screwdriver
+      - id: Wirecutter
+      - id: Welder
+      - id: Multitool
