@@ -84,7 +84,8 @@ public sealed class StationMachinesTest
             Assert.That(fortress.RequiredSeconds, Is.EqualTo(43200));
             Assert.That(fortress.Price, Is.GreaterThan(shipyard.Price));
             Assert.That(layout.Machines.Max(m => m.RequiredSeconds), Is.EqualTo(43200));
-            Assert.That(layout.Machines.Count(m => m.RequiredSeconds <= 3600), Is.LessThan(3));
+            Assert.That(layout.Machines.Where(m => m.RequiredSeconds <= 3600).Select(m => m.Prototype),
+                Is.EquivalentTo(new[] { "CargoPalletSell", "WreckSurveyTerminal", "MachineCryoSleepPodPOI" }));
             foreach (var offer in layout.Machines)
             {
                 var pos = new Vector2i(0, 0);

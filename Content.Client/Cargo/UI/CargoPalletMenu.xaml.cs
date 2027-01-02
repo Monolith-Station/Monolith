@@ -41,15 +41,14 @@ public sealed partial class CargoPalletMenu : FancyWindow
     }
 
     // Mono Start
-    public void SetEnabled(bool enabled, byte discount = 0)
+    public void SetSellEnabled(bool enabled, byte discount = 0)
     {
         SellButton.Text = discount > 0
             ? Loc.GetString("cargo-sale-low-demand", ("percent", discount))
             : Loc.GetString("cargo-pallet-sell-button");
-        // Mono End
-        AppraiseButton.Disabled = !enabled;
         SellButton.Disabled = !enabled;
     }
+    // Mono End
 
     private void OnSellPressed(BaseButton.ButtonEventArgs obj)
     {

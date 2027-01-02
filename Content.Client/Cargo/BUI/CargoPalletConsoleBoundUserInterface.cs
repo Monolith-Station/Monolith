@@ -23,7 +23,7 @@ public sealed class CargoPalletConsoleBoundUserInterface : BoundUserInterface
         _menu.AppraiseRequested += OnAppraisal;
         _menu.SellRequested += OnSell;
         // Mono Start
-        _menu.SetEnabled(false);
+        _menu.SetSellEnabled(false);
         OnAppraisal();
         // Mono End
     }
@@ -45,7 +45,7 @@ public sealed class CargoPalletConsoleBoundUserInterface : BoundUserInterface
 
         if (message is not CargoPalletConsoleInterfaceState palletState)
             return;
-        _menu?.SetEnabled(palletState.Enabled, palletState.Discount);
+        _menu?.SetSellEnabled(palletState.Enabled, palletState.Discount);
         // Mono End
         _menu?.SetAppraisal(palletState.Appraisal);
         _menu?.SetCount(palletState.Count);
