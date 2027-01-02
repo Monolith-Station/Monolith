@@ -29520,3 +29520,10 @@ Entries:
   id: 3112
   time: '2027-01-01T21:42:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5416
+- author: kasature90
+  changes:
+    - type: Tweak
+      message: Hangar tiles deconstruct/destroy into bare space now instead of lattice.
+  id: 3113
+  time: '2027-01-02T01:09:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5420
