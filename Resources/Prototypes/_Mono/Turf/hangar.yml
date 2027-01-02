@@ -6,7 +6,7 @@
   underlaySprite: /Textures/_Mono/Tiles/hangar/plating.png
   variants: 1
   placementVariants: [1.0]
-  baseTurf: Lattice
+  baseTurf: Space
   itemDrop: SheetPlasteel1
   isSubfloor: true
   deconstructTools: [ Axing ]
