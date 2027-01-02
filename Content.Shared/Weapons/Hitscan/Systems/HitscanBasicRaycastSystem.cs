@@ -1,4 +1,5 @@
 using Content.Shared._Crescent.ShipShields;
+using Content.Shared._Mono.Weapons;
 using Content.Shared._Mono.ArmoredVehicle; // Mono
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage.Components;
@@ -31,25 +32,44 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     {
         // Mono Start
         var shot = CompOrNull<HitscanBasicDamageComponent>(ent);
-        var trace = TraceSegment(ent.Comp, args, shot);
-        FireSegment(ent, ref trace);
-        if (!trace.ToOpening || trace.Canceled || args.ZDestination is not { } destination)
-            return;
-
-        var continuation = TraceSegment(ent.Comp, args, shot, destination);
-        FireSegment(ent, ref continuation);
+        foreach (var segment in TracePath(ent.Comp, args, shot))
+        {
+            var trace = segment;
+            FireSegment(ent, ref trace);
+            if (trace.Canceled)
+                break;
+        }
     }
 
-    public HitscanRaycastFiredEvent TraceSegment(HitscanBasicRaycastComponent raycast, HitscanTraceEvent args,
-        HitscanBasicDamageComponent? shot, MapCoordinates? opening = null)
+    public IEnumerable<HitscanRaycastFiredEvent> TracePath(HitscanBasicRaycastComponent raycast,
+        HitscanTraceEvent args, HitscanBasicDamageComponent? shot)
     {
-        var origin = _transform.ToMapCoordinates(args.FromCoordinates);
-        var firstLength = args.SegmentLength(origin.Position, raycast.MaxDistance);
-        var length = opening == null ? firstLength : raycast.MaxDistance - firstLength;
-        var start = opening ?? origin;
+        var start = _transform.ToMapCoordinates(args.FromCoordinates);
+        var remaining = raycast.MaxDistance;
+        MapCoordinates? previous = null;
+        for (var i = 0; i <= RayRedirectEvent.MaxRedirects; i++)
+        {
+            var length = args.SegmentLength(start.Position, remaining);
+            var segment = TraceSegment(raycast, args, shot, start, previous, length);
+            yield return segment;
+            remaining -= segment.DistanceTried;
+            if (!segment.ToOpening || remaining <= 0f)
+                yield break;
+
+            previous = start;
+            start = segment.OtherSide!.Value;
+            args.ZDestination = null;
+            if (segment.Redirect is { } redirect)
+                args.ShotDirection = redirect.Direction;
+        }
+    }
+
+    private HitscanRaycastFiredEvent TraceSegment(HitscanBasicRaycastComponent raycast, HitscanTraceEvent args,
+        HitscanBasicDamageComponent? shot, MapCoordinates start, MapCoordinates? previous, float length)
+    {
         var shooter = args.Shooter ?? args.Gun;
         var ray = new CollisionRay(start.Position, args.ShotDirection, (int) raycast.CollisionMask);
-        var rayCastResults = _physics.IntersectRay(start.MapId, ray, length, shooter, false);
+        var rayCastResults = _physics.IntersectRay(start.MapId, ray, length, previous == null ? shooter : null, false);
         // Mono End
 
         var target = args.Target;
@@ -63,16 +83,15 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
         var trace = new HitscanRaycastFiredEvent
         {
-            FromCoordinates = opening != null ? _transform.ToCoordinates(start) : args.FromCoordinates,
+            FromCoordinates = previous != null ? _transform.ToCoordinates(start) : args.FromCoordinates,
             ShotDirection = args.ShotDirection,
             Gun = args.Gun,
             Shooter = args.Shooter,
             HitEntities = [],
             DistanceTried = length,
             PredictedVisuals = args.PredictedVisuals,
-            FromOpening = opening != null,
-            OtherSide = opening != null ? origin
-                : firstLength < raycast.MaxDistance ? args.ZDestination : null,
+            FromOpening = previous != null,
+            OtherSide = previous ?? (length < raycast.MaxDistance ? args.ZDestination : null),
         };
 
         foreach (var hit in rayCastResults)
@@ -84,11 +103,21 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
                 (raycast.IgnoreShields || Transform(shooter).GridUid == Transform(uid).GridUid))
                 continue;
 
+            var ev = new RayRedirectEvent(start, args.ShotDirection);
+            RaiseLocalEvent(uid, ref ev);
+            if (ev.Redirect is { } redirect)
+            {
+                trace.Redirect = redirect;
+                trace.OtherSide = redirect.Origin;
+                trace.DistanceTried = hit.Distance;
+                break;
+            }
+
             if (!trace.HitEntities.Add(uid) || TryComp<ArmoredHullComponent>(uid, out var hull) && _vehicle.CanPenetrate(hull, shot))
                 continue;
 
             trace.DistanceTried = hit.Distance;
-            if (opening == null)
+            if (previous == null)
                 trace.OtherSide = null;
             break;
         }

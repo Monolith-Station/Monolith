@@ -6,3 +6,4 @@ research-technology-data-farms = Data Farming
 
 research-technology-basic-research = Basic Research
 research-technology-advanced-research = Advanced Research
+research-technology-teleportation-technology = Teleportation Technology

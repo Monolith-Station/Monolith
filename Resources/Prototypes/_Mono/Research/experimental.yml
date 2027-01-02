@@ -86,3 +86,16 @@
   technologyPrerequisites:
   - SuperParts
   position: 1, 18
+
+- type: technology
+  id: TeleportationTechnology
+  name: research-technology-teleportation-technology
+  entityIcon: WeaponFoldProjector
+  discipline: Experimental
+  tier: 4
+  cost: 75000
+  recipeUnlocks:
+  - WeaponFoldProjector
+  technologyPrerequisites:
+  - SuperParts
+  position: 0, 19

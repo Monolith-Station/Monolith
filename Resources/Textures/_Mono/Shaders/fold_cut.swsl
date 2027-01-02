@@ -1,0 +1,100 @@
+light_mode unshaded;
+
+uniform highp vec4 region;
+uniform highp vec2 center;
+uniform highp vec2 normalAxis;
+uniform highp vec2 sideAxis;
+uniform highp vec2 viewer;
+uniform highp vec3 tint;
+uniform highp float opening;
+uniform highp float visibility;
+uniform highp float linked;
+uniform bool exterior;
+
+highp float foldHash(highp vec2 p) {
+    highp vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+highp float foldNoise(highp vec2 p) {
+    highp vec2 cell = floor(p);
+    highp vec2 u = fract(p);
+    u = u * u * (3.0 - 2.0 * u);
+    return mix(mix(foldHash(cell), foldHash(cell + vec2(1.0, 0.0)), u.x),
+               mix(foldHash(cell + vec2(0.0, 1.0)), foldHash(cell + vec2(1.0)), u.x), u.y);
+}
+
+void fragment() {
+    highp vec2 pixel = region.xy + vec2(UV.x, 1.0 - UV.y) * region.zw;
+    highp vec2 across = sideAxis / dot(sideAxis, sideAxis);
+    highp vec2 inward = -normalAxis / dot(normalAxis, normalAxis);
+    highp float x = dot(pixel - center, across);
+    highp float y = dot(pixel - center, inward);
+    highp float eyeX = dot(viewer - center, across);
+    highp float gap = max(0.01, -dot(viewer - center, inward));
+    highp float approach = linked * (1.0 - smoothstep(0.16, 0.95, gap))
+        * (1.0 - smoothstep(0.42, 0.65, abs(eyeX)));
+
+    highp float grow = max(0.01, 1.0 - pow(1.0 - opening, 3.0));
+    highp float face = smoothstep(0.1, 0.95, abs(normalize(normalAxis).y));
+    highp vec2 axes = mix(vec2(0.405, 0.155), vec2(0.305, 0.405), face);
+    axes *= grow;
+    highp float narrow = min(axes.x * length(sideAxis), axes.y * length(normalAxis));
+    highp vec2 local = vec2(x, y - mix(0.255, 0.5, face));
+    highp vec2 oval = local / axes;
+    highp float radius = length(oval);
+    highp vec2 radial = oval / max(radius, 0.001);
+    highp float edge = (radius - 1.0) / max(1.0, length(radial / axes));
+    edge = min(edge, (radius - 0.82) * 0.48);
+    highp float aa = clamp(fwidth(edge), 0.004, 0.036);
+    highp float depth = max(0.0, y);
+    highp float crossing = (x * gap + eyeX * depth) / (gap + depth);
+    highp float feather = clamp(fwidth(crossing), 0.003, 0.024);
+    highp float halfWidth = mix(0.305, 0.49, smoothstep(0.65, 1.0, approach)) * grow;
+    highp float cone = 1.0 - smoothstep(halfWidth - feather, halfWidth + feather, abs(crossing));
+    // Clyde's hard FOV starts 0.75 sprite pixels before the wall ends.
+    const highp float rear = 1.0 - 1.0 / 32.0;
+    highp float cutoff = mix(mix(0.47, rear - 0.02, face), 0.0, approach);
+    highp float beyond = cone * smoothstep(cutoff, cutoff + 0.02, y) * smoothstep(0.15, 0.95, opening);
+    highp float aperture = 1.0 - smoothstep(-aa, aa, edge);
+    highp float view = max(aperture, beyond * linked) * smoothstep(1.0, 3.0, narrow) * smoothstep(0.0, 1.0, visibility);
+
+    bool onWall = abs(x) <= 0.5 && y >= 0.0 && y < rear;
+    if (onWall == exterior || view < 0.005)
+        discard;
+
+    highp vec3 scene = linked > 0.5 ? texture2D(TEXTURE, UV).rgb : tint * 0.07;
+    if (exterior || (linked > 0.5 && edge < -0.15)) {
+        COLOR = vec4(scene, view);
+    } else {
+        highp float depthScale = mix(0.72, 1.0, face) * grow;
+        highp vec2 drift = vec2(-radial.y, radial.x);
+        highp float time = TIME * 0.85;
+        highp float wave = foldNoise(oval * 3.4 + vec2(time, -time * 0.7));
+        highp float curl = smoothstep(0.1, 0.95, radius);
+        highp vec2 flow = mix(oval, radial, 0.42 * curl) * 9.5 + drift * (wave - 0.5) * curl * 1.6;
+        highp float wisps = foldNoise(flow + vec2(time * 0.6, time * 1.7));
+        highp float grain = foldNoise(flow * 1.93 - vec2(time, time * 1.4) + wisps);
+        highp float fire = 0.55 * wisps + 0.3 * wave + 0.15 * grain;
+
+        highp float seam = edge + (fire - 0.5) * 0.021 * depthScale;
+        highp float width = (0.014 + 0.078 * fire * fire) * depthScale;
+        highp float fringe = smoothstep(-width * 1.85 - aa, -width * 0.32, seam);
+
+        highp float down = (radial.x * normalize(sideAxis) - radial.y * normalize(normalAxis)).y;
+        highp float heat = smoothstep(-0.8, 1.0, down + 0.5 * (fire - 0.5));
+        highp vec3 deep = tint * tint * 0.72;
+        highp vec3 hot = tint * (1.75 + fire) + vec3(0.025);
+        highp vec3 light = mix(deep, hot, heat) * (0.74 + 0.65 * fire);
+        light += (1.0 - opening) * (tint + vec3(0.5));
+
+        if (linked < 0.5) {
+            highp float vapor = foldNoise(oval * 5.0 + vec2(wisps, time) + wave * 1.8);
+            highp float veil = smoothstep(0.06, 1.0, radius * 0.8 + (vapor + grain - 0.95) * 0.57);
+            scene = mix(deep * (0.04 + 0.5 * vapor * vapor), light, veil * 0.86);
+        }
+
+        COLOR = vec4(mix(scene, light, fringe * (1.0 - approach) * aperture), view);
+    }
+}

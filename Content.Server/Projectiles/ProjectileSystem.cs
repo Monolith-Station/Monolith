@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._Mono.Grid; // Mono
 using Content.Server.Destructible;
+using Content.Shared._Mono.Weapons;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Projectiles;
@@ -29,8 +30,17 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
     {
         var (uid, component, ourBody) = projectile;
         // Check if projectile is already spent (server-specific check)
-        if (component.ProjectileSpent)
+        if (component.ProjectileSpent || _redirected.ContainsKey(uid))
             return null;
+
+        var redirect = new ProjectileRedirectEvent(projectile);
+        RaiseLocalEvent(target, ref redirect);
+        if (redirect.Redirected)
+        {
+            _redirected[uid] = _zTransform.GetWorldPosition(uid);
+            RemComp<CEZShotComponent>(uid);
+            return null;
+        }
 
         var otherName = ToPrettyString(target);
         // Get damage required for destructible before base applies damage

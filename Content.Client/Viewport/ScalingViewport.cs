@@ -154,6 +154,8 @@ namespace Content.Client.Viewport
 
             DebugTools.AssertNotNull(_viewport);
 
+            var ev = new BeforeViewportRenderEvent(_viewport!);
+            _entityManager.EventBus.RaiseEvent(EventSource.Local, ref ev);
             RenderZLevels(handle, _viewport!); // CrystallEdge Process multi-Z rendering
 
             //_viewport!.Render();
@@ -354,6 +356,9 @@ namespace Content.Client.Viewport
             DebugTools.AssertNotNull(_viewport);
         }
     }
+
+    [ByRefEvent]
+    public readonly record struct BeforeViewportRenderEvent(IClydeViewport Viewport);
 
     /// <summary>
     ///     Defines how the viewport is stretched if it does not match the size of the control perfectly.

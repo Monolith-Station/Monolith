@@ -241,9 +241,25 @@ public partial class AtmosphereSystem
         if (!_atmosQuery.Resolve(grid, ref grid.Comp, false))
             return TileMixtureEnumerator.Empty;
 
-        return !grid.Comp.Tiles.TryGetValue(tile, out var atmosTile)
-            ? TileMixtureEnumerator.Empty
-            : new(atmosTile.AdjacentTiles);
+        if (!grid.Comp.Tiles.TryGetValue(tile, out var atmosTile))
+            return TileMixtureEnumerator.Empty;
+
+        if (atmosTile.Links is not { } links)
+            return new(atmosTile.AdjacentTiles);
+
+        if (excite)
+        {
+            foreach (var edge in links.Edges)
+            {
+                if (edge.Tile is not { } remote || !_atmosQuery.TryComp(remote.GridIndex, out var owner))
+                    continue;
+
+                AddActiveTile(owner, remote);
+                InvalidateVisuals(remote.GridIndex, remote.GridIndices);
+            }
+        }
+
+        return new(atmosTile.AdjacentTiles, links);
     }
 
     public void HotspotExpose(Entity<GridAtmosphereComponent?> grid, Vector2i tile, float exposedTemperature, float exposedVolume,

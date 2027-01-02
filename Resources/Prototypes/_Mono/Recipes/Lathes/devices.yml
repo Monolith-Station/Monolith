@@ -15,3 +15,21 @@
     Steel: 1500
     Silver: 250
     Gold: 50
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: WeaponFoldProjector
+  result: WeaponFoldProjector
+  completetime: 45
+  materialDiscountScale: 0
+  materials:
+    Steel: 15000
+    Plastic: 6250
+    Glass: 5000
+    Plasteel: 12500
+    Plasma: 3750
+    Gold: 5000
+    Lithium: 12500
+    Copper: 12500
+    UraniumFissile: 375
+    Iridite: 1250

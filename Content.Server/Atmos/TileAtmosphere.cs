@@ -59,6 +59,12 @@ namespace Content.Server.Atmos
         [ViewVariables]
         public AtmosDirection AdjacentBits = AtmosDirection.Invalid;
 
+        internal AirLinks? Links;
+        internal AtmosDirection AirDirections => AdjacentBits | (Links?.Directions ?? AtmosDirection.Invalid);
+        internal TileAtmosphere? AirNeighbor(int index) => AdjacentTiles[index] ?? Links?.Edges[index].Tile;
+        internal AtmosDirection ReturnDirection(int index) =>
+            Links?.Edges[index] is { Tile: not null } edge ? edge.Back : index.ToOppositeDir();
+
         [ViewVariables, Access(typeof(AtmosphereSystem), Other = AccessPermissions.ReadExecute)]
         public MonstermosInfo MonstermosInfo;
 

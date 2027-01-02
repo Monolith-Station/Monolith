@@ -126,9 +126,6 @@ namespace Content.Server.Atmos.Components
         public int InvalidatedCoordsCount => InvalidatedCoords.Count;
 
         [ViewVariables]
-        public long EqualizationQueueCycleControl { get; set; }
-
-        [ViewVariables]
         public AtmosphereProcessingState State { get; set; } = AtmosphereProcessingState.Revalidate;
     }
 }

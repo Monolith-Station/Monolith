@@ -617,6 +617,7 @@ namespace Content.Server.Atmos.EntitySystems
         private void UpdateProcessing(float frameTime)
         {
             _simulationStopwatch.Restart();
+            RefreshConnections();
 
             if (!_simulationPaused)
             {

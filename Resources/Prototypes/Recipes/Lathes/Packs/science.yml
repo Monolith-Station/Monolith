@@ -57,6 +57,7 @@
   - WeaponProtoKineticAccelerator
   # - WeaponTetherGun # Frontier
   - WeaponGauntletGorilla
+  - WeaponFoldProjector # Mono
 
 - type: latheRecipePack
   id: FauxTiles

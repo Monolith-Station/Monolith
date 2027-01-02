@@ -24,29 +24,46 @@ namespace Content.Server.Atmos.EntitySystems
                 Archive(tile, fireCount);
 
             tile.CurrentCycle = fireCount;
+            var keepActive = false;
             var adjacentTileLength = 0;
 
             for (var i = 0; i < Atmospherics.Directions; i++)
             {
                 var direction = (AtmosDirection) (1 << i);
-                if(tile.AdjacentBits.IsFlagSet(direction))
+                if(tile.AirDirections.IsFlagSet(direction))
                     adjacentTileLength++;
             }
 
             for(var i = 0; i < Atmospherics.Directions; i++)
             {
                 var direction = (AtmosDirection) (1 << i);
-                if (!tile.AdjacentBits.IsFlagSet(direction)) continue;
-                var enemyTile = tile.AdjacentTiles[i];
+                if (!tile.AirDirections.IsFlagSet(direction)) continue;
+                var enemyTile = tile.AirNeighbor(i);
 
                 // If the tile is null or has no air, we don't do anything for it.
                 if(enemyTile?.Air == null) continue;
-                if (fireCount <= enemyTile.CurrentCycle) continue;
-                Archive(enemyTile, fireCount);
+                var linked = tile.AdjacentTiles[i] == null;
+                var neighborGrid = gridAtmosphere;
+                if (linked)
+                {
+                    // Only one end solves a link. Grids have independent cycles and excited groups.
+                    neighborGrid = _atmosQuery.GetComponent(enemyTile.GridIndex);
+                    if (!tile.Links!.Edges[i].Primary)
+                    {
+                        if (CompareExchange(tile.Air, enemyTile.Air) != GasCompareResult.NoExchange)
+                            AddActiveTile(neighborGrid, enemyTile);
+                        continue;
+                    }
 
+                    Archive(tile, fireCount);
+                }
+                else if (fireCount <= enemyTile.CurrentCycle)
+                    continue;
+
+                Archive(enemyTile, neighborGrid.UpdateCounter);
                 var shouldShareAir = false;
 
-                if (ExcitedGroups && tile.ExcitedGroup != null && enemyTile.ExcitedGroup != null)
+                if (!linked && ExcitedGroups && tile.ExcitedGroup != null && enemyTile.ExcitedGroup != null)
                 {
                     if (tile.ExcitedGroup != enemyTile.ExcitedGroup)
                     {
@@ -56,8 +73,8 @@ namespace Content.Server.Atmos.EntitySystems
                     shouldShareAir = true;
                 } else if (CompareExchange(tile, enemyTile) != GasCompareResult.NoExchange)
                 {
-                    AddActiveTile(gridAtmosphere, enemyTile);
-                    if (ExcitedGroups)
+                    AddActiveTile(neighborGrid, enemyTile);
+                    if (!linked && ExcitedGroups)
                     {
                         var excitedGroup = tile.ExcitedGroup;
                         excitedGroup ??= enemyTile.ExcitedGroup;
@@ -80,7 +97,13 @@ namespace Content.Server.Atmos.EntitySystems
 
                 if (shouldShareAir)
                 {
-                    var difference = Share(tile, enemyTile, adjacentTileLength);
+                    if (linked)
+                    {
+                        keepActive = true;
+                        InvalidateVisuals(enemyTile.GridIndex, enemyTile.GridIndices);
+                    }
+
+                    var difference = Share(tile, enemyTile, adjacentTileLength, linked);
 
                     // Monstermos already handles this, so let's not handle it ourselves.
                     if (!MonstermosEqualization)
@@ -91,7 +114,7 @@ namespace Content.Server.Atmos.EntitySystems
                         }
                         else
                         {
-                            ConsiderPressureDifference(gridAtmosphere, enemyTile, i.ToOppositeDir(), -difference);
+                            ConsiderPressureDifference(neighborGrid, enemyTile, tile.ReturnDirection(i), -difference);
                         }
                     }
 
@@ -104,7 +127,7 @@ namespace Content.Server.Atmos.EntitySystems
 
             InvalidateVisuals(ent, tile);
 
-            var remove = true;
+            var remove = !keepActive;
 
             if(tile.Air!.Temperature > Atmospherics.MinimumTemperatureStartSuperConduction)
                 if (ConsiderSuperconductivity(gridAtmosphere, tile, true))
@@ -196,7 +219,7 @@ namespace Content.Server.Atmos.EntitySystems
         /// <summary>
         ///     Shares gas between two tiles. Part of LINDA.
         /// </summary>
-        public float Share(TileAtmosphere tileReceiver, TileAtmosphere tileSharer, int atmosAdjacentTurfs)
+        public float Share(TileAtmosphere tileReceiver, TileAtmosphere tileSharer, int atmosAdjacentTurfs, bool linked = false)
         {
             if (tileReceiver.Air is not {} receiver || tileSharer.Air is not {} sharer ||
                     tileReceiver.AirArchived == null || tileSharer.AirArchived == null)
@@ -267,7 +290,7 @@ namespace Content.Server.Atmos.EntitySystems
                 {
                     if (MathF.Abs(newSharerHeatCapacity / oldSharerHeatCapacity - 1) < 0.1)
                     {
-                        TemperatureShare(tileReceiver, tileSharer, Atmospherics.OpenHeatTransferCoefficient);
+                        TemperatureShare(tileReceiver, tileSharer, Atmospherics.OpenHeatTransferCoefficient, linked);
                     }
                 }
             }
@@ -283,17 +306,20 @@ namespace Content.Server.Atmos.EntitySystems
         /// <summary>
         ///     Shares temperature between two mixtures, taking a conduction coefficient into account.
         /// </summary>
-        public float TemperatureShare(TileAtmosphere tileReceiver, TileAtmosphere tileSharer, float conductionCoefficient)
+        public float TemperatureShare(TileAtmosphere tileReceiver, TileAtmosphere tileSharer, float conductionCoefficient, bool linked = false)
         {
             if (tileReceiver.Air is not { } receiver || tileSharer.Air is not { } sharer ||
                     tileReceiver.AirArchived == null || tileSharer.AirArchived == null)
                 return 0f;
 
-            var temperatureDelta = tileReceiver.AirArchived.Temperature - tileSharer.AirArchived.Temperature;
+            // Linked cells don't share an archive cycle. Conduct using their post-transfer heat capacities.
+            var first = linked ? receiver : tileReceiver.AirArchived;
+            var second = linked ? sharer : tileSharer.AirArchived;
+            var temperatureDelta = first.Temperature - second.Temperature;
             if (MathF.Abs(temperatureDelta) > Atmospherics.MinimumTemperatureDeltaToConsider)
             {
-                var heatCapacity = GetHeatCapacityArchived(tileReceiver);
-                var sharerHeatCapacity = GetHeatCapacityArchived(tileSharer);
+                var heatCapacity = GetHeatCapacity(first);
+                var sharerHeatCapacity = GetHeatCapacity(second);
 
                 if (sharerHeatCapacity > Atmospherics.MinimumHeatCapacity && heatCapacity > Atmospherics.MinimumHeatCapacity)
                 {
