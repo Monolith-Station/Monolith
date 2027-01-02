@@ -3,6 +3,8 @@
   id: AirlockHatchSDR
   suffix: SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/hatch-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDR ]
@@ -12,6 +14,8 @@
   id: AirlockHatchSDRSecure
   suffix: SDR Secure, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/hatch-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDRHigh ]
@@ -21,6 +25,8 @@
   id: AirlockHatchSDRCommand
   suffix: SDR Command, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/hatch-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDRCommand ]

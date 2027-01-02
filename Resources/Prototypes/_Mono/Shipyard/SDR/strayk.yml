@@ -34,5 +34,4 @@
             prefixCreator: '14'
         - type: StationJobs
           availableJobs:
-           SDRGefreiter: [ 0, 0 ]
            SDRSoldat: [ 0, 0 ]

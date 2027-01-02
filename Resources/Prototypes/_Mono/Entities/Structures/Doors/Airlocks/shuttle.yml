@@ -3,6 +3,8 @@
   id: AirlockExternalShuttleSDRLocked
   suffix: External, Docking, SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/shuttle-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDR ]
@@ -12,6 +14,8 @@
   id: AirlockExternalGlassShuttleSDRLocked
   suffix: SDR, Locked, Glass
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/shuttle-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDR ]

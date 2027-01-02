@@ -1,0 +1,37 @@
+#Author: Starch(!)
+
+- type: vessel
+  id: Roland
+  parent: BaseVesselIFFDisabled
+  name: RTS Roland
+  description: A close-range brawler equipped with several chain guns for both point defense and shredding targets in close range.
+  price: 65000
+  category: Small
+  group: Sdr
+  access: SDR
+  shuttlePath: /SharedMaps/_Mono/Shuttles/SDR/roland.yml
+  guidebookPage: Null
+  class:
+  - Pursuit
+  - Escort
+  engine:
+  - Uranium
+  cloakHunter: true
+
+- type: gameMap
+  id: Roland
+  mapName: 'Roland'
+  mapPath: /SharedMaps/_Mono/Shuttles/SDR/roland.yml
+  minPlayers: 0
+  stations:
+    Roland:
+      stationProto: StandardFrontierVessel
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Roland SDR{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+           SDRSoldat: [ 0, 0 ]

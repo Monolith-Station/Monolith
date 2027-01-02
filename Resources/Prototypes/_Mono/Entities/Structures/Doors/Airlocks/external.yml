@@ -3,6 +3,8 @@
   id: AirlockExternalGlassSDRLocked
   suffix: External, Glass, SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/external-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDR ]
@@ -14,6 +16,8 @@
   id: AirlockExternalSDRLocked
   suffix: External, SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/external-sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDR ]

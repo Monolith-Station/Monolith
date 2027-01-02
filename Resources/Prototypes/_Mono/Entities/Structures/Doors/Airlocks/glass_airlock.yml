@@ -3,6 +3,8 @@
   id: AirlockSDRGlass
   suffix: SDR, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDR ]
@@ -12,6 +14,8 @@
   id: AirlockSDRSecureGlass
   suffix: SDR Secure, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDRHigh ]
@@ -21,6 +25,8 @@
   id: AirlockSDRCommandGlass
   suffix: SDR Command, Locked
   components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Glass/sdr.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSDRCommand ]
