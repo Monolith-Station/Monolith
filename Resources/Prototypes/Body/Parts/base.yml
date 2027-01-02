@@ -90,7 +90,7 @@
     partType: Head
     toolName: "a head" # Shitmed Change
     vital: true
-    severIntegrity: 400 # Mono 4000 -> 400
+    severIntegrity: 4000 # Mono
     organs: # Shitmed Change
       brain:
         id: brain
@@ -106,19 +106,19 @@
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
-        damage: 500 # 5000 -> 500
+        damage: 5000 # 5000
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Slash
-        damage: 600 # 6000 -> 600
+        damage: 6000 # Mono
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Heat
-        damage: 700 # 7000 -> 700
+        damage: 7000 # Mono
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawnInContainer: true
