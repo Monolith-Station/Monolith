@@ -76,12 +76,12 @@
     walkModifier: 0.9
     sprintModifier: 0.9
   - type: ExplosionResistance
-    damageCoefficient: 0.25 # higher than M86 to give an edge versus good NVGs and medhud
+    damageCoefficient: 0.5
   - type: Tag
     tags:
     - RogueHardsuit
   - type: StaminaDamageResistance
-    coefficient: 0.25
+    coefficient: 0.5
 
 - type: entity
   parent: [ ClothingOuterHardsuitBase, BaseFactionGearPDVT3 ]
@@ -180,7 +180,7 @@
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
   - type: ExplosionResistance
-    damageCoefficient: 0.2
+    damageCoefficient: 0.6
   - type: FireProtection
     reduction: 0.8
   - type: Armor # Mono - Armor Value Changes

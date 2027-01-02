@@ -22,13 +22,14 @@
       map: ["enum.GunVisualLayers.Mag"]
   - type: GunWieldBonus
     minAngle: -10
-    maxAngle: -10
+    maxAngle: -30
   - type: Gun
     minAngle: 12
     maxAngle: 50
-    angleIncrease: 6
+    angleIncrease: 3.5
     angleDecay: 80
-    fireRate: 11 # 660 rpm
+    fireRate: 12.5 # 750 rpm
+    burstFireRate: 12.5
     shotsPerBurst: 3
     availableModes:
     - Burst

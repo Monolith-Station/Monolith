@@ -11,9 +11,9 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
-    maxIntensity: 60
+    maxIntensity: 75
     intensitySlope: 4
-    totalIntensity: 60
+    totalIntensity: 75
     maxTileBreak: 0
   - type: Projectile
     damage:
