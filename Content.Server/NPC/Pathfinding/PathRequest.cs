@@ -112,6 +112,7 @@ public sealed class BFSPathRequest : PathRequest
     // Mono Start
     public EntityCoordinates? PreferredDestination;
     internal float MinProgress;
+    internal bool RequireClearance;
     internal Vector2? Previous;
     // Mono End
 

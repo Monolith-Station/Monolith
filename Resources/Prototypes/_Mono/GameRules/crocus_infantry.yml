@@ -43,6 +43,7 @@
       attempts: 3
       stairInterval: 45
       stairRange: 14
+      objectiveStairRange: 24
       stairChance: 1
       transitRamps: true
 

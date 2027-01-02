@@ -62,6 +62,21 @@ public sealed class ExpeditionRoamTest
     }
 
     [Test]
+    public void TransitMustMakeProgressAcrossTheWholeHill()
+    {
+        var ramp = Ramp();
+        var roam = new ExpeditionRoam(new Vector2(-17.5f, 59.5f), new ExpeditionRoamSettings
+        {
+            TransitRamps = true, MinProgress = 4,
+        }) { ObjectiveFloor = new EntityUid(4) };
+        roam.Crossed(ramp, TimeSpan.Zero);
+        var south = ramp.Reverse() with { Tile = new Vector2i(150, 40), Step = Vector2i.Up };
+        var west = ramp.Reverse() with { Tile = new Vector2i(90, 39), Step = Vector2i.Left };
+        Assert.That(roam.Backtracks(south), Is.True);
+        Assert.That(roam.Backtracks(west), Is.False);
+    }
+
+    [Test]
     public void NarrowPatrolOnlyOnTheObjectiveFloor()
     {
         var ramp = Ramp();
@@ -105,6 +120,79 @@ public sealed class ExpeditionRoamTest
         Assert.That(soldier.BlockedStep(now + soldier.DetourMemory), Is.Null);
         soldier.RememberBlockedStep(alternate, now + soldier.DetourMemory, now + soldier.DetourMemory + TimeSpan.FromSeconds(1));
         Assert.That(soldier.BlockedStep(now + soldier.DetourMemory + TimeSpan.FromSeconds(2)), Is.EqualTo(alternate));
+    }
+
+    [Test]
+    public void ThinFixtureAtTileBoundarySurvivesTheNeighborFilter()
+    {
+        var samples = new Box2(8.125f, 1.125f, 8.875f, 1.875f);
+        var edge = new Box2(7.9f, 1f, 8.1f, 2f);
+        Assert.That(edge.Intersects(samples), Is.False);
+        Assert.That(PathfindingSystem.OverlapsSamples(edge, samples), Is.True);
+        Assert.That(PathfindingSystem.OverlapsSamples(edge.Translated(-Vector2.UnitX), samples), Is.False);
+    }
+
+    [Test]
+    public void RedirectRemembersTheWayOutOfTheTunnels()
+    {
+        var stair = Ramp() with { Tile = new Vector2i(-28, 76), Step = Vector2i.Up };
+        var roam = new ExpeditionRoam(new Vector2(-17.5f, 59.5f), new ExpeditionRoamSettings
+        {
+            TransitRamps = true, Radius = 14, StairRange = 14, ObjectiveStairRange = 24,
+        }) { ObjectiveFloor = stair.To };
+        var patrol = new ExpeditionPatrol(stair.To, [], 0, 1) { Roam = roam };
+        Assert.That(roam.InBounds(stair.Exit), Is.False);
+        Assert.That(Vector2.Distance(roam.Home, stair.Entrance), Is.LessThan(roam.ObjectiveStairRange));
+        roam.Crossed(stair, TimeSpan.Zero);
+        Assert.That(roam.Departure, Is.Null);
+        roam.Redirect(patrol, new Vector2(28.5f, 36.5f), new EntityUid(4), TimeSpan.FromMinutes(1));
+        Assert.That(roam.Departure, Is.EqualTo(stair.Reverse()));
+    }
+
+    [Test]
+    public void AlternateLaneMustBelongToThePlannedCrossing()
+    {
+        var ramp = Ramp();
+        var side = ramp with { Ramp = new EntityUid(4), Tile = ramp.Tile + Vector2i.Up };
+        Assert.That(ramp.SameLaneGroup(side), Is.True);
+        Assert.That(ramp.SameLaneGroup(side.Reverse()), Is.False);
+        Assert.That(ramp.SameLaneGroup(ramp with { Tile = ramp.Tile + Vector2i.Left }), Is.False);
+        Assert.That(ramp.SameLaneGroup(side with { Tile = side.Tile + Vector2i.Up }), Is.False);
+    }
+
+    [Test]
+    public void FailedTransferReleasesTheSquadAndRetriesBeforeTheVisitTimer()
+    {
+        var ramp = Ramp();
+        var now = TimeSpan.FromSeconds(5);
+        var retry = TimeSpan.FromSeconds(3);
+        var roam = new ExpeditionRoam(Vector2.Zero, new ExpeditionRoamSettings
+        {
+            TransitRamps = true,
+            StairInterval = TimeSpan.FromSeconds(45),
+        }) { ObjectiveFloor = ramp.To };
+        var patrol = new ExpeditionPatrol(ramp.From, [], 0, 1) { Roam = roam };
+        roam.StartTransfer(patrol, ramp, now, TimeSpan.FromSeconds(12));
+        Assert.That(roam.Route(ramp.From, now), Is.EqualTo(ramp));
+        roam.Reject(ramp, now, retry);
+        Assert.That(roam.Route(ramp.From, now), Is.Null);
+        Assert.That(roam.CheckStairsAt, Is.EqualTo(now));
+        Assert.That(roam.Rejected(ramp.Ramp, now), Is.True);
+        Assert.That(roam.Rejected(ramp.Ramp, now + retry), Is.False);
+    }
+
+    [Test]
+    public void InterruptedLeaderHandsOffWithoutExtendingTheLeg()
+    {
+        var leader = new EntityUid(5);
+        var deadline = TimeSpan.FromSeconds(12);
+        var patrol = new ExpeditionPatrol(Ramp().From, [], 0, 1) { Leader = leader, LegDeadline = deadline };
+        patrol.Relieve(new EntityUid(6), 2);
+        Assert.That(patrol.Order, Is.Zero);
+        patrol.Relieve(leader, 1);
+        Assert.That(patrol.Order, Is.EqualTo(1));
+        Assert.That(patrol.LeadIndex, Is.EqualTo(1));
+        Assert.That(patrol.LegDeadline, Is.EqualTo(deadline));
     }
 
     [Test]

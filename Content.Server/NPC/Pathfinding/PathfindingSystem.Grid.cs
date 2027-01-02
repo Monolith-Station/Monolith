@@ -242,6 +242,12 @@ public sealed partial class PathfindingSystem
         return point;
     }
 
+    internal static bool OverlapsSamples(Box2 bounds, Box2 samples)
+    {
+        var nearest = Vector2.Clamp(bounds.Center, samples.BottomLeft, samples.TopRight);
+        return bounds.Contains(SampleThinFixture(bounds, nearest));
+    }
+
     private static bool OverlapsSamples(FixturesComponent fixtures, Box2 samples)
     {
         foreach (var fixture in fixtures.Fixtures.Values)
@@ -250,7 +256,7 @@ public sealed partial class PathfindingSystem
                 continue;
             foreach (var proxy in fixture.Proxies)
             {
-                if (proxy.AABB.Intersects(samples))
+                if (OverlapsSamples(proxy.AABB, samples))
                     return true;
             }
         }
@@ -329,21 +335,19 @@ public sealed partial class PathfindingSystem
             return;
         }
 
-        var gridUid = ev.Component.GridUid;
         // Mono Start
-        var oldOrigin = GetOrigin(ev.OldPosition.Position);
-        if ((ev.ParentChanged || oldOrigin != GetOrigin(ev.NewPosition.Position)) &&
-            TryComp<GridPathfindingComponent>(ev.OldPosition.EntityId, out var oldGrid))
-        {
-            QueueChunk((ev.OldPosition.EntityId, oldGrid), oldOrigin, true);
-        }
-        // Mono End
+        var gridUid = ev.Component.GridUid;
+        var current = _lookup.GetAABBNoContainer(ev.Sender, ev.NewPosition.Position, ev.NewRotation);
+        var previous = ev.OldRotation == ev.NewRotation
+            ? current.Translated(ev.OldPosition.Position - ev.NewPosition.Position)
+            : _lookup.GetAABBNoContainer(ev.Sender, ev.OldPosition.Position, ev.OldRotation);
+        if (ev.ParentChanged || GetOrigin(previous.BottomLeft) != GetOrigin(current.BottomLeft) ||
+            GetOrigin(previous.TopRight) != GetOrigin(current.TopRight))
+            DirtyChunkArea(ev.OldPosition.EntityId, previous);
 
         if (gridUid != null)
-        {
-            var aabb = _lookup.GetAABBNoContainer(ev.Sender, ev.NewPosition.Position, ev.NewRotation);
-            DirtyChunkArea(gridUid.Value, aabb);
-        }
+            DirtyChunkArea(gridUid.Value, current);
+        // Mono End
     }
 
     private void OnGridInit(GridInitializeEvent ev)

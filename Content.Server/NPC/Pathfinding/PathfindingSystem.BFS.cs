@@ -92,7 +92,8 @@ public sealed partial class PathfindingSystem
             foreach (var neighbor in currentNode.Neighbors)
             {
                 // Mono Start
-                if (ReferenceEquals(currentNode, neighbor))
+                if (ReferenceEquals(currentNode, neighbor) || request.RequireClearance && neighbor.Data.IsFreeSpace &&
+                    (neighbor.Box.Width < request.Diameter || neighbor.Box.Height < request.Diameter))
                     continue;
                 // Mono End
 

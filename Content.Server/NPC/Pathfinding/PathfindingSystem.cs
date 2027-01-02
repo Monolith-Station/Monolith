@@ -305,7 +305,8 @@ namespace Content.Server.NPC.Pathfinding
             // Mono Start
             EntityCoordinates? preferredDestination = null,
             float minProgress = 0,
-            Vector2? previous = null)
+            Vector2? previous = null,
+            EntityCoordinates? landing = null)
             // Mono End
         {
             if (!TryComp(entity, out TransformComponent? start))
@@ -320,8 +321,9 @@ namespace Content.Server.NPC.Pathfinding
             }
 
             // Mono Start
-            var request = new BFSPathRequest(maxRange, limit, start.Coordinates, flags, layer, mask, cancelToken)
+            var request = new BFSPathRequest(maxRange, limit, landing ?? start.Coordinates, flags, layer, mask, cancelToken)
             {
+                RequireClearance = landing != null,
                 PreferredDestination = preferredDestination,
                 MinProgress = minProgress,
                 Previous = previous,

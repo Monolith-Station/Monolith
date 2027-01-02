@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Shared.Access.Systems;
+using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.StationRecords;
 using Content.Shared.Tag;
 using Robust.Shared.Map.Components;
@@ -20,6 +22,7 @@ public sealed partial class PathfindingSystem
     [Dependency] private TagSystem _tags = default!;
 
     [Dependency] private AccessReaderSystem _accessReader = default!;
+    [Dependency] private SharedDoorSystem _doors = default!;
 
     private void ConfigureExpeditionPath(EntityUid uid, PathRequest request)
     {
@@ -37,15 +40,25 @@ public sealed partial class PathfindingSystem
             request.AccessTags = _accessReader.FindAccessTags(uid);
     }
 
-    private bool CanUseAirlock(PathRequest request, PathPoly node)
+    private bool CanUseDoor(PathRequest request, PathPoly node, bool restricted)
     {
-        if (request.AccessTags == null || !_gridQuery.TryGetComponent(node.GraphUid, out var floor))
+        if (request.AccessTags == null)
+            return !restricted;
+        if (!_gridQuery.TryGetComponent(node.GraphUid, out var floor))
             return false;
 
         foreach (var uid in _maps.GetAnchoredEntities(node.GraphUid, floor, node.Box.Center.Floored()))
         {
-            if (_doorQuery.HasComponent(uid) && _accessQuery.TryGetComponent(uid, out var reader))
-                return _accessReader.IsAllowed(request.AccessTags, Array.Empty<StationRecordKey>(), uid, reader);
+            if (!_doorQuery.TryGetComponent(uid, out var door))
+                continue;
+            if (door.State is DoorState.Open or DoorState.Opening)
+                return true;
+            if (door.State != DoorState.Closed || !door.ClickOpen ||
+                TryComp<DoorBoltComponent>(uid, out var bolts) && _doors.IsBolted(uid, bolts) ||
+                TryComp<AirlockComponent>(uid, out var airlock) && !airlock.Powered)
+                return false;
+            return !restricted || _accessQuery.TryGetComponent(uid, out var reader) &&
+                _accessReader.IsAllowed(request.AccessTags, Array.Empty<StationRecordKey>(), uid, reader);
         }
         return false;
     }

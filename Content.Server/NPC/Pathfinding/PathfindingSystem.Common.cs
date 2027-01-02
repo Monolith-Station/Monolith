@@ -94,7 +94,7 @@ public sealed partial class PathfindingSystem
 
             // TODO: Handling power + door prying
             // Door we should be able to open
-            if (isDoor && (request.Flags & PathFlags.Interact) != 0x0 && (!isAccess || CanUseAirlock(request, end))) // Mono
+            if (isDoor && (request.Flags & PathFlags.Interact) != 0x0 && CanUseDoor(request, end, isAccess)) // Mono
             {
                 modifier += 0.5f;
             }

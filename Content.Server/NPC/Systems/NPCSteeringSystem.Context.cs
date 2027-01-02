@@ -156,7 +156,7 @@ public sealed partial class NPCSteeringSystem
         }
 
         // Grab the target position, either the next path node or our end goal..
-        var targetCoordinates = steering.DirectMove ? steering.Coordinates : GetTargetCoordinates(steering);
+        var targetCoordinates = directMove ? steering.Coordinates : GetTargetCoordinates(steering, ourCoordinates); // Mono
 
         if (!targetCoordinates.IsValid(EntityManager))
         {
@@ -165,20 +165,6 @@ public sealed partial class NPCSteeringSystem
         }
 
         var needsPath = false;
-
-        // If the next node is invalid then get new ones
-        if (!targetCoordinates.IsValid(EntityManager))
-        {
-            if (!directMove && steering.CurrentPath.TryPeek(out var poly) &&
-                (poly.Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0)
-            {
-                steering.CurrentPath.Dequeue();
-                // Try to get the next node temporarily.
-                targetCoordinates = GetTargetCoordinates(steering);
-                needsPath = true;
-                ResetStuck(steering, ourCoordinates);
-            }
-        }
 
         // Check if mapids match.
         var targetMap = _transform.ToMapCoordinates(targetCoordinates);
@@ -268,7 +254,7 @@ public sealed partial class NPCSteeringSystem
 
                 // Alright just adjust slightly and grab the next node so we don't stop moving for a tick.
                 // TODO: If it's the last node just grab the target instead.
-                targetCoordinates = GetTargetCoordinates(steering);
+                targetCoordinates = GetTargetCoordinates(steering, ourCoordinates); // Mono
 
                 if (!targetCoordinates.IsValid(EntityManager))
                 {
@@ -551,17 +537,24 @@ public sealed partial class NPCSteeringSystem
     }
 
     /// <summary>
-    /// Get the coordinates we should be heading towards.
+    /// Mono - Get the coordinates we should be heading towards.
     /// </summary>
-    private EntityCoordinates GetTargetCoordinates(NPCSteeringComponent steering)
+    private EntityCoordinates GetTargetCoordinates(NPCSteeringComponent steering, EntityCoordinates current)
     {
         // Depending on what's going on we may return the target or a pathfind node.
 
         // Even if we're at the last node may not be able to head to target in case we get stuck on a corner or the likes.
-        if (_pathfinding && steering.CurrentPath.Count >= 1 && steering.CurrentPath.TryPeek(out var nextTarget))
+        // Mono Start
+        if (_pathfinding && steering.CurrentPath.TryPeek(out var nextTarget))
         {
-            return GetCoordinates(nextTarget);
+            if (nextTarget.IsValid())
+                return nextTarget.Coordinates;
+
+            // If the next node is invalid then get new ones
+            steering.CurrentPath.Clear();
+            ResetStuck(steering, current);
         }
+        // Mono End
 
         return steering.Coordinates;
     }

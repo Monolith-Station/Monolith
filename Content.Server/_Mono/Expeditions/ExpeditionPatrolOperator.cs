@@ -26,6 +26,7 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public TimeSpan LegDeadline;
     public TimeSpan RegroupUntil;
     public int LeadIndex;
+    public EntityUid Leader;
     public ExpeditionRoam? Roam;
     public List<EntityCoordinates>? Posts;
     private EntityCoordinates _danger;
@@ -88,8 +89,19 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
                incoming.X * outgoing.X + incoming.Y * outgoing.Y > 0;
     }
 
+    public void Relieve(EntityUid member, int replacement)
+    {
+        if (member != Leader || RegroupUntil != default)
+            return;
+
+        Leader = default;
+        LeadIndex = replacement;
+        Order++;
+    }
+
     public void Advance(TimeSpan resume, bool reverse, bool watch = false)
     {
+        Leader = default;
         Watching = watch;
         if (Roam != null)
         {
@@ -171,7 +183,9 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                     var index = (patrol.LeadIndex + i) % squad.Members.Count;
                     var leader = squad.Members[index];
                     if (!_entities.HasComponent<ActiveNPCComponent>(leader) ||
-                        !_entities.TryGetComponent<TransformComponent>(leader, out var leaderTransform) || leaderTransform.ParentUid != patrol.Grid)
+                        !_entities.TryGetComponent<TransformComponent>(leader, out var leaderTransform) || leaderTransform.ParentUid != patrol.Grid ||
+                        leader != uid && (!_entities.TryGetComponent<ExpeditionSoldierComponent>(leader, out var candidate) ||
+                            candidate.Crossing || now < candidate.AlertUntil || now < candidate.UnderFireUntil))
                         continue;
                     patrol.LeadIndex = index;
                     if (_entities.System<ExpeditionSquadSystem>().TryRoamStairs(leader, leaderTransform, patrol, roam, now))
@@ -226,6 +240,8 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                     rank = count;
                 count++;
             }
+            if (rank == 0 && patrol.Roam != null)
+                patrol.Leader = uid;
             var destination = patrol.Destination(rank, Math.Max(1, count), Spacing);
             if (patrol.Avoids(transform.LocalPosition, destination.Position, now))
             {
@@ -320,6 +336,22 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
         if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
             return;
 
+        if (soldier.Squad is { Patrol: { Roam: { Ready: true } } patrol } squad && patrol.Leader == uid &&
+            soldier.PatrolOrder == patrol.Order)
+        {
+            for (var i = 1; i < squad.Members.Count; i++)
+            {
+                var index = (patrol.LeadIndex + i) % squad.Members.Count;
+                var next = squad.Members[index];
+                if (next == uid || !_entities.HasComponent<ActiveNPCComponent>(next) ||
+                    !_entities.TryGetComponent<ExpeditionSoldierComponent>(next, out var other) || other.Crossing ||
+                    other.PatrolOrder != patrol.Order && (_timing.CurTime < other.AlertUntil || _timing.CurTime < other.UnderFireUntil) ||
+                    !_entities.TryGetComponent<TransformComponent>(next, out var transform) || transform.ParentUid != patrol.Grid)
+                    continue;
+                patrol.Relieve(uid, index);
+                break;
+            }
+        }
         Stop(uid, soldier);
     }
 

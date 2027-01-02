@@ -1,3 +1,4 @@
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Destructible;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
@@ -88,8 +89,14 @@ public sealed partial class NPCSteeringSystem
                 {
                     if (!TryComp<DoorComponent>(ent, out var door))
                         continue;
-                    if (door.State == DoorState.Opening || door.State == DoorState.Closed && _interaction.InteractionActivate(uid, ent))
+                    if (door.State == DoorState.Closed)
+                        _interaction.InteractionActivate(uid, ent);
+                    if (door.State == DoorState.Opening)
                         return SteeringObstacleStatus.Continuing;
+                    if (door.State == DoorState.Open)
+                        return SteeringObstacleStatus.Completed;
+                    if (TryComp<ExpeditionSoldierComponent>(uid, out var soldier))
+                        soldier.RememberBlockedStep(poly.Coordinates, component.LastStuckTime, _timing.CurTime);
                     return SteeringObstacleStatus.Failed;
                 }
                 return SteeringObstacleStatus.Completed;
