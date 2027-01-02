@@ -233,6 +233,15 @@ public sealed partial class PathfindingSystem
     }
 
     // Mono Start
+    internal static Vector2 SampleThinFixture(Box2 bounds, Vector2 point)
+    {
+        if (bounds.Width < 2 * StepOffset && MathF.Abs(bounds.Center.X - point.X) <= StepOffset)
+            point.X = bounds.Center.X;
+        if (bounds.Height < 2 * StepOffset && MathF.Abs(bounds.Center.Y - point.Y) <= StepOffset)
+            point.Y = bounds.Center.Y;
+        return point;
+    }
+
     private static bool OverlapsSamples(FixturesComponent fixtures, Box2 samples)
     {
         foreach (var fixture in fixtures.Fixtures.Values)
@@ -551,15 +560,19 @@ public sealed partial class PathfindingSystem
                                 }
 
                                 // Do an AABB check first as it's probably faster, then do an actual point check.
+                                // Mono Start
                                 var intersects = false;
-
+                                var sample = localPos;
                                 foreach (var proxy in fixture.Proxies)
                                 {
-                                    if (!proxy.AABB.Contains(localPos))
+                                    sample = SampleThinFixture(proxy.AABB, localPos);
+                                    if (!proxy.AABB.Contains(sample))
                                         continue;
 
                                     intersects = true;
+                                    break;
                                 }
+                                // Mono End
 
                                 if (!intersects ||
                                     !_xformQuery.TryGetComponent(ent, out var xform))
@@ -567,7 +580,7 @@ public sealed partial class PathfindingSystem
                                     continue;
                                 }
 
-                                if (!_fixtures.TestPoint(fixture.Shape, new Transform(xform.LocalPosition, xform.LocalRotation), localPos))
+                                if (!_fixtures.TestPoint(fixture.Shape, new Transform(xform.LocalPosition, xform.LocalRotation), sample)) // Mono
                                 {
                                     continue;
                                 }

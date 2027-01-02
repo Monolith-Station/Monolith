@@ -27,6 +27,11 @@ public sealed partial class PathfindingSystem
             return;
 
         request.Diameter = 2 * soldier.PathClearance;
+        if (soldier.BlockedStep(_timing.CurTime) is { } step)
+        {
+            request.BlockedStep = step;
+            request.DetourCost = soldier.DetourCost;
+        }
         const PathFlags openDoor = PathFlags.Interact | PathFlags.Access;
         if ((request.Flags & openDoor) == openDoor)
             request.AccessTags = _accessReader.FindAccessTags(uid);

@@ -314,6 +314,13 @@ public sealed partial class NPCSteeringSystem
                 // B) NPCs still try to move in locked containers (e.g. cow, hamster)
                 // and I don't want to spam grafana even harder than it gets spammed rn.
                 Log.Debug($"NPC {ToPrettyString(uid)} found stuck at {ourCoordinates}");
+                // Mono Start
+                if (!directMove && steering.CurrentPath.TryPeek(out var blocked) && blocked.Data.IsFreeSpace &&
+                    TryComp<ExpeditionSoldierComponent>(uid, out var soldier))
+                {
+                    soldier.RememberBlockedStep(blocked.Coordinates, steering.LastStuckTime, _timing.CurTime);
+                }
+                // Mono End
                 needsPath = true;
 
                 if (stuckTime.TotalSeconds > maxStuckTime * 3)

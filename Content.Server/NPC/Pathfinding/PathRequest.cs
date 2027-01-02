@@ -20,6 +20,8 @@ public abstract class PathRequest
     // Mono Start
     internal CancellationToken Cancellation { get; }
     internal float Diameter;
+    internal EntityCoordinates BlockedStep;
+    internal float DetourCost;
     internal ICollection<ProtoId<AccessLevelPrototype>>? AccessTags;
     // Mono End
     public Task<PathResult> Task => Tcs.Task;

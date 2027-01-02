@@ -241,8 +241,9 @@ public sealed partial class ExpeditionSquadSystem
     {
         if (roam.Transfer is { } current && current.From == patrol.Grid && now < roam.TransferUntil)
             return true;
-        var travelling = roam.TransitRamps && roam.ObjectiveFloor != null && !roam.InBounds(eye.LocalPosition);
-        if (roam.Return != null || now < roam.CheckStairsAt || roam.StairInterval <= TimeSpan.Zero ||
+        var onMission = roam.TransitRamps && roam.ObjectiveFloor != null;
+        var travelling = onMission && !roam.InBounds(eye.LocalPosition);
+        if (roam.Pending || roam.Return != null || now < roam.CheckStairsAt || roam.StairInterval <= TimeSpan.Zero ||
             !travelling && roam.ObjectiveFloor != null && (roam.ObjectiveFloor == patrol.Grid || !roam.InBounds(eye.LocalPosition)) ||
             !TryComp<ExpeditionSoldierComponent>(leader, out var soldier) || ClaimedRecruit(leader) ||
             now < soldier.AlertUntil || now < soldier.DefensiveUntil || now < soldier.DisengagedUntil ||
@@ -250,11 +251,13 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         var first = roam.CheckStairsAt == default;
-        roam.CheckStairsAt = now + (travelling ? soldier.MoveInterval : roam.StairInterval);
-        if (first && !travelling || !_random.Prob(roam.StairChance))
+        roam.CheckStairsAt = now + (onMission ? soldier.MoveInterval : roam.StairInterval);
+        if (first && !onMission || !_random.Prob(roam.StairChance))
             return false;
 
         var origin = eye.LocalPosition;
+        var checkLanding = onMission && !travelling;
+        var center = checkLanding ? roam.Home : origin;
         var range = roam.StairRange;
         var best = float.PositiveInfinity;
         ExpeditionStair? choice = null;
@@ -267,7 +270,7 @@ public sealed partial class ExpeditionSquadSystem
                 continue;
             var lower = offset > 0 ? patrol.Grid : other.Owner;
             _ramps.Clear();
-            _lookup.GetEntitiesInRange(new EntityCoordinates(lower, origin), range, _ramps, LookupFlags.Static | LookupFlags.Approximate);
+            _lookup.GetEntitiesInRange(new EntityCoordinates(lower, center), range, _ramps, LookupFlags.Static | LookupFlags.Approximate);
             foreach (var (uid, slope) in _ramps)
             {
                 if (!slope.Stick || slope.Corner || slope.HeightCurve is not [>= 1, .., < 1])
@@ -286,7 +289,8 @@ public sealed partial class ExpeditionSquadSystem
                         continue;
                     score += Vector2.Distance(stair.Exit, roam.Home);
                 }
-                if (distance > range || score >= best || roam.Backtracks(stair) || !travelling && !roam.InBounds(stair.Exit) ||
+                if (Vector2.DistanceSquared(center, stair.Entrance) > range * range || score >= best || roam.Backtracks(stair) ||
+                    !travelling && !roam.InBounds(stair.Exit) || checkLanding && roam.Rejected(uid, now) ||
                     patrol.Avoids(origin, stair.Entrance, now) ||
                     !roam.TransitRamps && offset > 0 && (!TryComp<RoofComponent>(other.Owner, out var roof) || !SharedRoofSystem.HasRoofFlag(roof, stair.Tile + step)) ||
                     !OpenStair(leader, soldier, stair))
@@ -299,10 +303,7 @@ public sealed partial class ExpeditionSquadSystem
         if (choice is not { } route)
             return false;
 
-        patrol.Advance(now, true);
-        roam.Transfer = route;
-        roam.TransferUntil = now + soldier.StairTimeout + soldier.StairTimeout;
-        roam.CheckStairsAt = roam.TransferUntil + roam.StairInterval;
+        roam.StartTransfer(patrol, route, leader, EntityManager.System<PathfindingSystem>(), now, soldier.StairTimeout, checkLanding);
         return true;
     }
 

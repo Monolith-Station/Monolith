@@ -4,6 +4,7 @@ using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Pathfinding;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 
 namespace Content.Tests.Server._Mono.Expeditions;
@@ -58,6 +59,52 @@ public sealed class ExpeditionRoamTest
         roam.Crossed(ramp, TimeSpan.Zero);
         Assert.That(roam.Home, Is.EqualTo(target));
         Assert.That(roam.Route(ramp.To, TimeSpan.FromMinutes(1)), Is.Null);
+    }
+
+    [Test]
+    public void NarrowPatrolOnlyOnTheObjectiveFloor()
+    {
+        var ramp = Ramp();
+        var now = TimeSpan.FromSeconds(10);
+        var roam = new ExpeditionRoam(ramp.Exit, new ExpeditionRoamSettings
+        {
+            TransitRamps = true,
+            StairInterval = TimeSpan.FromSeconds(45),
+            Radius = 14,
+        }) { ObjectiveFloor = ramp.From, ObjectiveRadius = 8 };
+        roam.Crossed(ramp, now);
+        Assert.That(roam.CheckStairsAt, Is.EqualTo(now));
+        Assert.That(roam.PatrolRadius(ramp.To), Is.EqualTo(14));
+        Assert.That(roam.PatrolRadius(ramp.From), Is.EqualTo(8));
+    }
+
+    [Test]
+    public void ThinGateBetweenSamplesStillBlocksTheLane()
+    {
+        var gate = new Box2(29.4f, 42f, 29.6f, 43f);
+        var sample = new Vector2(29.375f, 42.625f);
+        Assert.That(gate.Contains(sample), Is.False);
+        Assert.That(gate.Contains(PathfindingSystem.SampleThinFixture(gate, sample)), Is.True);
+        var beside = new Vector2(29.125f, 42.625f);
+        Assert.That(PathfindingSystem.SampleThinFixture(gate, beside), Is.EqualTo(beside));
+        var horizontal = new Box2(29f, 42.4f, 30f, 42.6f);
+        Assert.That(horizontal.Contains(PathfindingSystem.SampleThinFixture(horizontal, sample)), Is.True);
+    }
+
+    [Test]
+    public void RememberTheBlockedStepUntilTheDetourExpires()
+    {
+        var ramp = Ramp();
+        var blocked = new EntityCoordinates(ramp.To, new Vector2(113.5f, 51.5f));
+        var alternate = new EntityCoordinates(ramp.To, new Vector2(114.5f, 52.5f));
+        var soldier = new ExpeditionSoldierComponent { DetourMemory = TimeSpan.FromSeconds(12) };
+        var now = TimeSpan.FromSeconds(5);
+        soldier.RememberBlockedStep(blocked, TimeSpan.Zero, now);
+        soldier.RememberBlockedStep(alternate, TimeSpan.Zero, now + TimeSpan.FromSeconds(1));
+        Assert.That(soldier.BlockedStep(now + TimeSpan.FromSeconds(2)), Is.EqualTo(blocked));
+        Assert.That(soldier.BlockedStep(now + soldier.DetourMemory), Is.Null);
+        soldier.RememberBlockedStep(alternate, now + soldier.DetourMemory, now + soldier.DetourMemory + TimeSpan.FromSeconds(1));
+        Assert.That(soldier.BlockedStep(now + soldier.DetourMemory + TimeSpan.FromSeconds(2)), Is.EqualTo(alternate));
     }
 
     [Test]

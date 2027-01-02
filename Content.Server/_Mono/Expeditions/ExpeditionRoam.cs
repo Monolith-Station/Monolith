@@ -51,6 +51,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
     private float _length;
 
     public EntityUid? ObjectiveFloor;
+    public float ObjectiveRadius;
     public bool Ready => _trail.Count > 0;
     public Vector2 End => _trail[^1];
     public bool TransitRamps => settings.TransitRamps;
@@ -65,6 +66,44 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
     public ExpeditionStair? Transfer;
     public TimeSpan TransferUntil;
     private Dictionary<EntityUid, ExpeditionStair> _crossings = new();
+    private Dictionary<EntityUid, TimeSpan>? _rejectedRamps;
+    public bool Pending => _pending;
+
+    public bool Rejected(EntityUid ramp, TimeSpan now) =>
+        _rejectedRamps != null && _rejectedRamps.TryGetValue(ramp, out var retry) && now < retry;
+
+    public async void StartTransfer(ExpeditionPatrol patrol, ExpeditionStair stair, EntityUid leader,
+        PathfindingSystem paths, TimeSpan now, TimeSpan timeout, bool checkLanding)
+    {
+        if (checkLanding)
+        {
+            var order = patrol.Order;
+            _pending = true;
+            try
+            {
+                var result = await paths.GetPath(leader, new EntityCoordinates(stair.To, stair.Exit),
+                    new EntityCoordinates(stair.To, home), Math.Min(settings.MinProgress, PatrolRadius(stair.To)),
+                    CancellationToken.None, paths.GetFlags(leader));
+                if (order != patrol.Order)
+                    return;
+                if (result.Result != PathResult.Path)
+                {
+                    (_rejectedRamps ??= new())[stair.Ramp] = now + StairInterval;
+                    CheckStairsAt = now;
+                    return;
+                }
+            }
+            finally
+            {
+                _pending = false;
+            }
+        }
+
+        patrol.Advance(now, true);
+        Transfer = stair;
+        TransferUntil = now + timeout + timeout;
+        CheckStairsAt = TransferUntil + StairInterval;
+    }
 
     public ExpeditionStair? Route(EntityUid from, TimeSpan now)
     {
@@ -96,7 +135,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         _crossings[stair.From] = stair;
         Transfer = null;
         LastRamp = stair.Ramp;
-        CheckStairsAt = now + StairInterval;
+        CheckStairsAt = TransitRamps && ObjectiveFloor != null ? now : now + StairInterval;
     }
 
     public void Redirect(ExpeditionPatrol patrol, Vector2 objective, EntityUid floor, TimeSpan now)
@@ -105,6 +144,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
             return;
 
         Transfer = null;
+        _rejectedRamps?.Clear();
         CheckStairsAt = default;
         if (Return != null)
             ReturnAt = now;
@@ -116,6 +156,10 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
     }
 
     public bool InBounds(Vector2 point) => Vector2.DistanceSquared(home, point) <= settings.Radius * settings.Radius;
+
+    internal float PatrolRadius(EntityUid grid) => grid == ObjectiveFloor && ObjectiveRadius > 0
+        ? Math.Min(settings.Radius, ObjectiveRadius)
+        : settings.Radius;
 
     public void Clear(bool failed)
     {
@@ -171,7 +215,14 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         try
         {
             var progress = settings.MinProgress * settings.MinProgress;
-            if (_goal == null || Vector2.DistanceSquared(origin, _goal.Value) <= (_indoor ? tolerance * tolerance : progress))
+            var radius = PatrolRadius(patrol.Grid);
+            var approaching = patrol.Grid == ObjectiveFloor && Vector2.DistanceSquared(origin, home) > radius * radius;
+            if (approaching && _attempt == 0)
+            {
+                _goal = home;
+                _indoor = false;
+            }
+            else if (_goal == null || Vector2.DistanceSquared(origin, _goal.Value) <= (_indoor ? tolerance * tolerance : progress))
             {
                 _goal = PickShop(roads, origin, random, tolerance);
                 _indoor = _goal != null;
@@ -179,7 +230,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
             if (_goal == null)
             {
                 var (sin, cos) = MathF.SinCos(random.NextFloat(0, MathF.Tau));
-                var destinationOffset = new Vector2(cos, sin) * settings.Radius;
+                var destinationOffset = new Vector2(cos, sin) * radius;
                 if (Vector2.DistanceSquared(origin, home + destinationOffset) < settings.LegRange * settings.LegRange)
                     destinationOffset = -destinationOffset;
                 _goal = ObjectiveFloor != null && !InBounds(origin) && _attempt > 0
@@ -187,21 +238,29 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
                     : home + destinationOffset;
             }
             var goal = _goal.Value;
-            var result = await paths.GetRandomPath(leader, settings.LegRange, CancellationToken.None,
-                settings.Nodes, paths.GetFlags(leader), new EntityCoordinates(patrol.Grid, goal), settings.MinProgress, _previous);
+            var target = new EntityCoordinates(patrol.Grid, goal);
+            var flags = paths.GetFlags(leader);
+            var result = approaching && goal == home && InBounds(origin)
+                ? await paths.GetPath(leader, new EntityCoordinates(patrol.Grid, origin), target,
+                    Math.Min(settings.MinProgress, radius), CancellationToken.None, flags)
+                : await paths.GetRandomPath(leader, settings.LegRange, CancellationToken.None,
+                    settings.Nodes, flags, target, settings.MinProgress, _previous);
             if (order != patrol.Order)
                 return;
             if (result.Result != PathResult.Path || result.Path.Count == 0)
             {
                 _goal = null;
+                if (approaching && ++_attempt < settings.Attempts)
+                    return;
+                _attempt = 0;
                 patrol.LeadIndex++;
                 patrol.NextCheck += retry;
                 return;
             }
 
             var end = result.Path.Count - 1;
-            var limit = Math.Max(settings.Radius * settings.Radius, Vector2.DistanceSquared(home, origin));
-            if (ObjectiveFloor != null && !InBounds(origin))
+            var limit = Math.Max(radius * radius, Vector2.DistanceSquared(home, origin));
+            if (approaching || ObjectiveFloor != null && !InBounds(origin))
                 limit = float.PositiveInfinity;
             for (var i = 0; i <= end; i++)
             {

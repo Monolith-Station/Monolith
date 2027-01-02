@@ -75,6 +75,8 @@ public sealed partial class PathfindingSystem
                       (end.Box.Width < request.Diameter || end.Box.Height < request.Diameter)
             ? request.Diameter * request.Diameter / (end.Box.Width * end.Box.Height)
             : 0f;
+        if (request.DetourCost > 0 && request.BlockedStep == end.Coordinates)
+            squeeze += request.DetourCost;
         // Mono End
 
         // TODO

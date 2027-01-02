@@ -356,6 +356,27 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public TimeSpan DetourTime;
 
+    [DataField(required: true)]
+    public TimeSpan DetourMemory;
+
+    [DataField(required: true)]
+    public float DetourCost;
+
+    private EntityCoordinates _blockedStep;
+    private TimeSpan _blockedAt;
+
+    internal void RememberBlockedStep(EntityCoordinates step, TimeSpan stuckSince, TimeSpan now)
+    {
+        if (_blockedAt > stuckSince)
+            return;
+
+        _blockedStep = step;
+        _blockedAt = now;
+    }
+
+    internal EntityCoordinates? BlockedStep(TimeSpan now) =>
+        _blockedStep.EntityId.IsValid() && now < _blockedAt + DetourMemory ? _blockedStep : null;
+
     public TimeSpan RollAfter;
     public TimeSpan SteerUntil;
     public Vector2 SteerDirection;
