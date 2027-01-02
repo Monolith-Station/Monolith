@@ -29527,3 +29527,10 @@ Entries:
   id: 3113
   time: '2027-01-02T01:09:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5420
+- author: kasature90
+  changes:
+    - type: Tweak
+      message: Hopefully improved AI pathfinding.
+  id: 3114
+  time: '2027-01-02T03:04:43.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5422
