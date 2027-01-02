@@ -13,6 +13,8 @@
   - WeaponShotgunBigBuddy
   - WeaponShotgunJack
   - ClothingBackpackJack
+  - WeaponLMGJill
+  - ClothingBackpackJill
   - WeaponRevolverMeLat
   technologyPrerequisites:
   - MercArmementSimple
