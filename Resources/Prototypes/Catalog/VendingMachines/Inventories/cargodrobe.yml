@@ -43,3 +43,45 @@
     ToyFigurineCargoTech: 1
     ToyFigurineSalvage: 1
     ToyFigurineQuartermaster: 1
+
+- type: vendingMachineInventory
+  id: CargoDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackCargo: 4294967295
+    ClothingBackpackSatchelCargo: 4294967295
+    ClothingBackpackDuffelCargo: 4294967295
+    ClothingBackpackMessengerCargo: 4294967295
+    ClothingOuterEVASuitCargo: 4294967295
+    ClothingUniformJumpsuitCargo: 4294967295
+    ClothingUniformJumpskirtCargo: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingHandsGlovesFingerless: 4294967295
+    ClothingHeadHatCargosoft: 4294967295
+    ClothingHeadBandBrown: 4294967295
+    ClothingHeadsetCargo: 4294967295
+    EncryptionKeyCargo: 4294967295
+    ClothingOuterWinterCargo: 4294967295
+    ClothingShoesBootsWinterCargo: 4294967295
+    ClothingNeckScarfStripedBrown: 4294967295
+    ClothingBackpackSalvage: 4294967295
+    ClothingBackpackSatchelSalvage: 4294967295
+    ClothingBackpackDuffelSalvage: 4294967295
+    ClothingBackpackMessengerSalvage: 4294967295
+    ClothingOuterEVASuitSalvage: 4294967295
+    ClothingBeltSalvageWebbing: 4294967295
+    ClothingUniformJumpsuitSalvageSpecialist: 4294967295
+    ClothingOuterWinterMiner: 4294967295
+    ClothingShoesBootsWinterMiner: 4294967295
+    ClothingHeadsetMining: 4294967295
+    ClothingShoesBootsSalvage: 4294967295
+    ClothingMaskGasExplorer: 4294967295
+    ClothingNeckCloakMiner: 4294967295
+    ClothingHeadsetAltCargo: 4294967295
+    RubberStampQm: 4294967295
+  contrabandInventory:
+    ClothingHeadHatCargosoftFlipped: 4294967295
+    ClothingNeckCloakHerald: 4294967295
+    ClothingNeckCloakGoliathCloak: 4294967295
+    ToyFigurineCargoTech: 4294967295
+    ToyFigurineSalvage: 4294967295
+    ToyFigurineQuartermaster: 4294967295

@@ -27,3 +27,29 @@
     ToyFigurineLawyer: 1
   # emaggedInventory: # Frontier
   #   CyberPen: 1 # Frontier
+
+- type: vendingMachineInventory
+  id: LawDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingUniformJumpsuitLawyerBlue: 4294967295
+    ClothingUniformJumpskirtLawyerBlue: 4294967295
+    ClothingUniformJumpsuitLawyerPurple: 4294967295
+    ClothingUniformJumpskirtLawyerPurple: 4294967295
+    ClothingUniformJumpsuitLawyerRed: 4294967295
+    ClothingUniformJumpskirtLawyerRed: 4294967295
+    ClothingUniformJumpsuitLawyerBlack: 4294967295
+    ClothingUniformJumpskirtLawyerBlack: 4294967295
+    ClothingUniformJumpsuitLawyerGood: 4294967295
+    ClothingUniformJumpskirtLawyerGood: 4294967295
+    ClothingShoesBootsLaceup: 4294967295
+    ClothingNeckLawyerbadge: 4294967295
+    RubberStampLawyer: 4294967295
+    BriefcaseBrown: 4294967295
+    HyperlinkBookSpaceLaw: 4294967295
+    LuxuryPen: 4294967295
+    HandLabeler: 4294967295
+  contrabandInventory:
+    ClothingOuterRobesJudge: 4294967295
+    ClothingHeadHatPwig: 4294967295
+    # SpaceCash100: 4294967295
+    ToyFigurineLawyer: 4294967295

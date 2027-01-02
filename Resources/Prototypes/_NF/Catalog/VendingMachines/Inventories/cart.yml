@@ -90,3 +90,93 @@
   contrabandInventory:
     BalloonNT: 2
     LuxuryPen: 1
+
+- type: vendingMachineInventory
+  id: NFPTechInventoryPOI #Mono
+  startingInventory:
+    ContractorPDA: 4294967295
+    ClearNFPDA: 4294967295
+    ContractorIDCard: 4294967295
+    ClothingHeadsetGrey: 4294967295
+    RubberStampStc: 4294967295
+    RubberStampCaptain: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampDenied: 4294967295
+    BoxPaper: 4294967295
+    BoxPaperOffice: 4294967295
+    BoxPaperCaptainsThoughts: 4294967295
+    BoxEnvelope: 4294967295
+    BoxFolderClipboard: 4294967295
+    BoxFolderSr: 4294967295
+    BoxFolderBlue: 4294967295
+    BoxFolderRed: 4294967295
+    BoxFolderYellow: 4294967295
+    HandLabeler: 4294967295
+    BrbSign: 4294967295
+    DeskBell: 4294967295
+    EncryptionKeySecurity: 4294967295
+    EncryptionKeyService: 4294967295
+    AccessConfigurator: 4294967295
+  contrabandInventory:
+    BalloonNT: 4294967295
+    LuxuryPen: 4294967295
+
+- type: vendingMachineInventory
+  id: NFPTechNfsdInventoryPOI #Mono
+  startingInventory:
+    CadetPDA: 4294967295
+    DeputyPDA: 4294967295
+    BrigmedicNFPDA: 4294967295
+    SergeantPDA: 4294967295
+    BailiffPDA: 4294967295
+    ClearNFPDA: 4294967295
+    ContractorIDCard: 4294967295
+    ClothingHeadsetPrison: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampDenied: 4294967295
+    Pen: 4294967295
+    BoxPaper: 4294967295
+    BoxPaperOffice: 4294967295
+    BoxPaperCaptainsThoughts: 4294967295
+    BoxEnvelope: 4294967295
+    BoxFolderNfsdForms: 4294967295
+    BoxFolderNfsdFormsBrown: 4294967295
+    BoxFolderGreen: 4294967295
+    BoxFolderRed: 4294967295
+    HandLabeler: 4294967295
+    EncryptionKeyNfsd: 4294967295
+    EncryptionKeyCommand: 4294967295
+    ClothingNeckFormalTSF: 4294967295
+    ClothingNeckFormalTSFColonel: 4294967295
+    ClothingNeckTSFCloak: 4294967295
+    ClothingNeckMantleSheriff: 4294967295
+    ClothingMaskGasSheriff: 4294967295
+    AccessConfigurator: 4294967295
+  contrabandInventory:
+    BalloonNT: 4294967295
+    LuxuryPen: 4294967295
+
+- type: vendingMachineInventory
+  id: MonoPTechMieyoInventoryPOI #Mono
+  startingInventory:
+    MieyoEmployeePDA: 4294967295
+    MieyoSecurityPDA: 4294967295
+    ClearNFPDA: 4294967295
+    ContractorIDCard: 4294967295
+    ClothingHeadsetPrison: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampDenied: 4294967295
+    Pen: 4294967295
+    BoxPaper: 4294967295
+    BoxPaperOffice: 4294967295
+    BoxPaperCaptainsThoughts: 4294967295
+    BoxEnvelope: 4294967295
+    BoxFolderGreen: 4294967295
+    BoxFolderRed: 4294967295
+    HandLabeler: 4294967295
+    EncryptionKeyMieyo: 4294967295
+    EncryptionKeyMieyoCommand: 4294967295
+    AccessConfigurator: 4294967295
+  contrabandInventory:
+    BalloonNT: 4294967295
+    LuxuryPen: 4294967295

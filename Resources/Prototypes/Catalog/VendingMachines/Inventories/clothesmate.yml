@@ -113,3 +113,113 @@
     ToyFigurinePassenger: 1
     ToyFigurineGreytider: 1
   # DO NOT ADD MORE, USE UNIFORM DYING
+
+- type: vendingMachineInventory
+  id: ClothesMateInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpack: 4294967295
+    ClothingBackpackDuffel: 4294967295
+    ClothingBackpackSatchel: 4294967295
+    ClothingBackpackMessenger: 4294967295
+    ClothingBackpackSatchelLeather: 4294967295
+    ClothingWalletLeatherBrown: 4294967295
+    ClothingWalletLeatherBlack: 4294967295
+    # ClothingRandomSpawner: 4294967295
+    # ClothingSkirtRandomSpawner: 4294967295
+    ClothingUniformRandomArmless: 4294967295
+    ClothingUniformRandomStandard: 4294967295
+    ClothingUniformRandomBra: 4294967295
+    ClothingUniformRandomShorts: 4294967295
+    ClothingUniformRandomShirt: 4294967295
+    ClothingSkirtUniformRandomArmless: 4294967295
+    ClothingSkirtUniformRandomStandard: 4294967295
+    ClothingSkirtUniformRandomBra: 4294967295
+    ClothingSkirtUniformRandomShorts: 4294967295
+    ClothingSkirtUniformRandomShirt: 4294967295
+    # ClothingHeadHatBeret: 4294967295
+    # ClothingHeadBandBlack: 4294967295
+    # ClothingHeadBandBlue: 4294967295
+    # ClothingHeadBandGreen: 4294967295
+    # ClothingHeadBandRed: 4294967295
+    # ClothingHeadBandSkull: 4294967295
+    # ClothingHeadHatGreyFlatcap: 4294967295
+    # ClothingHeadHatBrownFlatcap: 4294967295
+    ClothingUniformJumpsuitColorGrey: 4294967295
+    ClothingUniformJumpskirtColorGrey: 4294967295
+    # ClothingUniformJumpsuitColorWhite: 4294967295
+    # ClothingUniformJumpskirtColorWhite: 4294967295
+    # ClothingUniformJumpsuitColorBlack: 4294967295
+    # ClothingUniformJumpskirtColorBlack: 4294967295
+    # ClothingUniformJumpsuitColorBlue: 4294967295
+    # ClothingUniformJumpskirtColorBlue: 4294967295
+    # ClothingUniformJumpsuitColorYellow: 4294967295
+    # ClothingUniformJumpskirtColorYellow: 4294967295
+    # ClothingUniformJumpsuitColorGreen: 4294967295
+    # ClothingUniformJumpskirtColorGreen: 4294967295
+    # ClothingUniformJumpsuitColorOrange: 4294967295
+    # ClothingUniformJumpskirtColorOrange: 4294967295
+    # ClothingUniformJumpsuitColorRed: 4294967295
+    # ClothingUniformJumpskirtColorRed: 4294967295
+    # ClothingUniformJumpsuitColorPurple: 4294967295
+    # ClothingUniformJumpskirtColorPurple: 4294967295
+    # ClothingUniformJumpsuitColorPink: 4294967295
+    # ClothingUniformJumpskirtColorPink: 4294967295
+    # ClothingUniformJumpsuitColorDarkBlue: 4294967295
+    # ClothingUniformJumpskirtColorDarkBlue: 4294967295
+    # ClothingUniformJumpsuitColorDarkGreen: 4294967295
+    # ClothingUniformJumpskirtColorDarkGreen: 4294967295
+    # ClothingUniformJumpsuitColorTeal: 4294967295
+    # ClothingUniformJumpskirtColorTeal: 4294967295
+    # ClothingUniformJumpsuitHawaiBlack: 4294967295
+    # ClothingUniformJumpsuitHawaiBlue: 4294967295
+    # ClothingUniformJumpsuitHawaiRed: 4294967295
+    # ClothingUniformJumpsuitHawaiYellow: 4294967295
+    # ClothingUniformJumpsuitFlannel: 4294967295
+    # ClothingUniformJumpsuitCasualBlue: 4294967295
+    # ClothingUniformJumpskirtCasualBlue: 4294967295
+    # ClothingUniformJumpsuitCasualPurple: 4294967295
+    # ClothingUniformJumpskirtCasualPurple: 4294967295
+    # ClothingUniformJumpsuitCasualRed: 4294967295
+    # ClothingUniformJumpskirtCasualRed: 4294967295
+    # ClothingUniformJumpsuitCasualGreen: 4294967295
+    # ClothingUniformJumpskirtCasualGreen: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    # ClothingShoesColorBrown: 4294967295
+    # ClothingShoesColorWhite: 4294967295
+    # ClothingShoesColorBlue: 4294967295
+    # ClothingShoesColorYellow: 4294967295
+    # ClothingShoesColorGreen: 4294967295
+    # ClothingShoesColorOrange: 4294967295
+    # ClothingShoesColorRed: 4294967295
+    # ClothingShoesColorPurple: 4294967295
+    # ClothingHeadHatGreysoft: 4294967295
+    # ClothingHeadHatMimesoft: 4294967295
+    # ClothingHeadHatBluesoft: 4294967295
+    # ClothingHeadHatYellowsoft: 4294967295
+    # ClothingHeadHatGreensoft: 4294967295
+    # ClothingHeadHatOrangesoft: 4294967295
+    # ClothingHeadHatRedsoft: 4294967295
+    # ClothingHeadHatBlacksoft: 4294967295
+    # ClothingHeadHatPurplesoft: 4294967295
+    # ClothingHeadHatCorpsoft: 4294967295
+    # ClothingHeadFishCap: 4294967295
+    # ClothingHeadRastaHat: 4294967295
+    # ClothingBeltStorageWaistbag: 4294967295
+    # ClothingEyesGlasses: 4294967295
+    # ClothingHandsGlovesColorBlack: 4294967295
+    # ClothingHandsGlovesColorGray: 4294967295
+    # ClothingHandsGlovesColorBrown: 4294967295
+    # ClothingHandsGlovesColorWhite: 4294967295
+    # ClothingHandsGlovesColorRed: 4294967295
+    # ClothingHandsGlovesColorBlue: 4294967295
+    # ClothingHandsGlovesColorTeal: 4294967295
+    # ClothingHandsGlovesColorGreen: 4294967295
+    # ClothingHandsGlovesColorOrange: 4294967295
+    # ClothingHandsGlovesColorPurple: 4294967295
+    # ClothingEyesGlassesCheapSunglasses: 4294967295
+  contrabandInventory:
+    ClothingMaskNeckGaiter: 4294967295
+    ClothingUniformJumpsuitTacticool: 4294967295
+    ClothingUniformJumpskirtTacticool: 4294967295
+    ToyFigurinePassenger: 4294967295
+    ToyFigurineGreytider: 4294967295

@@ -35,3 +35,37 @@
     FoodDonutHomer: 3 # Mono
     FoodBoxDonut: 3 # Mono
     #box evidence
+
+- type: vendingMachineInventory
+  id: NfsdTechInventoryPOI #Mono
+  startingInventory:
+    HyperlinkBookSpaceLaw: 4294967295
+    HyperlinkBookNfsdSop: 4294967295
+    Handcuffs: 4294967295
+    Zipties: 4294967295
+    GrenadeFlashBang: 4294967295
+    NfsdWhistle: 4294967295
+    TearGasGrenade: 4294967295
+    ClusterBangFull: 4294967295
+    GrenadeStinger: 4294967295
+    Flash: 4294967295
+    FlashlightNfsdLite: 4294967295
+    HoloprojectorNfsd: 4294967295
+    Tourniquet: 4294967295
+    ClothingEyesGlassesSunglasses: 4294967295
+    RiotShield: 4294967295
+    RiotLaserShield: 4294967295
+    RiotBulletShield: 4294967295
+    Stunbaton: 4294967295
+    WeaponDisabler: 4294967295
+    WeaponCapacitorRechargerFlatpack: 4294967295
+    Multitool: 4294967295
+    ContrabandAppraisalTool: 4294967295
+    CrowbarRed: 4294967295
+    ForensicScanner: 4294967295
+    BoxForensicPad: 4294967295
+    LogProbeCartridge: 4294967295
+    TrackingImplanter: 4294967295
+    Binoculars: 4294967295
+    FoodDonutHomer: 4294967295
+    FoodBoxDonut: 4294967295

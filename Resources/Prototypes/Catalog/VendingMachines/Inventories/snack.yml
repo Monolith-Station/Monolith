@@ -9,3 +9,15 @@
     FoodSnackSemki: 3
   contrabandInventory:
     FoodSnackSyndi: 3
+
+- type: vendingMachineInventory
+  id: GetmoreChocolateCorpInventoryPOI #Mono
+  startingInventory:
+    FoodSnackRaisins: 4294967295
+    FoodSnackChocolate: 4294967295
+    FoodSnackCnDs: 4294967295
+    FoodSnackPistachios: 4294967295
+    FoodSnackSus: 4294967295
+    FoodSnackSemki: 4294967295
+  contrabandInventory:
+    FoodSnackSyndi: 4294967295

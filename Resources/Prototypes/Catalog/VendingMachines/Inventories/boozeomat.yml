@@ -59,3 +59,65 @@
     DrinkPremiumTequilaBottleFull: 1 # Frontier
     DrinkPremiumVodkaBottleFull: 1 # Frontier
     DrinkPremiumWhiskeyBottleFull: 1 # Frontier
+
+- type: vendingMachineInventory
+  id: BoozeOMatInventoryPOI #Mono
+  startingInventory:
+    DrinkGlass: 4294967295
+    DrinkShotGlass: 4294967295
+    DrinkGlassCoupeShaped: 4294967295
+    DrinkSakeCupEmpty: 4294967295
+    DrinkShaker: 4294967295
+    DrinkJigger: 4294967295
+    DrinkIceBucket: 4294967295
+    BarSpoon: 4294967295
+    DrinkKegSteel: 4294967295
+    DrinkKegWood: 4294967295
+    DrinkKegPlastic: 4294967295
+    CustomDrinkJug: 4294967295
+    DrinkAbsintheBottleFull: 4294967295
+    DrinkAleBottleFull: 4294967295
+    DrinkBeerBottleFull: 4294967295
+    DrinkBlueCuracaoBottleFull: 4294967295
+    DrinkCognacBottleFull: 4294967295
+    DrinkCoconutWaterCarton: 4294967295
+    DrinkColaBottleFull: 4294967295
+    DrinkEnergyDrinkCan: 4294967295
+    DrinkMilkCarton: 4294967295
+    DrinkCreamCarton: 4294967295
+    DrinkGinBottleFull: 4294967295
+    DrinkGildlagerBottleFull: 4294967295
+    DrinkGrenadineBottleFull: 4294967295
+    DrinkJuiceLimeCarton: 4294967295
+    DrinkJuiceLemonCarton: 4294967295
+    DrinkJuiceOrangeCarton: 4294967295
+    DrinkJuiceTomatoCarton: 4294967295
+    DrinkCoffeeLiqueurBottleFull: 4294967295
+    DrinkMelonLiquorBottleFull: 4294967295
+    DrinkPatronBottleFull: 4294967295
+    DrinkRumBottleFull: 4294967295
+    DrinkSodaWaterCan: 4294967295
+    DrinkSolDryCan: 4294967295
+    DrinkSpaceMountainWindBottleFull: 4294967295
+    DrinkSpaceUpBottleFull: 4294967295
+    DrinkTequilaBottleFull: 4294967295
+    DrinkTonicWaterCan: 4294967295
+    DrinkVermouthBottleFull: 4294967295
+    DrinkVodkaBottleFull: 4294967295
+    DrinkWhiskeyBottleFull: 4294967295
+    DrinkWineBottleFull: 4294967295
+    DrinkChampagneBottleFull: 4294967295
+    DrinkSakeBottleFull: 4294967295
+    DrinkBeerCan: 4294967295
+    DrinkWineCan: 4294967295
+  contrabandInventory:
+    EthanolChemistryBottle: 4294967295
+    DrinkBottleOfNothingFull: 4294967295
+  emaggedInventory:
+    DrinkPoisonWinebottleFull: 4294967295
+    DrinkPremiumAbsintheBottleFull: 4294967295
+    DrinkPremiumGinBottleFull: 4294967295
+    DrinkPremiumRumBottleFull: 4294967295
+    DrinkPremiumTequilaBottleFull: 4294967295
+    DrinkPremiumVodkaBottleFull: 4294967295
+    DrinkPremiumWhiskeyBottleFull: 4294967295

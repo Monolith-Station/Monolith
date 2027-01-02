@@ -12,3 +12,17 @@
     FoodBakedDumplings: 2
     FoodSoupMiso: 2
 # rice?
+
+- type: vendingMachineInventory
+  id: ChangInventoryPOI #Mono
+  startingInventory:
+    FoodCondimentPacketSoy: 4294967295
+    FoodSnackCookieFortune: 4294967295
+    DrinkRamen: 4294967295
+    DrinkHellRamen: 4294967295
+    FoodSnackChowMein: 4294967295
+    FoodSnackDanDanNoodles: 4294967295
+    PairedChopsticks: 4294967295
+  contrabandInventory:
+    FoodBakedDumplings: 4294967295
+    FoodSoupMiso: 4294967295

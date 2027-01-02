@@ -1,5 +1,5 @@
 - type: vendingMachineInventory
-  id: TankDispenserEVAPOIInventory
+  id: TankDispenserEVAInventoryPOI #Mono
   startingInventory:
 #    EmergencyOxygenTankFilled: 5 # Frontier
 #    ExtendedEmergencyOxygenTankFilled: 5 # Frontier

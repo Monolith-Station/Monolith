@@ -11,3 +11,17 @@
     ClothingBackpackDuffelGenetics: 2
     ClothingShoesBootsWinterGenetics: 2 #Delta V: Add departmental winter boots
     ClothingBackpackMessengerGenetics: 2 # Frontier
+
+- type: vendingMachineInventory
+  id: GeneDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingUniformJumpsuitGenetics: 4294967295
+    ClothingUniformJumpskirtGenetics: 4294967295
+    ClothingShoesColorWhite: 4294967295
+    ClothingOuterCoatLabGene: 4294967295
+    ClothingOuterWinterGen: 4294967295
+    ClothingBackpackGenetics: 4294967295
+    ClothingBackpackSatchelGenetics: 4294967295
+    ClothingBackpackDuffelGenetics: 4294967295
+    ClothingShoesBootsWinterGenetics: 4294967295
+    ClothingBackpackMessengerGenetics: 4294967295

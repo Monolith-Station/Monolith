@@ -50,3 +50,56 @@
     FoodSnackSemki: 2
   emaggedInventory:
     FlyAmanitaSeeds: 1
+
+- type: vendingMachineInventory
+  id: MegaSeedServitorInventoryPOI #Mono
+  startingInventory:
+    AloeSeeds: 4294967295
+    AmbrosiaVulgarisSeeds: 4294967295
+    AppleSeeds: 4294967295
+    AvocadoSeeds: 4294967295
+    BananaSeeds: 4294967295
+    BeeSeeds: 4294967295
+    BerrySeeds: 4294967295
+    BungoSeeds: 4294967295
+    CarrotSeeds: 4294967295
+    CabbageSeeds: 4294967295
+    ChanterelleSeeds: 4294967295
+    CherrySeeds: 4294967295
+    ChiliSeeds: 4294967295
+    CocoaSeeds: 4294967295
+    CoffeeSeeds: 4294967295
+    CornSeeds: 4294967295
+    CottonSeeds: 4294967295
+    CucumberSeeds: 4294967295
+    EggplantSeeds: 4294967295
+    EggySeeds: 4294967295
+    GalaxythistleSeeds: 4294967295
+    GarlicSeeds: 4294967295
+    GrapeSeeds: 4294967295
+    LemonSeeds: 4294967295
+    LimeSeeds: 4294967295
+    PineappleSeeds: 4294967295
+    LingzhiSeeds: 4294967295
+    OatSeeds: 4294967295
+    OnionSeeds: 4294967295
+    OnionRedSeeds: 4294967295
+    OrangeSeeds: 4294967295
+    PearSeeds: 4294967295
+    PeaSeeds: 4294967295
+    PoppySeeds: 4294967295
+    PotatoSeeds: 4294967295
+    PumpkinSeeds: 4294967295
+    RiceSeeds: 4294967295
+    SoybeanSeeds: 4294967295
+    SugarcaneSeeds: 4294967295
+    TeaPlantSeeds: 4294967295
+    TomatoSeeds: 4294967295
+    TowercapSeeds: 4294967295
+    WheatSeeds: 4294967295
+    WatermelonSeeds: 4294967295
+  contrabandInventory:
+    TobaccoSeeds: 4294967295
+    FoodSnackSemki: 4294967295
+  emaggedInventory:
+    FlyAmanitaSeeds: 4294967295

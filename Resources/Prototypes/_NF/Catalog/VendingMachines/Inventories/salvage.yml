@@ -20,7 +20,7 @@
     RadioHandheldNF: 5
 
 - type: vendingMachineInventory
-  id: NFSalvageEquipmentPOIInventory
+  id: NFSalvageEquipmentInventoryPOI #Mono
   startingInventory:
     NFWeaponHoloflareGun: 4294967295 # Infinite
     WeaponProtoKineticAccelerator: 4294967295 # Infinite

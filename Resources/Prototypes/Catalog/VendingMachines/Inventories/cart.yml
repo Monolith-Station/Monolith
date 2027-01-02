@@ -19,3 +19,25 @@
   contrabandInventory:
     BalloonNT: 2
     LuxuryPen: 1
+
+- type: vendingMachineInventory
+  id: PTechInventoryPOI #Mono
+  startingInventory:
+    PassengerPDA: 4294967295
+    ClearPDA: 4294967295
+    PassengerIDCard: 4294967295
+    ClothingHeadsetGrey: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampDenied: 4294967295
+    Paper: 4294967295
+    Envelope: 4294967295
+    HandLabeler: 4294967295
+    EncryptionKeyCargo: 4294967295
+    EncryptionKeyEngineering: 4294967295
+    EncryptionKeyMedical: 4294967295
+    EncryptionKeyScience: 4294967295
+    EncryptionKeySecurity: 4294967295
+    EncryptionKeyService: 4294967295
+  contrabandInventory:
+    BalloonNT: 4294967295
+    LuxuryPen: 4294967295

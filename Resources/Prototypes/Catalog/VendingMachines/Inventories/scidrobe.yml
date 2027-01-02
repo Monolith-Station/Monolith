@@ -49,3 +49,50 @@
     # End Frontier
   contrabandInventory:
     ToyFigurineResearchDirector: 1
+
+- type: vendingMachineInventory
+  id: SciDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackScience: 4294967295
+    ClothingBackpackSatchelScience: 4294967295
+    ClothingBackpackDuffelScience: 4294967295
+    ClothingBackpackMessengerScience: 4294967295
+    ClothingOuterEVASuitScientist: 4294967295
+    ClothingUniformJumpsuitScientist: 4294967295
+    ClothingUniformJumpskirtScientist: 4294967295
+    ClothingUniformJumpsuitScientistFormal: 4294967295
+    ClothingOuterCoatRnd: 4294967295
+    ClothingShoesColorWhite: 4294967295
+    ClothingNeckTieSci: 4294967295
+    ClothingHeadsetScience: 4294967295
+    ClothingMaskGas: 4294967295
+    ClothingOuterWinterSci: 4294967295
+    ClothingNeckScarfStripedPurple: 4294967295
+    ClothingShoesBootsWinterSci: 4294967295
+    ClothingHeadHatHoodBioScientist: 4294967295
+    ClothingOuterBioScientist: 4294967295
+    ClothingOuterCoatRobo: 4294967295
+    ClothingUniformJumpsuitRoboticist: 4294967295
+    ClothingUniformJumpskirtRoboticist: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingHandsGlovesFingerless: 4294967295
+    ClothingHeadHatCorpsoft: 4294967295
+    ClothingHeadBandSkull: 4294967295
+    ClothingHeadsetRobotics: 4294967295
+    ClothingOuterWinterRobo: 4294967295
+    ClothingShoesBootsWinterRobo: 4294967295
+    ClothingUniformJumpsuitSeniorResearcher: 4294967295
+    ClothingUniformJumpskirtSeniorResearcher: 4294967295
+    ClothingOuterCoatLabSeniorResearcher: 4294967295
+    ClothingUniformJumpsuitResearchDirector: 4294967295
+    ClothingUniformJumpskirtResearchDirector: 4294967295
+    ClothingOuterWinterRD: 4294967295
+    ClothingShoesBootsWinterRD: 4294967295
+    ClothingHeadHatBeretRND: 4294967295
+    ClothingNeckMantleRD: 4294967295
+    ClothingNeckCloakRd: 4294967295
+    ClothingHandsGlovesColorPurple: 4294967295
+    ClothingHeadsetAltScience: 4294967295
+    RubberStampRd: 4294967295
+  contrabandInventory:
+    ToyFigurineResearchDirector: 4294967295

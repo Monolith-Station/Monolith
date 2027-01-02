@@ -15,3 +15,17 @@
 
     AmmoBox556x45mmFMJ: 6
     AmmoBox556x45mmPractice: 3
+
+- type: vendingMachineInventory
+  id: AmmoVendInventoryPOI #Mono
+  startingInventory:
+    AmmoBox635x40mmCaseless: 4294967295
+    AmmoBox635x40mmCaselessPractice: 4294967295
+    AmmoBox762x39mmBigFMJ: 4294967295
+    AmmoBox762x39mmPractice: 4294967295
+    AmmoBox357_magnumFMJ: 4294967295
+    AmmoBox357_magnumPractice: 4294967295
+    AmmoBox9x19mmFMJ: 4294967295
+    AmmoBox9x19mmPractice: 4294967295
+    AmmoBox556x45mmFMJ: 4294967295
+    AmmoBox556x45mmPractice: 4294967295

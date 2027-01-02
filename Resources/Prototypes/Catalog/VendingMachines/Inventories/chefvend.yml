@@ -15,7 +15,7 @@
     FoodCondimentBottleKetchup: 2
     FoodCondimentBottleBBQ: 2
     FoodCondimentBottleVinegar: 5  # Frontier 2<5
-    FoodCondimentBottleSoysauce: 5 # Frontier    
+    FoodCondimentBottleSoysauce: 5 # Frontier
 #    ReagentContainerOliveoil: 2 # Frontier - Replaced with OilJarOlive
     ReagentContainerMayo: 2
     OilJarOlive: 1 # Frontier
@@ -40,3 +40,43 @@
     FoodFrozenSandwich: 2
     FoodFrozenSandwichStrawberry: 2
 
+
+- type: vendingMachineInventory
+  id: ChefvendInventoryPOI #Mono
+  startingInventory:
+    ReagentContainerFlour: 4294967295
+    ReagentContainerCornmeal: 4294967295
+    ReagentContainerSugar: 4294967295
+    ReagentContainerRice: 4294967295
+    ReagentContainerRaisin: 4294967295
+    ReagentContainerChocolate: 4294967295
+    ReagentContainerSalt: 4294967295
+    ReagentContainerPepper: 4294967295
+    FoodCondimentBottleEnzyme: 4294967295
+    FoodCondimentBottleHotsauce: 4294967295
+    FoodCondimentBottleKetchup: 4294967295
+    FoodCondimentBottleBBQ: 4294967295
+    FoodCondimentBottleVinegar: 4294967295
+    FoodCondimentBottleSoysauce: 4294967295
+    ReagentContainerMayo: 4294967295
+    OilJarOlive: 4294967295
+    OilJarCorn: 4294967295
+    OilJarGhee: 4294967295
+    #VariantCubeBox: 4294967295
+    MonkeyCubeBox: 4294967295
+    KoboldCubeBox: 4294967295
+    PoultryCubeBox: 4294967295
+    RuminantCubeBox: 4294967295
+    MustardMothroachCubeBox: 4294967295
+    FoodContainerEgg: 4294967295
+    DrinkMilkCarton: 4294967295
+    DrinkSoyMilkCarton: 4294967295
+    FoodButter: 4294967295
+    FoodCheese: 4294967295
+    FoodMeat: 4294967295
+    FoodSausageCasing: 4294967295
+  contrabandInventory:
+    EggBoxBroken: 4294967295
+    FoodBoxDonkpocket: 4294967295
+    FoodFrozenSandwich: 4294967295
+    FoodFrozenSandwichStrawberry: 4294967295

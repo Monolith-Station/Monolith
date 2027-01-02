@@ -7,7 +7,6 @@
   - type: VendingMachineRestock
     canRestock:
     - AstroVendInventory
-    - AstroVendPOIInventory # Infinite stock apart from clothing.
   - type: Sprite
     layers:
     - state: base

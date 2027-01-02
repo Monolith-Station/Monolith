@@ -11,3 +11,17 @@
   emaggedInventory:
     DrinkNukieCan: 2
     DrinkChangelingStingCan: 2
+
+- type: vendingMachineInventory
+  id: SmiteInventoryPOI #Mono
+  startingInventory:
+    DrinkLemonLimeCan: 4294967295
+    DrinkLemonLimeCranberryCan: 4294967295
+    DrinkColaCan: 4294967295
+    DrinkSolDryCan: 4294967295
+  contrabandInventory:
+    ToyHammer: 4294967295
+    DrinkStarkistCan: 4294967295
+  emaggedInventory:
+    DrinkNukieCan: 4294967295
+    DrinkChangelingStingCan: 4294967295

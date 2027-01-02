@@ -21,3 +21,27 @@
   contrabandInventory:
     ToyFigurineCaptain: 1
     ToyFigurineHeadOfPersonnel: 1
+
+- type: vendingMachineInventory
+  id: CentDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingShoesBootsLaceup: 4294967295
+    ClothingShoesBootsJack: 4294967295
+    ClothingHandsGlovesCombat: 4294967295
+    ClothingEyesGlassesSunglasses: 4294967295
+    ClothingUniformJumpsuitCentcomOfficer: 4294967295
+    ClothingUniformJumpsuitCentcomOfficial: 4294967295
+    ClothingUniformJumpsuitCentcomAgent: 4294967295
+    ClothingUniformJumpsuitCentcomFormal: 4294967295
+    ClothingUniformJumpskirtCentcomFormalDress: 4294967295
+    ClothingHeadHatCentcom: 4294967295
+    ClothingHeadHatCentcomcap: 4294967295
+    ClothingMaskGasCentcom: 4294967295
+    ClothingHeadsetCentCom: 4294967295
+    ClothingOuterWinterCentcom: 4294967295
+    ClothingOuterCoatExpensive: 4294967295
+    ClothingNeckScarfStripedCentcom: 4294967295
+    ClothingNeckCloakCentcom: 4294967295
+  contrabandInventory:
+    ToyFigurineCaptain: 4294967295
+    ToyFigurineHeadOfPersonnel: 4294967295

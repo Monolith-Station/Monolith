@@ -18,3 +18,23 @@
     ClothingEyesGlassesSunglasses: 2
   contrabandInventory:
     ToyFigurineBartender: 1
+
+- type: vendingMachineInventory
+  id: BarDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingHeadHatBowlerHat: 4294967295
+    ClothingHeadHatTophat: 4294967295
+    ClothingEyesHudBeer: 4294967295
+    ClothingEyesEyepatchHudBeer: 4294967295
+    ClothingOuterApronBar: 4294967295
+    ClothingOuterWinterBar: 4294967295
+    ClothingUniformJumpsuitBartender: 4294967295
+    ClothingUniformJumpskirtBartender: 4294967295
+    ClothingUniformJumpsuitBartenderPurple: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingOuterArmorBasicSlim: 4294967295
+    ClothingOuterVest: 4294967295
+    ClothingBeltBandolier: 4294967295
+    ClothingEyesGlassesSunglasses: 4294967295
+  contrabandInventory:
+    ToyFigurineBartender: 4294967295

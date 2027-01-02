@@ -64,3 +64,67 @@
     LeadChemistryBottle: 2
     ToxinChemistryBottle: 1
 
+
+- type: vendingMachineInventory
+  id: ChemVendInventoryPOI #Mono
+  startingInventory:
+    Jug: 4294967295
+    JugAluminium: 4294967295
+    JugCarbon: 4294967295
+    JugChlorine: 4294967295
+    JugCopper: 4294967295
+    JugEthanol: 4294967295
+    JugFluorine: 4294967295
+    JugHydrogen: 4294967295
+    JugIodine: 4294967295
+    JugIron: 4294967295
+    JugLithium: 4294967295
+    JugMercury: 4294967295
+    JugNitrogen: 4294967295
+    JugOxygen: 4294967295
+    JugPhosphorus: 4294967295
+    JugPotassium: 4294967295
+    JugRadium: 4294967295
+    JugSilicon: 4294967295
+    JugSodium: 4294967295
+    JugSugar: 4294967295
+    JugSulfur: 4294967295
+  contrabandInventory:
+    DrinkLithiumFlask: 4294967295
+    StrangePill: 4294967295
+  emaggedInventory:
+    ToxinChemistryBottle: 4294967295
+
+- type: vendingMachineInventory
+  id: ChemVendInventorySyndicatePOI #Mono
+  startingInventory:
+    Jug: 4294967295
+    JugAluminium: 4294967295
+    JugCarbon: 4294967295
+    JugChlorine: 4294967295
+    JugCopper: 4294967295
+    JugEthanol: 4294967295
+    JugFluorine: 4294967295
+    JugHydrogen: 4294967295
+    JugIodine: 4294967295
+    JugIron: 4294967295
+    JugLithium: 4294967295
+    JugMercury: 4294967295
+    JugNitrogen: 4294967295
+    JugOxygen: 4294967295
+    JugPhosphorus: 4294967295
+    JugPotassium: 4294967295
+    JugRadium: 4294967295
+    JugSilicon: 4294967295
+    JugSodium: 4294967295
+    JugSugar: 4294967295
+    JugSulfur: 4294967295
+    JugWeldingFuel: 4294967295
+  contrabandInventory:
+    DrinkLithiumFlask: 4294967295
+    StrangePill: 4294967295
+  emaggedInventory:
+    PaxChemistryBottle: 4294967295
+    MuteToxinChemistryBottle: 4294967295
+    LeadChemistryBottle: 4294967295
+    ToxinChemistryBottle: 4294967295

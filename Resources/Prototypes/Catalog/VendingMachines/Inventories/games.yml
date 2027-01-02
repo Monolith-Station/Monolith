@@ -22,3 +22,28 @@
     FoodSnackBoritos: 3
     DrinkSpaceMountainWindCan: 3
     CardBoxNanotrasen: 1 # Frontier
+
+- type: vendingMachineInventory
+  id: GoodCleanFunInventoryPOI #Mono
+  startingInventory:
+    DiceBag: 4294967295
+    Paper: 4294967295
+    d6Dice: 4294967295
+    ChessBoard: 4294967295
+    BackgammonBoard: 4294967295
+    ParchisBoard: 4294967295
+    CheckerBoard: 4294967295
+    ShipBattlemap: 4294967295
+    SnowBattlemap: 4294967295
+    SandBattlemap: 4294967295
+    MoonBattlemap: 4294967295
+    GrassBattlemap: 4294967295
+    PaperCNCSheet: 4294967295
+    MysteryFigureBox: 4294967295
+    BooksBag: 4294967295
+    CardBoxBlack: 4294967295
+  contrabandInventory:
+    Basketball: 4294967295
+    FoodSnackBoritos: 4294967295
+    DrinkSpaceMountainWindCan: 4294967295
+    CardBoxNanotrasen: 4294967295

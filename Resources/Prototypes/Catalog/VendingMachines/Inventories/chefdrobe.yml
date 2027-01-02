@@ -16,3 +16,21 @@
     ClothingShoesBootsWinterChef: 2 #Delta V: Add departmental winter boots
   contrabandInventory:
     ToyFigurineChef: 1
+
+- type: vendingMachineInventory
+  id: ChefDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingOuterEVASuitServiceWorker: 4294967295
+    ClothingOuterApronChef: 4294967295
+    ClothingOuterWinterChef: 4294967295
+    ClothingOuterJacketChef: 4294967295
+    ClothingUniformJumpsuitChef: 4294967295
+    ClothingMaskItalianMoustache: 4294967295
+    ClothingUniformJumpskirtChef: 4294967295
+    ClothingHeadHatChef: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingShoesChef: 4294967295
+    ClothingBeltChef: 4294967295
+    ClothingShoesBootsWinterChef: 4294967295
+  contrabandInventory:
+    ToyFigurineChef: 4294967295

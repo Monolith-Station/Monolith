@@ -1,0 +1,113 @@
+- type: entity
+  name: random universal vending machine
+  id: SpawnDungeonUniversalVend
+  parent: MarkerBase
+  suffix: "Dungeon, Spawner"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+      - state: green
+      - sprite: _NF/Structures/Machines/VendingMachines/arcadiadrobe.rsi
+        state: off
+      - sprite: _NF/Markers/general.rsi
+        state: questionmark
+        color: red
+  - type: RandomSpawner
+    prototypes:
+    - VendingMachineCondiments
+    - VendingMachineBooze
+    - VendingMachineCart
+    - VendingMachineChefvend
+    - VendingMachineCigs
+    - VendingMachineClothing
+    - VendingMachineWinter
+    - VendingMachineCoffee
+    - VendingMachineCola
+    - VendingMachineColaBlack
+    - VendingMachineColaRed
+    - VendingMachineSpaceUp
+    - VendingMachineSoda
+    - VendingMachineStarkist
+    - VendingMachineShamblersJuice
+    - VendingMachinePwrGame
+    - VendingMachineDrGibb
+    - VendingMachineSmite
+    - VendingMachineDinnerware
+    - VendingMachineDiscount
+    - VendingMachineEngivend
+    - VendingMachineMedical
+    - VendingMachineNutri
+    - VendingMachineSeedsUnlocked
+    - VendingMachineSnack
+    - VendingMachineSustenance
+    - VendingMachineSnackBlue
+    - VendingMachineSnackOrange
+    - VendingMachineSnackGreen
+    - VendingMachineSnackTeal
+    - VendingMachineSovietSoda
+    - VendingMachineTheater
+    - VendingMachineVendomat
+    - VendingMachineRobotics
+    - VendingMachineYouTool
+    - VendingMachineGames
+    - VendingMachineChang
+    - VendingMachineSalvage
+    - VendingMachineDonut
+    - VendingMachineHydrobe
+    - VendingMachineLawDrobe
+    - VendingBarDrobe
+    - VendingMachineChapel
+    - VendingMachineCargoDrobe
+    - VendingMachineMediDrobe
+    - VendingMachineChemDrobe
+    - VendingMachineCuraDrobe
+    - VendingMachineAtmosDrobe
+    - VendingMachineEngiDrobe
+    - VendingMachineChefDrobe
+    - VendingMachineDetDrobe
+    - VendingMachineJaniDrobe
+    - VendingMachineSciDrobe
+    - VendingMachineRoboDrobe
+    - VendingMachineGeneDrobe
+    - VendingMachineViroDrobe
+    - VendingMachineTankDispenserEVA
+    - VendingMachineTankDispenserEngineering
+    - VendingMachineChemicals
+    - VendingMachinePride
+    - VendingMachineCuddlyCritterVend
+    - VendingMachineHappyHonk
+    - VendingMachineAstroVend
+    - VendingMachineBountyVend
+    - VendingMachineAutoTuneVend
+    - VendingMachinePottedPlantVend
+    - VendingMachineClothingPunk
+    - VendingMachineBountyVendPunk
+    - VendingMachineFuelVend
+    - VendingMachineCiviMedPlus
+    - VendingMachineCiviMed
+    - VendingMachineValetDrobe
+    - VendingMachineMailVend
+    - VendingMachineBarista
+    - VendingMachineBaristaShip
+    - VendingMachinePMCclothings
+    - VendingMachineCustom
+    chance: 1
+    offset: 0.0
+    rarePrototypes:
+    - VendingMachineArcadia
+    - VendingMachineAmmo
+    - VendingMachineBoozeSyndicate
+    - VendingMachineMagivend
+    - VendingMachineSec
+    - VendingMachineSecDrobe
+    - VendingMachineSyndieDrobe
+    - VendingMachineChemicalsSyndicate
+    - LessLethalVendingMachine
+    - NonLethalVendingMachine
+    - VendingMachineAmmoMercenary
+    - VendingMachineBluespaceDrive
+    - FlatpackVendPremium
+    - VendingMachineFlatpackVend
+    - VendingMachineExpeditionaryFlatpackVend
+    rareChance: 0.01

@@ -12,3 +12,18 @@
     WeaponProtoKineticAccelerator: 4
   contrabandInventory:
     PlushieCarp: 1
+
+- type: vendingMachineInventory
+  id: SalvageEquipmentInventoryPOI #Mono
+  startingInventory:
+    Crowbar: 4294967295
+    Pickaxe: 4294967295
+    OreBag: 4294967295
+    Flare: 4294967295
+    FlashlightLantern: 4294967295
+    HandheldGPSBasic: 4294967295
+    RadioHandheld: 4294967295
+    WeaponGrapplingGun: 4294967295
+    WeaponProtoKineticAccelerator: 4294967295
+  contrabandInventory:
+    PlushieCarp: 4294967295

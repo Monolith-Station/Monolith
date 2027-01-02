@@ -30,7 +30,7 @@
     WeaponPistolViper: 1
 
 - type: vendingMachineInventory
-  id: WeaponryWorksVendPOIInventory
+  id: WeaponryWorksVendInventoryPOI #Mono
   startingInventory:
     SurvivalKnife: 4294967295
     WeaponBrassKnuckles: 4294967295
@@ -67,7 +67,7 @@
     WeaponPistolViper: 1
 
 - type: vendingMachineInventory # Mono - this entire thing is mono
-  id: WeaponryWorksVendPOIMercInventory
+  id: WeaponryWorksVendMercInventoryPOI #Mono
   startingInventory:
 # Sniper
     WeaponRifleLeeEnfield: 4294967295

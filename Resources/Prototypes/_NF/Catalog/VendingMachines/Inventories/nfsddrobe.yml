@@ -28,3 +28,33 @@
     ClothingBeltWebbingsNormalTSFMC: 15
     ClothingBeltWebbingsBigTSFMC: 12
     ClothingBeltMilitaryWebbingMed: 3
+
+- type: vendingMachineInventory
+  id: NfsdDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackSecurity: 4294967295
+    ClothingBackpackSatchelSecurity: 4294967295
+    ClothingBackpackDuffelSecurity: 4294967295
+    ClothingBackpackTsfmc: 4294967295
+    ClothingBackpackSatchel: 4294967295
+    ClothingBackpackDuffelTsfmc: 4294967295
+    ClothingHandsGlovesTacticalCombatBlack: 4294967295
+    ClothingUniformTSFMC: 4294967295
+    ClothingUniformTSFMCDesert: 4294967295
+    ClothingUniformTSFMCDress: 4294967295
+    ClothingNeckIFFCyan: 4294967295
+    ClothingHeadsetTsfmc: 4294967295
+    ClothingMaskGasSecurity: 4294967295
+    ClothingShoesBootsCombat: 4294967295
+    ClothingHeadHelmetMercenaryBlack: 4294967295
+    ClothingHeadHatBeretCommander: 4294967295
+    ClothingOuterArmorBasic: 4294967295
+    ClothingOuterArmorBPVestLight: 4294967295
+    ClothingOuterArmorBPVestMedium: 4294967295
+    ClothingOuterWinterTSF: 4294967295
+    ClothingShoesBootsMagSecurity: 4294967295
+    ClothingEyesHudNfsd: 4294967295
+    ClothingEyesHudMedSec: 4294967295
+    ClothingBeltWebbingsNormalTSFMC: 4294967295
+    ClothingBeltWebbingsBigTSFMC: 4294967295
+    ClothingBeltMilitaryWebbingMed: 4294967295

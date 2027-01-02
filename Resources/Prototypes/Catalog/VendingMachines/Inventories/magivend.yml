@@ -12,3 +12,15 @@
     #TODO:
     #only missing staff
     #and if wizarditis reagent when hacked if we want this.
+
+- type: vendingMachineInventory
+  id: MagiVendInventoryPOI #Mono
+  startingInventory:
+    ClothingHeadHatWizard: 4294967295
+    ClothingOuterWizard: 4294967295
+    ClothingHeadHatWizardFake: 4294967295
+    ClothingHeadHatRedwizard: 4294967295
+    ClothingOuterWizardRed: 4294967295
+    ClothingHeadHatVioletwizard: 4294967295
+    ClothingOuterWizardViolet: 4294967295
+    ClothingShoesWizard: 4294967295

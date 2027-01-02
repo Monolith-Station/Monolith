@@ -70,5 +70,79 @@
     PlushieRGBee: 3
     BalloonCorgi: 2
     NFPlushieBotanist: 3
-    NFPlushieCmo: 3    
+    NFPlushieCmo: 3
     NFPlushieEngineer: 3
+
+- type: vendingMachineInventory
+  id: CuddlyCritterVendInventoryPOI #Mono
+  startingInventory:
+    PlushieBee: 4294967295
+    PlushieHampter: 4294967295
+    PlushieLizard: 4294967295
+    PlushieSpaceLizard: 4294967295
+    NFPlushieSharkMinnow: 4294967295
+    PlushieVox: 4294967295
+    PlushieRouny: 4294967295
+    PlushieMoth: 4294967295
+    PlushieMoff: 4294967295
+    PlushieMoffsician: 4294967295
+    PlushieMoffbar: 4294967295
+    PlushieDiona: 4294967295
+    PlushieSharkGrey: 4294967295
+    PlushieSharkBlue: 4294967295
+    PlushieSharkPink: 4294967295
+    PlushieRatvar: 4294967295
+    PlushieNar: 4294967295
+    PlushieSlime: 4294967295
+    PlushieSnake: 4294967295
+    PlushieCarp: 4294967295
+    PlushieAtmosian: 4294967295
+    PlushieXeno: 4294967295
+    PlasticBanana: 4294967295
+    BeachBall: 4294967295
+    Basketball: 4294967295
+    Football: 4294967295
+    ToyHammer: 4294967295
+    WhoopieCushion: 4294967295
+    MrChips: 4294967295
+    MrDips: 4294967295
+    PetRockCarrier: 4294967295
+    RevolverCapGun: 4294967295
+    VehicleUnicycleFolded: 4294967295
+    ClothingHeadHatMagician: 4294967295
+    ClownRecorder: 4294967295
+    PonderingOrb: 4294967295
+    CrayonBox: 4294967295
+    CrayonRainbow: 4294967295
+    WeaponWaterPistol: 4294967295
+    WeaponWaterBlaster: 4294967295
+    TargetDartsFlatpack: 4294967295
+    BoxDarts: 4294967295
+    ChessBoard: 4294967295
+    BackgammonBoard: 4294967295
+    ParchisBoard: 4294967295
+    CheckerBoard: 4294967295
+    ShipBattlemap: 4294967295
+    SnowBattlemap: 4294967295
+    SandBattlemap: 4294967295
+    MoonBattlemap: 4294967295
+    GrassBattlemap: 4294967295
+    DiceBag: 4294967295
+    PrizeBall: 4294967295
+    MysterySpaceBladeBox: 4294967295
+  contrabandInventory:
+    PlushieLamp: 4294967295
+    CrazyGlue: 4294967295
+    BlueLobsterUncursed: 4294967295
+    SevastopolPlushie: 4294967295
+  emaggedInventory:
+    PlushieJester: 4294967295
+    PlushieJanitor: 4294967295
+    PlushieMailVulp: 4294967295
+    PlushieYarrMoth: 4294967295
+    PlushieNuke: 4294967295
+    PlushieRGBee: 4294967295
+    BalloonCorgi: 4294967295
+    NFPlushieBotanist: 4294967295
+    NFPlushieCmo: 3
+    NFPlushieEngineer: 4294967295

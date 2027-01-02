@@ -22,3 +22,28 @@
     SpeedLoader357_magnumPractice: 3
   emaggedInventory:
     ThrowingKnife: 1
+
+- type: vendingMachineInventory
+  id: NonLethalVendInventoryPOI #Mono
+  startingInventory:
+    WeaponDisablerPractice: 4294967295
+    WeaponLaserCarbinePractice: 4294967295
+    AmmoBox12_gaugePractice: 4294967295
+    AmmoBox556x45mmPractice: 4294967295
+    AmmoBox635x40mmCaselessPractice: 4294967295
+    AmmoBox762x39mmPractice: 4294967295
+    AmmoBox9x19mmPractice: 4294967295
+    AmmoBox357_magnumPractice: 4294967295
+    RevolverCapGun: 4294967295
+    BoxCartridgeCap: 4294967295
+    WeaponRifleFoam: 4294967295
+    FoamCrossbow: 4294967295
+    BoxDonkSoftBox: 4294967295
+    TargetDartsFlatpack: 4294967295
+    BoxDarts: 4294967295
+  contrabandInventory:
+    SpeedLoader556x45mmPractice: 4294967295
+    SpeedLoader9x19mmPractice: 4294967295
+    SpeedLoader357_magnumPractice: 4294967295
+  emaggedInventory:
+    ThrowingKnife: 4294967295

@@ -10,3 +10,16 @@
     DrinkTeapot: 2
   emaggedInventory:
     DrinkNothing: 2
+
+- type: vendingMachineInventory
+  id: HotDrinksMachineInventoryPOI #Mono
+  startingInventory:
+    DrinkHotCoffee: 4294967295
+    DrinkCafeLatte: 4294967295
+    DrinkTeacup: 4294967295
+    DrinkGreenTea: 4294967295
+    DrinkHotCoco: 4294967295
+  contrabandInventory:
+    DrinkTeapot: 4294967295
+  emaggedInventory:
+    DrinkNothing: 4294967295

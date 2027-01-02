@@ -17,3 +17,23 @@
     HandLabeler: 3 # Frontier
     BrbSign: 3 # Frontier
     DeskBell: 3 # Frontier
+
+- type: vendingMachineInventory
+  id: ValetDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingUniformJumpsuitValet: 4294967295
+    ClothingUniformJumpskirtValet: 4294967295
+    ClothingHeadHatBellhop: 4294967295
+    ClothingOuterVestValet: 4294967295
+    ClothingHandsGlovesColorWhite: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingShoesBootsLaceup: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampDenied: 4294967295
+    BoxFolderClipboard: 4294967295
+    BoxFolderBlue: 4294967295
+    BoxFolderRed: 4294967295
+    BoxFolderYellow: 4294967295
+    HandLabeler: 4294967295
+    BrbSign: 4294967295
+    DeskBell: 4294967295

@@ -34,3 +34,38 @@
     PottedPlant30: 6
 #  contrabandInventory:
 #  emaggedInventory:
+
+- type: vendingMachineInventory
+  id: PottedPlantVendInventoryPOI #Mono
+  startingInventory:
+    PottedPlant0: 4294967295
+    PottedPlant1: 4294967295
+    PottedPlant2: 4294967295
+    PottedPlant3: 4294967295
+    PottedPlant4: 4294967295
+    PottedPlant5: 4294967295
+    PottedPlant6: 4294967295
+    PottedPlant7: 4294967295
+    PottedPlant8: 4294967295
+    PottedPlantBioluminscent: 4294967295
+    PottedPlant10: 4294967295
+    PottedPlant11: 4294967295
+    PottedPlant12: 4294967295
+    PottedPlant13: 4294967295
+    PottedPlant14: 4294967295
+    PottedPlant15: 4294967295
+    PottedPlant16: 4294967295
+    PottedPlant17: 4294967295
+    PottedPlant18: 4294967295
+    PottedPlant19: 4294967295
+    PottedPlant20: 4294967295
+    PottedPlant21: 4294967295
+    PottedPlant22: 4294967295
+    PottedPlant23: 4294967295
+    PottedPlant24: 4294967295
+    PottedPlantRD: 4294967295
+    PottedPlant26: 4294967295
+    PottedPlant27: 4294967295
+    PottedPlant28: 4294967295
+    PottedPlant29: 4294967295
+    PottedPlant30: 4294967295

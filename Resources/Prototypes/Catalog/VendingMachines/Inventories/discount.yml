@@ -11,3 +11,17 @@
   contrabandInventory:
     FoodSnackDanDanNoodles: 3
     FoodBakedBunHoney: 3
+
+- type: vendingMachineInventory
+  id: DiscountDansInventoryPOI #Mono
+  startingInventory:
+    FoodSnackCheesie: 4294967295
+    FoodSnackChips: 4294967295
+    FoodSnackBoritos: 4294967295
+    DrinkEnergyDrinkCan: 4294967295
+    FoodSnackPopcorn: 4294967295
+    FoodSnackEnergy: 4294967295
+    CigPackMixed: 4294967295
+  contrabandInventory:
+    FoodSnackDanDanNoodles: 4294967295
+    FoodBakedBunHoney: 4294967295

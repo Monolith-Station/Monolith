@@ -45,3 +45,51 @@
     RubberStampUSSP: 4294967295 # Infinite
     RDServerUSSPFlatpack: 4294967295 # Infinite
     USSPLatheFlatpack: 4294967295 # Infinite
+
+- type: vendingMachineInventory
+  id: USSPVendInventoryPOI #Mono
+  startingInventory:
+    MagazineDP29: 4294967295
+    Magazine762x39mmFMJ: 4294967295
+    Magazine762x39mmLowCapacityFMJ: 4294967295
+    Magazine762x54mmRFMJ: 4294967295
+    Magazine9x19mmPistolFMJ: 4294967295
+    Magazine9x19mmPistolHighCapacityFMJ: 4294967295
+    SpeedLoader762x39mmFMJ: 4294967295
+    SpeedLoader762x54mmRFMJ: 4294967295
+    AmmoBox23x75mmSlug: 4294967295
+    AmmoBox23x75mmBuckshot: 4294967295
+    AmmoBox23x75mmBeanbag: 4294967295
+    AmmoBox23x75mmDozd: 4294967295
+    AmmoBox23x75mmFlashbang: 4294967295
+    AmmoBox23x75mmFlare: 4294967295
+    AmmoBox762x39mmFMJ: 4294967295
+    AmmoBox762x39mmBigFMJ: 4294967295
+    AmmoBox762x54mmRFMJ: 4294967295
+    AmmoBox762x54mmRBigFMJ: 4294967295
+    AmmoBox9x19mmFMJ: 4294967295
+    AmmoBox9x19mmBigFMJ: 4294967295
+    AmmoBox357_magnumFMJ: 4294967295
+    WeaponSniperMosin: 4294967295
+    WeaponRifleSVS: 4294967295
+    CombatKnife: 4294967295
+    SurvivalKnife: 4294967295
+    ClothingUniformUSSP: 4294967295
+    ClothingHeadsetUSSP: 4294967295
+    EncryptionKeyUssp: 4294967295
+    Brutepack: 4294967295
+    Ointment: 4294967295
+    Gauze: 4294967295
+    EmergencyMedipen: 4294967295
+    JugOmnizine: 4294967295
+    ClothingOuterHardsuitUsspL27: 4294967295
+    ClothingOuterHardsuitUsspL10: 4294967295
+    ClothingOuterHardsuitUsspM10: 4294967295
+    ClothingOuterCoatUSSP: 4294967295
+    ClothingHeadHelmetHeavyUSSP: 4294967295
+    WeaponRifleAK502: 4294967295
+    WeaponShotgunBigLeady: 4294967295
+    WeaponDP29: 4294967295
+    RubberStampUSSP: 4294967295
+    RDServerUSSPFlatpack: 4294967295
+    USSPLatheFlatpack: 4294967295

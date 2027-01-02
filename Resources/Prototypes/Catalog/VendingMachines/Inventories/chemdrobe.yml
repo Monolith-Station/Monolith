@@ -18,3 +18,24 @@
     ClothingShoesBootsWinterChem: 2 #Delta V: Add departmental winter boots
   contrabandInventory:
     ToyFigurineChemist: 1
+
+- type: vendingMachineInventory
+  id: ChemDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingUniformJumpsuitChemistry: 4294967295
+    ClothingUniformJumpskirtChemistry: 4294967295
+    ClothingOuterCoatLabChem: 4294967295
+    ClothingShoesColorWhite: 4294967295
+    ClothingBackpackChemistry: 4294967295
+    ClothingBackpackSatchelChemistry: 4294967295
+    ClothingBackpackDuffelChemistry: 4294967295
+    ClothingBackpackMessengerChemistry: 4294967295
+    ChemBag: 4294967295
+    HandLabeler: 4294967295
+    ClothingBeltMedical: 4294967295
+    ClothingHandsGlovesLatex: 4294967295
+    ClothingHeadsetMedical: 4294967295
+    ClothingOuterWinterChem: 4294967295
+    ClothingShoesBootsWinterChem: 4294967295
+  contrabandInventory:
+    ToyFigurineChemist: 4294967295

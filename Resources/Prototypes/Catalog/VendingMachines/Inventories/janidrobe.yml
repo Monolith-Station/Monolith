@@ -25,3 +25,30 @@
     ClothingHeadHatTacticalMaidHeadband: 1
     ClothingUniformJumpskirtTacticalMaid: 1
     ClothingHandsTacticalMaidGloves: 1
+
+- type: vendingMachineInventory
+  id: JaniDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackMessengerJanitor: 4294967295
+    ClothingUniformJumpsuitJanitor: 4294967295
+    ClothingUniformJumpskirtJanitor: 4294967295
+    ClothingHandsGlovesJanitor: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingHeadHatPurplesoft: 4294967295
+    ClothingBeltJanitor: 4294967295
+    NFPouchJanitor: 4294967295
+    ClothingOuterWinterJani: 4294967295
+    ClothingShoesBootsWinterJani: 4294967295
+    ClothingNeckScarfStripedPurple: 4294967295
+    ClothingHeadHatHoodBioJanitor: 4294967295
+    ClothingOuterBioJanitor: 4294967295
+    ClothingOuterEVASuitJanitor: 4294967295
+  contrabandInventory:
+    ToyFigurineJanitor: 4294967295
+    ClothingUniformJumpskirtJanimaid: 4294967295
+    ClothingUniformJumpskirtJanimaidmini: 4294967295
+    UniformMaid: 4294967295
+  emaggedInventory: # Frontier - Emagged inventory
+    ClothingHeadHatTacticalMaidHeadband: 4294967295
+    ClothingUniformJumpskirtTacticalMaid: 4294967295
+    ClothingHandsTacticalMaidGloves: 4294967295

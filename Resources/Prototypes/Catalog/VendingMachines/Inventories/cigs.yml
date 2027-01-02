@@ -27,3 +27,33 @@
   emaggedInventory:
     CigarPlatinumCase: 1 # Frontier
     CigPackSyndicate: 1
+
+- type: vendingMachineInventory
+  id: CigaretteMachineInventoryPOI #Mono
+  startingInventory:
+    CigPackGreen: 4294967295
+    CigPackRed: 4294967295
+    CigPackBlue: 4294967295
+    CigPackBlack: 4294967295
+    CigPackMixed: 4294967295
+    CigarCase: 4294967295
+    SmokingPipeFilledTobacco: 4294967295
+    Vape: 4294967295
+    Matchbox: 4294967295
+    PackPaperRollingFilters: 4294967295
+    CheapLighter: 4294967295
+    Lighter: 4294967295
+    FlippoLighter: 4294967295
+    NFAshtray: 4294967295
+    SmokingPipe: 4294967295
+    TobaccoPouchBrownFilled: 4294967295
+    TobaccoPouchBlueFilled: 4294967295
+    TobaccoPouchPurpleFilled: 4294967295
+  contrabandInventory:
+    TobaccoPouchRedFilled: 4294967295
+    GroundTobacco: 4294967295
+    CigarGold: 4294967295
+    Igniter: 4294967295
+  emaggedInventory:
+    CigarPlatinumCase: 4294967295
+    CigPackSyndicate: 4294967295

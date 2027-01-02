@@ -23,3 +23,28 @@
     ClothingNeckScarfStripedSyndieGreen: 3
     ClothingNeckScarfStripedSyndieRed: 3
     ClothingNeckScarfStripedCentcom: 3
+
+- type: vendingMachineInventory
+  id: WinterDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingNeckScarfStripedRed: 4294967295
+    ClothingNeckScarfStripedGreen: 4294967295
+    ClothingNeckScarfStripedBlue: 4294967295
+    ClothingNeckScarfStripedBlack: 4294967295
+    ClothingNeckScarfStripedBrown: 4294967295
+    ClothingNeckScarfStripedLightBlue: 4294967295
+    ClothingNeckScarfStripedOrange: 4294967295
+    ClothingNeckScarfStripedPurple: 4294967295
+    ClothingOuterCoatTrench: 4294967295
+    ClothingOuterWinterCoat: 4294967295
+    ClothingShoesBootsWinter: 4294967295
+    ClothingOuterFlannelRed: 4294967295
+    ClothingOuterFlannelBlue: 4294967295
+    ClothingOuterFlannelGreen: 4294967295
+    ClothingOuterCoatBomber: 4294967295
+    ClothingHeadHatSantahat: 4294967295
+    ClothingHeadHatXmasCrown: 4294967295
+  emaggedInventory:
+    ClothingNeckScarfStripedSyndieGreen: 4294967295
+    ClothingNeckScarfStripedSyndieRed: 4294967295
+    ClothingNeckScarfStripedCentcom: 4294967295

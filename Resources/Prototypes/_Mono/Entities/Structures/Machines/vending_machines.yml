@@ -13,24 +13,30 @@
   - type: ContainerContainer
     containers:
       cash_slot: !type:ContainerSlot
+  - type: VendingMachine
+    requiresCash: true
 
 - type: entity
-  parent: [VendingMachineAmmo, BaseStructureDisableAnchoring]
-  id: VendingMachineAmmoPOIMercenary
+  parent: [VendingMachineAmmo, BaseStructure]
+  id: VendingMachineAmmoMercenary
   name: PMC liberation station
-  suffix: POI, PMC
+  suffix: PMC
   components:
   - type: VendingMachine
-    pack: WeaponryWorksVendPOIMercInventory
+    pack: WeaponryWorksVendMercInventoryPOI
     requiresCash: true
   - type: AccessReader
 
 - type: entity
-  parent: [VendingMachineAstroVend, BaseStructureDisableAnchoring]
+  id: VendingMachineAmmoPOIMercenary
+  parent: [BaseStructureDisableAnchoring, VendingMachineAmmoMercenary]
+  suffix: POI, PMC
+
+- type: entity
+  parent: [VendingMachineAstroVend, BaseStructure]
   id: VendingMachineBluespaceDrive
   name: DriveVend
   description: Sells flatpacked bluespaces drives.
-  suffix: POI
   components:
   - type: VendingMachine
     pack: BlueSpaceVendInventory
@@ -51,14 +57,18 @@
       map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
 
 - type: entity
-  parent: [VendingMachineAstroVend, BaseStructureDisableAnchoring]
+  id: VendingMachineBluespaceDrivePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineBluespaceDrive]
+  suffix: POI
+
+- type: entity
+  parent: [VendingMachineAstroVend, BaseStructure]
   id: VendingMachineUSSP
   name: USSP Automated Requisition Vendor
   description: Sells various USSP equipment.
-  suffix: POI
   components:
   - type: VendingMachine
-    pack: USSPVendInventory
+    pack: USSPVendInventoryPOI
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -78,6 +88,11 @@
     access: [["USSP"], ["USSPHigh"]]
 
 - type: entity
+  id: VendingMachineUSSPPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineUSSP]
+  suffix: POI
+
+- type: entity
   parent: [BaseStructureDisableToolUse, VendingMachineSyndieContraband]
   id: VendingMachineSyndieContrabandPOI
   suffix: POI
@@ -92,10 +107,9 @@
   id: VendingMachineBarista
   name: Barista Vendor
   description: Sells a variety of coffees, teas, and pastries.
-  suffix: POI
   components:
   - type: VendingMachine
-    pack: BaristaVendInventory
+    pack: BaristaVendInventoryPOI
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -127,6 +141,10 @@
     energy: 1.6
     color: "#D82929"
 
+- type: entity
+  id: VendingMachineBaristaPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineBarista]
+  suffix: POI
 
 - type: entity
   parent: VendingMachineBarista
@@ -136,7 +154,7 @@
   suffix: "0.35%"
   components:
   - type: VendingMachine
-    pack: BaristaVendInventory
+    pack: BaristaVendInventoryPOI
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -145,12 +163,10 @@
     # ejectState: eject-unshaded
     # denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.35
-
 
 - type: entity
-  parent: [VendingMachineAstroVend, BaseStructureDisableAnchoring]
-  id: VendingMachinePMCclothingsPOI
+  parent: [VendingMachineAstroVend, BaseStructure]
+  id: VendingMachinePMCclothings
   name: Uncle Boris's surplus clothing vend
   description: Sells various PMC and military surplus gears.
   suffix: POI
@@ -175,7 +191,12 @@
   - type: AccessReader
 
 - type: entity
-  parent: [VendingMachineAstroVend, BaseStructureDisableAnchoring]
+  id: VendingMachinePMCclothingsPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachinePMCclothings]
+  suffix: POI
+
+- type: entity
+  parent: [VendingMachineAstroVend, BaseStructure]
   id: VendingMachineTraderBaikal
   name: Camelot Trade Goods Vendor
   description: Sells various trade goods.
@@ -206,6 +227,11 @@
     color: "#B0ADA9"
 
 - type: entity
+  id: VendingMachineTraderBaikalPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineTraderBaikal]
+  suffix: POI
+
+- type: entity
   parent: VendingMachineTraderBaikal
   id: VendingMachineTraderDepot
   name: Cargo Depot Trade Goods Vendor
@@ -214,13 +240,23 @@
     pack: TraderDepot
 
 - type: entity
+  id: VendingMachineTraderDepotPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineTraderDepot]
+  suffix: POI
+
+- type: entity
   parent: VendingMachineTraderBaikal
   id: VendingMachineTraderDepotAlt
   name: Cargo Depot Trade Goods Vendor
-  suffix: POI, Alt
+  suffix: Alt
   components:
   - type: VendingMachine
     pack: TraderDepotAlt
+
+- type: entity
+  id: VendingMachineTraderDepotAltPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineTraderDepotAlt]
+  suffix: POI, Alt
 
 - type: entity
   parent: VendingMachineTraderBaikal
@@ -240,6 +276,11 @@
   - type: VendingMachine
     pack: FlatpackVendPremiumInventory
 
+- type: entity
+  id: FlatpackVendPremiumPOI
+  parent: [BaseStructureDisableAnchoring, FlatpackVendPremium]
+  suffix: POI
+
 # Automated mieyo trader that sends taxes to MMC bank
 - type: entity
   parent: VendingMachineAstroVend
@@ -248,7 +289,7 @@
   description: Sells various MMC products, and sends 80% of the profits back to Hokkaido.
   components:
   - type: VendingMachine
-    pack: MieyoAutomatedTrader
+    pack: MieyoAutomatedTraderPOI
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -276,6 +317,11 @@
     color: "#B0ADA9"
 
 - type: entity
+  id: VendingMachineMieyoAutomatedPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineMieyoAutomated]
+  suffix: POI
+
+- type: entity
   parent: VendingMachineBoozeFlatpack
   id: VendingMachineMieyoAutomatedFlatpack
   name: MMC automated vendor flatpack
@@ -283,6 +329,11 @@
   components:
   - type: Flatpack
     entity: VendingMachineMieyoAutomated
+
+- type: entity
+  id: VendingMachineMieyoAutomatedFlatpackPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineMieyoAutomatedFlatpack]
+  suffix: POI
 
 # Ground hw traders
 - type: entity
@@ -315,6 +366,7 @@
   id: VendingMachinePDVGear
   name: PDV infantry gear vendor
   description: Dispenses basic armaments for a PDV platoon.
+  suffix: Crocus, DO NOT MAP #Oops, someone forgot their suffix!
   components:
   - type: VendingMachine
     pack: CrocusPDVArmory
@@ -368,3 +420,99 @@
       machine_board: !type:Container
       machine_parts: !type:Container
       vending_storage: !type:Container
+
+- type: entity
+  id: VendingMachineCustomPOI #Doubt it will see that much use
+  parent: [BaseStructureDisableAnchoring, VendingMachineCustom]
+  suffix: POI
+
+#POI versions of other vends
+- type: entity
+  id: VendingMachineRoboticsPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineRobotics]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineCondimentsPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineCondiments]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineBoozeSyndicatePOI #Yes, its just a reskinned booze-o-mat, but someone may want to use it
+  parent: [BaseStructureDisableAnchoring, VendingMachineBoozeSyndicate]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineClothingPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineClothing]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineWinterPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineWinter]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineCoffeePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineCoffee]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineColaPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineCola]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineColaBlackPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineColaBlack]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineColaRedPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineColaRed]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineSpaceUpPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineSpaceUp]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineSodaPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineSoda]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineStarkistPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineStarkist]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineShamblersJuicePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineShamblersJuice]
+  suffix: POI
+
+- type: entity
+  id: VendingMachinePwrGamePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachinePwrGame]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineDrGibbPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineDrGibb]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineSmitePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineSmite]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineDinnerwarePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineDinnerware]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineMagivendPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineMagivend]
+  suffix: POI

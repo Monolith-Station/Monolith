@@ -32,3 +32,38 @@
     FoodShakerPepper: 1
     FoodCondimentBottleKetchup: 1
     ReagentContainerMayo: 1
+
+- type: vendingMachineInventory
+  id: CondimentInventoryPOI #Mono
+  startingInventory:
+    FoodCondimentPacketAstrotame: 4294967295
+    FoodCondimentPacketBbq: 4294967295
+    FoodCondimentPacketColdsauce: 4294967295
+    FoodCondimentPacketHorseradish: 4294967295
+    FoodCondimentPacketHotsauce: 4294967295
+    FoodCondimentPacketKetchup: 4294967295
+    FoodCondimentPacketMustard: 4294967295
+    FoodCondimentPacketPepper: 4294967295
+    FoodShakerPepper: 4294967295
+    FoodCondimentPacketSalt: 4294967295
+    FoodShakerSalt: 4294967295
+    FoodCondimentPacketSoy: 4294967295
+    FoodCondimentPacketSugar: 4294967295
+    FoodCondimentPacketCornoil: 4294967295
+    FoodCondimentBottleBBQ: 4294967295
+    FoodCondimentBottleColdsauce: 4294967295
+    FoodCondimentBottleHotsauce: 4294967295
+    FoodCondimentBottleKetchup: 4294967295
+    FoodCondimentSqueezeBottleClear: 4294967295
+    FoodCondimentSqueezeBottleKetchup: 4294967295
+    FoodCondimentSqueezeBottleMustard: 4294967295
+    ForkPlastic: 4294967295
+    SpoonPlastic: 4294967295
+    KnifePlastic: 4294967295
+    FoodPlatePlastic: 4294967295
+    FoodPlateSmallPlastic: 4294967295
+  contrabandInventory:
+    FoodShakerSalt: 4294967295
+    FoodShakerPepper: 4294967295
+    FoodCondimentBottleKetchup: 4294967295
+    ReagentContainerMayo: 4294967295

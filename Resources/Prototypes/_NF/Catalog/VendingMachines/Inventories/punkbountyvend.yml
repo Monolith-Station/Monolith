@@ -15,3 +15,21 @@
     ClothingOuterArmorPunkOrange: 2
     ClothingOuterArmorPunkRed: 2
     HoloGraffitiProjector: 4
+
+- type: vendingMachineInventory
+  id: VendingMachineBountyVendPunkInventoryPOI #Mono
+  startingInventory:
+    ClothingEyesPunkGoggles: 4294967295
+    ClothingEyesPunkInfoShades: 4294967295
+    ClothingMaskPunkHalf: 4294967295
+    ClothingUniformRandomPunkCroptop: 4294967295
+    ClothingUniformRandomPunkTanktop: 4294967295
+    ClothingUniformRandomArmlessNoSkirt: 4294967295
+    ClothingBeltPunkRandomized: 4294967295
+    NFPouchPunk: 4294967295
+    ClothingShoesBootsPunkRandomized: 4294967295
+    ClothingOuterArmorPunkRandomized: 4294967295
+    ClothingOuterArmorPunkGreen: 4294967295
+    ClothingOuterArmorPunkOrange: 4294967295
+    ClothingOuterArmorPunkRed: 4294967295
+    HoloGraffitiProjector: 4294967295

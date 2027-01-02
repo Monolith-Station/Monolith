@@ -38,3 +38,44 @@
     ClothingUnderSocksBee: 2
   contrabandInventory:
     ClothingNeckScarfStripedLesbianLong: 2
+
+- type: vendingMachineInventory
+  id: PrideDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingNeckLGBTPin: 4294967295
+    ClothingNeckAllyPin: 4294967295
+    ClothingNeckAromanticPin: 4294967295
+    ClothingNeckAsexualPin: 4294967295
+    ClothingNeckBisexualPin: 4294967295
+    ClothingNeckGayPin: 4294967295
+    ClothingNeckIntersexPin: 4294967295
+    ClothingNeckLesbianPin: 4294967295
+    ClothingNeckNonBinaryPin: 4294967295
+    ClothingNeckPansexualPin: 4294967295
+    ClothingNeckOmnisexualPin: 4294967295
+    ClothingNeckGenderqueerPin: 4294967295
+    ClothingNeckTransPin: 4294967295
+    ClothingNeckAutismPin: 4294967295
+    ClothingNeckGoldAutismPin: 4294967295
+    PlushieSharkBlue: 4294967295
+    PlushieSharkPink: 4294967295
+    PlushieSharkGrey: 4294967295
+    ClothingNeckScarfStripedAce: 4294967295
+    ClothingNeckScarfStripedAro: 4294967295
+    ClothingNeckScarfStripedBiSexual: 4294967295
+    ClothingNeckScarfStripedGay: 4294967295
+    ClothingNeckScarfStripedInter: 4294967295
+    ClothingNeckScarfStripedLesbian: 4294967295
+    ClothingNeckScarfStripedPan: 4294967295
+    ClothingNeckScarfStripedNonBinary: 4294967295
+    ClothingNeckScarfStripedRainbow: 4294967295
+    ClothingNeckScarfStripedTrans: 4294967295
+    ClothingHeadHatXmasCrown: 4294967295
+    BedsheetRainbow: 4294967295
+    ClothingNeckHeadphones: 4294967295
+    ClothingHeadHatFlowerWreath: 4294967295
+    ClothingUniformColorRainbow: 4294967295
+    ClothingUnderSocksCoder: 4294967295
+    ClothingUnderSocksBee: 4294967295
+  contrabandInventory:
+    ClothingNeckScarfStripedLesbianLong: 4294967295

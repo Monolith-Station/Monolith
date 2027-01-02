@@ -25,4 +25,33 @@
     ClothingOuterWinterSyndieCapArmored: 1
     ClothingHeadHatTacticalMaidHeadband: 5
     ClothingUniformJumpskirtTacticalMaid: 5
-    ClothingHandsTacticalMaidGloves: 5 
+    ClothingHandsTacticalMaidGloves: 5
+
+- type: vendingMachineInventory
+  id: SyndieDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackMessengerSyndicate: 4294967295
+    ClothingHeadHatOutlawHat: 4294967295
+    ClothingHeadHatSyndie: 4294967295
+    ClothingMaskNeckGaiter: 4294967295
+    ClothingOuterWinterSyndie: 4294967295
+    ClothingHeadHatSyndieMAA: 4294967295
+    ClothingOuterWinterSyndieCap: 4294967295
+    ClothingOuterCoatSyndieCap: 4294967295
+    ClothingUniformJumpsuitSyndieFormal: 4294967295
+    ClothingUniformJumpskirtSyndieFormalDress: 4294967295
+    ClothingUniformJumpsuitOperative: 4294967295
+    ClothingUniformJumpskirtOperative: 4294967295
+    ClothingNeckScarfStripedSyndieGreen: 4294967295
+    ClothingNeckScarfStripedSyndieRed: 4294967295
+    ClothingShoesBootsWinterSyndicate: 4294967295
+  contrabandInventory:
+    ToyFigurineFootsoldier: 4294967295
+    ToyFigurineNukieElite: 4294967295
+    ToyFigurineNukieCommander: 4294967295
+  emaggedInventory:
+    ClothingOuterCoatSyndieCapArmored: 4294967295
+    ClothingOuterWinterSyndieCapArmored: 4294967295
+    ClothingHeadHatTacticalMaidHeadband: 4294967295
+    ClothingUniformJumpskirtTacticalMaid: 4294967295
+    ClothingHandsTacticalMaidGloves: 5

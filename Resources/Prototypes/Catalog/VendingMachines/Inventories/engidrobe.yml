@@ -59,3 +59,60 @@
     ToyFigurineChiefEngineer: 1
   emaggedInventory: # Frontier
     ClothingUniformJumpsuitChiefEngineerSyndie: 1 # Frontier
+
+- type: vendingMachineInventory
+  id: EngiDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackDuffelEngineering: 4294967295
+    ClothingBackpackSatchelEngineering: 4294967295
+    ClothingBackpackEngineering: 4294967295
+    ClothingBackpackMessengerEngineering: 4294967295
+    ClothingOuterEVASuitEngineer: 4294967295
+    ClothingUniformJumpsuitEngineering: 4294967295
+    ClothingUniformJumpskirtEngineering: 4294967295
+    ClothingUniformJumpsuitEngineeringHazard: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingOuterVestHazard: 4294967295
+    ClothingShoesBootsWork: 4294967295
+    ClothingHeadHatHardhatYellow: 4294967295
+    ClothingHeadHatHardhatOrange: 4294967295
+    ClothingHeadsetEngineering: 4294967295
+    EncryptionKeyEngineering: 4294967295
+    ClothingMaskGas: 4294967295
+    ClothingOuterWinterEngi: 4294967295
+    ClothingNeckScarfStripedOrange: 4294967295
+    ClothingShoesBootsWinterEngi: 4294967295
+    ClothingBackpackDuffelAtmospherics: 4294967295
+    ClothingBackpackSatchelAtmospherics: 4294967295
+    ClothingBackpackAtmospherics: 4294967295
+    ClothingBackpackMessengerAtmospherics: 4294967295
+    ClothingOuterEVASuitAtmosTech: 4294967295
+    ClothingUniformJumpsuitAtmos: 4294967295
+    ClothingUniformJumpskirtAtmos: 4294967295
+    ClothingUniformJumpsuitAtmosCasual: 4294967295
+    ClothingShoesColorWhite: 4294967295
+    ClothingHeadHelmetFire: 4294967295
+    ClothingOuterSuitFire: 4294967295
+    ClothingOuterWinterAtmos: 4294967295
+    ClothingNeckScarfStripedLightBlue: 4294967295
+    ClothingMaskGasAtmos: 4294967295
+    ClothingShoesBootsWinterAtmos: 4294967295
+    ClothingUniformJumpsuitSeniorEngineer: 4294967295
+    ClothingUniformJumpskirtSeniorEngineer: 4294967295
+    ClothingUniformJumpsuitChiefEngineerNT: 4294967295
+    ClothingUniformJumpsuitChiefEngineer: 4294967295
+    ClothingUniformJumpskirtChiefEngineer: 4294967295
+    ClothingUniformJumpsuitChiefEngineerTurtle: 4294967295
+    ClothingUniformJumpskirtChiefEngineerTurtle: 4294967295
+    ClothingOuterWinterCE: 4294967295
+    ClothingShoesBootsWinterChiefEngineer: 4294967295
+    ClothingHeadHatBeretEngineering: 4294967295
+    ClothingNeckCloakCe: 4294967295
+    ClothingNeckMantleCE: 4294967295
+    ClothingHeadsetAltEngineering: 4294967295
+    RubberStampCE: 4294967295
+  contrabandInventory:
+    ToyFigurineEngineer: 4294967295
+    ToyFigurineChiefEngineer: 4294967295
+  emaggedInventory: # Frontier
+    ClothingUniformJumpsuitChiefEngineerSyndie: 4294967295

@@ -16,3 +16,22 @@
     ClothingMaskBreath: 3
     EmergencyOxygenTankFilled: 3
     DrinkNukieCan: 2
+
+- type: vendingMachineInventory
+  id: SustenanceInventoryPOI #Mono
+  startingInventory:
+    DrinkMREFlask: 4294967295
+    FoodSnackNutribrick: 4294967295
+    FoodSnackMREBrownie: 4294967295
+    FoodCondimentPacketKetchup: 4294967295
+    MonoMRE: 4294967295
+  contrabandInventory:
+    FoodTinMRE: 4294967295
+    FoodTinBeans: 4294967295
+    FoodTinPeaches: 4294967295
+    DrinkBeerCan: 4294967295
+  emaggedInventory:
+    KitchenKnife: 4294967295
+    ClothingMaskBreath: 4294967295
+    EmergencyOxygenTankFilled: 4294967295
+    DrinkNukieCan: 4294967295

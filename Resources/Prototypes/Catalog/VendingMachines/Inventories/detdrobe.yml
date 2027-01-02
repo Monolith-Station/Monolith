@@ -18,3 +18,24 @@
     trayScanner: 2 # Frontier
   contrabandInventory:
     ToyFigurineDetective: 1
+
+- type: vendingMachineInventory
+  id: DetDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingUniformJumpsuitDetective: 4294967295
+    ClothingUniformJumpskirtDetective: 4294967295
+    ClothingShoesColorBrown: 4294967295
+    ClothingOuterCoatDetectiveLoadout: 4294967295
+    ClothingOuterCoatDetectiveLoadoutGrey: 4294967295
+    ClothingHeadHatFedoraBrown: 4294967295
+    ClothingUniformJumpsuitDetectiveGrey: 4294967295
+    ClothingUniformJumpskirtDetectiveGrey: 4294967295
+    ClothingOuterVestDetective: 4294967295
+    ClothingNeckTieDet: 4294967295
+    ClothingHeadHatFedoraGrey: 4294967295
+    ClothingHandsGlovesColorBlack: 4294967295
+    ClothingHandsGlovesLatex: 4294967295
+    ClothingHeadsetSecurityCommon: 4294967295
+    trayScanner: 4294967295
+  contrabandInventory:
+    ToyFigurineDetective: 4294967295

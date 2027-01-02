@@ -21,3 +21,26 @@
     ClothingShoesBootsWinterHydro: 2 #Delta V: Add departmental winter boots
   contrabandInventory:
     ToyFigurineBotanist: 1
+
+- type: vendingMachineInventory
+  id: HyDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackHydroponics: 4294967295
+    ClothingBackpackSatchelHydroponics: 4294967295
+    ClothingBackpackDuffelHydroponics: 4294967295
+    ClothingBackpackMessengerHydroponics: 4294967295
+    ClothingOuterEVASuitHydro: 4294967295
+    ClothingBeltPlant: 4294967295
+    ClothingOuterApronBotanist: 4294967295
+    ClothingUniformOveralls: 4294967295
+    ClothingUniformJumpsuitHydroponics: 4294967295
+    ClothingUniformJumpskirtHydroponics: 4294967295
+    ClothingNeckScarfStripedGreen: 4294967295
+    ClothingHeadBandBotany: 4294967295
+    ClothingHeadHatTrucker: 4294967295
+    ClothingOuterWinterHydro: 4294967295
+    ClothingHandsGlovesLeather: 4294967295
+    ClothingShoesColorBrown: 4294967295
+    ClothingShoesBootsWinterHydro: 4294967295
+  contrabandInventory:
+    ToyFigurineBotanist: 4294967295

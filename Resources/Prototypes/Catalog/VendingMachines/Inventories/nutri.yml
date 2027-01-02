@@ -26,3 +26,29 @@
     Joint: 1
   emaggedInventory:
     Left4ZedChemistryBottle: 1
+
+- type: vendingMachineInventory
+  id: NutriMaxInventoryPOI #Mono
+  startingInventory:
+    HydroponicsToolSpade: 4294967295
+    HydroponicsToolMiniHoe: 4294967295
+    HydroponicsToolClippers: 4294967295
+    HydroponicsToolScythe: 4294967295
+    HydroponicsToolHatchet: 4294967295
+    Dropper: 4294967295
+    PlantBag: 4294967295
+    HandLabeler: 4294967295
+    PlantBGoneSpray: 4294967295
+    WeedSpray: 4294967295
+    PestSpray: 4294967295
+    Syringe: 4294967295
+    RobustHarvestChemistryBottle: 4294967295
+    EZNutrientChemistryBottle: 4294967295
+    Bucket: 4294967295
+    BoxMouthSwab: 4294967295
+    BoxAgrichem: 4294967295
+  contrabandInventory:
+    UnstableMutagenChemistryBottle: 4294967295
+    Joint: 4294967295
+  emaggedInventory:
+    Left4ZedChemistryBottle: 4294967295

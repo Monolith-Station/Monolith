@@ -33,3 +33,39 @@
     BarSpoon: 2
     DrinkShaker: 2
     BucketPaper: 2 # Mono
+
+- type: vendingMachineInventory
+  id: DinnerwareInventoryPOI #Mono
+  startingInventory:
+    ButchCleaver: 4294967295
+    KitchenKnife: 4294967295
+    RollingPin: 4294967295
+    Spoon: 4294967295
+    Fork: 4294967295
+    PairedChopsticks: 4294967295
+    FoodBowlBig: 4294967295
+    FoodPlate: 4294967295
+    FoodPlateSmall: 4294967295
+    FoodPlateTin: 4294967295
+    FoodPlateMuffinTin: 4294967295
+    FoodKebabSkewer: 4294967295
+    DrinkGlass: 4294967295
+    Beaker: 4294967295
+    LargeBeaker: 4294967295
+    Pitcher: 4294967295
+    DrinkMug: 4294967295
+    DrinkMugBlack: 4294967295
+    DrinkMugBlue: 4294967295
+    DrinkMugGreen: 4294967295
+    DrinkMugHeart: 4294967295
+    DrinkMugMetal: 4294967295
+    DrinkMugMoebius: 4294967295
+    DrinkMugOne: 4294967295
+    DrinkMugRainbow: 4294967295
+    DrinkMugRed: 4294967295
+    ServiceSelectiveDropper: 4294967295
+  contrabandInventory:
+    CandyBowl: 4294967295
+    BarSpoon: 4294967295
+    DrinkShaker: 4294967295
+    BucketPaper: 4294967295

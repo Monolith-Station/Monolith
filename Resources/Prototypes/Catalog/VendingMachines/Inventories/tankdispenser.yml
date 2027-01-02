@@ -24,3 +24,15 @@
     DoubleEmergencyAirTankFilled: 1
     DoubleEmergencyOxygenTankFilled: 1
     DoubleEmergencyNitrogenTankFilled: 1
+
+- type: vendingMachineInventory
+  id: TankDispenserEngineeringInventoryPOI #Mono
+  startingInventory:
+    PlasmaTankFilled: 4294967295
+    NitrogenTankFilled: 4294967295
+    OxygenTankFilled: 4294967295
+    WaterVaporTankFilled: 4294967295
+  emaggedInventory:
+    DoubleEmergencyAirTankFilled: 4294967295
+    DoubleEmergencyOxygenTankFilled: 4294967295
+    DoubleEmergencyNitrogenTankFilled: 4294967295

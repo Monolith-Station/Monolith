@@ -19,3 +19,25 @@
     ClothingHeadHatTacticalMaidHeadband: 3
     ClothingUniformJumpskirtTacticalMaid: 3
     ClothingHandsTacticalMaidGloves: 3
+
+- type: vendingMachineInventory
+  id: ArcadiaDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingOuterEVASuitArcadia: 4294967295
+    ClothingBackpackArcadia: 4294967295
+    ClothingBackpackDuffelArcadia: 4294967295
+    ClothingBackpackSatchelArcadia: 4294967295
+    ClothingBackpackMessengerArcadia: 4294967295
+    ClothingBeltArcadia: 4294967295
+    ClothingEyesArcadiaVisor: 4294967295
+    ClothingHandsGlovesArcadiaCombat: 4294967295
+    ClothingMaskArcadia: 4294967295
+    ClothingOuterWinterArcadia: 4294967295
+    ClothingOuterCoatArcadiaTrench: 4294967295
+    ClothingUniformJumpskirtArcadia: 4294967295
+    ClothingUniformJumpsuitArcadia: 4294967295
+    ClothingUniformJumpsuitMilitaryArcadiaTac: 4294967295
+  emaggedInventory:
+    ClothingHeadHatTacticalMaidHeadband: 4294967295
+    ClothingUniformJumpskirtTacticalMaid: 4294967295
+    ClothingHandsTacticalMaidGloves: 4294967295

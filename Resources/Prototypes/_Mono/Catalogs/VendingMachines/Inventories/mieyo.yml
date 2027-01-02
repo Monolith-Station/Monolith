@@ -8,3 +8,14 @@
     RPDMMCEmpty: 4
     AccessBreakerMMC: 6
     Hypospray: 2
+
+- type: vendingMachineInventory
+  id: MieyoAutomatedTraderPOI #Mono
+  startingInventory:
+    MotionDetectorMMC: 4294967295
+    NaniteApplicatorMMC: 4294967295
+    ShipRepairDeviceMMC: 4294967295
+    RCDMMCEmpty: 4294967295
+    RPDMMCEmpty: 4294967295
+    AccessBreakerMMC: 4294967295
+    Hypospray: 4294967295

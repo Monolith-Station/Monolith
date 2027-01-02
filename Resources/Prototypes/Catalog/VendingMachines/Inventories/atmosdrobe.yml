@@ -17,3 +17,23 @@
     ClothingShoesBootsWinterAtmos: 2 #Delta V: Add departmental winter boots
   contrabandInventory:
     ToyFigurineAtmosTech: 1
+
+- type: vendingMachineInventory
+  id: AtmosDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingBackpackDuffelAtmospherics: 4294967295
+    ClothingBackpackSatchelAtmospherics: 4294967295
+    ClothingBackpackAtmospherics: 4294967295
+    ClothingBackpackMessengerAtmospherics: 4294967295
+    ClothingUniformJumpsuitAtmos: 4294967295
+    ClothingUniformJumpskirtAtmos: 4294967295
+    ClothingUniformJumpsuitAtmosCasual: 4294967295
+    ClothingShoesColorWhite: 4294967295
+    ClothingHeadsetEngineering: 4294967295
+    ClothingHeadHelmetFire: 4294967295
+    ClothingOuterSuitFire: 4294967295
+    ClothingOuterWinterAtmos: 4294967295
+    ClothingNeckScarfStripedLightBlue: 4294967295
+    ClothingShoesBootsWinterAtmos: 4294967295
+  contrabandInventory:
+    ToyFigurineAtmosTech: 4294967295

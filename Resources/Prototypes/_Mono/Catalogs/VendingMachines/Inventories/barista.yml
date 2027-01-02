@@ -26,3 +26,32 @@
   emaggedInventory:
     ReagentContainerSyndicateTeaPouch: 1 # You ain't getting no more
     DrinkMugRed: 2
+
+- type: vendingMachineInventory
+  id: BaristaVendInventoryPOI #Mono
+  startingInventory:
+    ReagentContainerBlackTeaPouch: 4294967295
+    ReagentContainerGreenTeaPouch: 4294967295
+    ReagentContainerChamomileTeaPouch: 4294967295
+    ReagentContainerBerryTeaPouch: 4294967295
+    ReagentContainerFruitTeaPouch: 4294967295
+    ReagentContainerDecafBlackTeaPouch: 4294967295
+    ReagentContainerCoffeePouch: 4294967295
+    ReagentContainerDecafCoffeePouch: 4294967295
+    PaperCup: 4294967295
+    Teaspoon: 4294967295
+    DrinkMug: 4294967295
+    Kettle: 4294967295
+    DrinkTeapotEmpty: 4294967295
+    DrinkTeaGlassEmpty: 4294967295
+    MachineThermobathFlatpack: 4294967295
+    FoodBoxBiscuitSimple: 4294967295
+    FoodBoxBiscuitOatmeal: 4294967295
+    FoodBoxBiscuitSugar: 4294967295
+    PaperWrittenTeaGuide: 4294967295
+  contrabandInventory:
+    DrinkMugRainbow: 4294967295
+    ReagentContainerYorkshireTeaPouch: 4294967295
+  emaggedInventory:
+    ReagentContainerSyndicateTeaPouch: 4294967295
+    DrinkMugRed: 4294967295

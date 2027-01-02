@@ -20,3 +20,26 @@
     MedTekCartridge: 3 # Frontier
   contrabandInventory: # Frontier
     FoodApple: 1
+
+- type: vendingMachineInventory
+  id: NanoMedPlusInventoryPOI #Mono
+  startingInventory:
+    HandheldHealthAnalyzer: 4294967295
+    Brutepack: 4294967295
+    Ointment: 4294967295
+    Bloodpack: 4294967295
+    Gauze: 4294967295
+    EpinephrineChemistryBottle: 4294967295
+    PillCanisterTricordrazine: 4294967295
+    Syringe: 4294967295
+    BoxBottle: 4294967295
+    ClothingEyesHudMedical: 4294967295
+    ClothingEyesEyepatchHudMedical: 4294967295
+    MedicalTrackingImplanterLabeled: 4294967295
+    SadTromboneImplanterLabeled: 4294967295
+    BikeHornImplanterLabeled: 4294967295
+    LightImplanterLabeled: 4294967295
+    BoxFolderMedicalDoctor: 4294967295
+    MedTekCartridge: 4294967295
+  contrabandInventory: # Frontier
+    FoodApple: 4294967295

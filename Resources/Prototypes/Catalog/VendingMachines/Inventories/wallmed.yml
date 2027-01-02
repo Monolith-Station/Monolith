@@ -11,3 +11,17 @@
     MedTekCartridge: 1 # Frontier
   contrabandInventory:
     PowerCellSmall: 2
+
+- type: vendingMachineInventory
+  id: NanoMedInventoryPOI #Mono
+  startingInventory:
+    Brutepack: 4294967295
+    Ointment: 4294967295
+    Bloodpack: 4294967295
+    Gauze: 4294967295
+    EpinephrineChemistryBottle: 4294967295
+    Syringe: 4294967295
+    BoxFolderMedicalDoctor: 4294967295
+    MedTekCartridge: 4294967295
+  contrabandInventory:
+    PowerCellSmall: 4294967295

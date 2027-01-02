@@ -32,3 +32,31 @@
   #   FoodDonutHomer: 12 # Frontier
   #   FoodBoxDonut: 2 # Frontier
     #box evidence
+
+- type: vendingMachineInventory
+  id: SecTechInventoryPOI #Mono
+  startingInventory: # Mono changed some numbers from Frontier's small ones.
+    SecurityWhistle: 4294967295
+    Handcuffs: 4294967295
+    GrenadeFlashBang: 4294967295
+    TearGasGrenade: 4294967295
+    ClusterBangFull: 4294967295
+    GrenadeStinger: 4294967295
+    Flash: 4294967295
+    Tourniquet: 4294967295
+    FlashlightSeclite: 4294967295
+    ClothingEyesGlassesSunglasses: 4294967295
+    ClothingEyesHudSecurity: 4294967295
+    ClothingEyesEyepatchHudSecurity: 4294967295
+    ClothingBeltSecurityWebbing: 4294967295
+    CombatKnife: 4294967295
+    Zipties: 4294967295
+    RiotShield: 4294967295
+    RiotLaserShield: 4294967295
+    RiotBulletShield: 4294967295
+    LogProbeCartridge: 4294967295
+    ForensicScanner: 4294967295
+    BoxForensicPad: 4294967295
+    ContrabandAppraisalTool: 4294967295
+    FoodDonutHomer: 4294967295
+    FoodBoxDonut: 4294967295

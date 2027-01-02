@@ -13,3 +13,19 @@
     DrinkChangelingStingCan: 2
   emaggedInventory:
     DrinkNukieCan: 2
+
+- type: vendingMachineInventory
+  id: ShamblersJuiceInventoryPOI #Mono
+  startingInventory:
+    DrinkShamblersJuiceCan: 4294967295
+    DrinkGrapeCan: 4294967295
+    DrinkRootBeerCan: 4294967295
+    DrinkIcedTeaCan: 4294967295
+    DrinkSolDryCan: 4294967295
+    DrinkLemonLimeCan: 4294967295
+    DrinkLemonLimeCranberryCan: 4294967295
+    DrinkFourteenLokoCan: 4294967295
+  contrabandInventory:
+    DrinkChangelingStingCan: 4294967295
+  emaggedInventory:
+    DrinkNukieCan: 4294967295

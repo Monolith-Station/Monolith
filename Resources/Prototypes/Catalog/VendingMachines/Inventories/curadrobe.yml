@@ -17,3 +17,21 @@
   contrabandInventory:
     ToyFigurineLibrarian: 1
 
+
+- type: vendingMachineInventory
+  id: CuraDrobeInventoryPOI #Mono
+  startingInventory:
+    BooksBag: 4294967295
+    BriefcaseBrown: 4294967295
+    HandLabeler: 4294967295
+    Cane: 4294967295
+    ClothingEyesGlasses: 4294967295
+    ClothingEyesGlassesJamjar: 4294967295
+    ClothingNeckScarfStripedGreen: 4294967295
+    ClothingUniformJumpsuitCurator: 4294967295
+    ClothingUniformJumpskirtCurator: 4294967295
+    ClothingUniformJumpsuitLibrarian: 4294967295
+    ClothingUniformJumpskirtLibrarian: 4294967295
+    ClothingShoesBootsLaceup: 4294967295
+  contrabandInventory:
+    ToyFigurineLibrarian: 4294967295

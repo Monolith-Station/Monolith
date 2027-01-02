@@ -11,3 +11,17 @@
     ClothingHeadsetRobotics: 2
     ClothingOuterWinterRobo: 2
     ClothingShoesBootsWinterRobo: 2 #Delta V: Add departmental winter boots
+
+- type: vendingMachineInventory
+  id: RoboDrobeInventoryPOI #Mono
+  startingInventory:
+    ClothingOuterCoatRobo: 4294967295
+    ClothingUniformJumpsuitRoboticist: 4294967295
+    ClothingUniformJumpskirtRoboticist: 4294967295
+    ClothingShoesColorBlack: 4294967295
+    ClothingHandsGlovesRobohands: 4294967295
+    ClothingHeadHatCorpsoft: 4294967295
+    ClothingHeadBandSkull: 4294967295
+    ClothingHeadsetRobotics: 4294967295
+    ClothingOuterWinterRobo: 4294967295
+    ClothingShoesBootsWinterRobo: 4294967295

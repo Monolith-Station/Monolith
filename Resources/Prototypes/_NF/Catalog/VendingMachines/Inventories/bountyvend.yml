@@ -31,7 +31,7 @@
     ResearchAndDevelopmentServerMerc: 1 #Mono
 
 - type: vendingMachineInventory
-  id: BountyVendPOIInventory
+  id: BountyVendInventoryPOI #Mono
   startingInventory:
     PinpointerUniversal: 4294967295 # Frontier: 5<Infinite
     WeaponGrapplingGun: 4294967295 # Frontier: 5<Infinite

@@ -20,3 +20,25 @@
     Crowbar: 2
   contrabandInventory:
     FoodBurgerRobot: 1
+
+- type: vendingMachineInventory
+  id: RoboticsInventoryPOI #Mono
+  startingInventory:
+    CableApcStack: 4294967295
+    SciFlash: 4294967295
+    ProximitySensor: 4294967295
+    ClothingEyesHudDiagnostic: 4294967295
+    ClothingEyesEyepatchHudDiag: 4294967295
+    RemoteSignaller: 4294967295
+    Igniter: 4294967295
+    HandheldHealthAnalyzer: 4294967295
+    Scalpel: 4294967295
+    SawElectric: 4294967295
+    NitrousOxideTankFilled: 4294967295
+    ClothingMaskBreathMedical: 4294967295
+    ClothingHeadHatWeldingMaskFlame: 4294967295
+    Welder: 4294967295
+    Screwdriver: 4294967295
+    Crowbar: 4294967295
+  contrabandInventory:
+    FoodBurgerRobot: 4294967295

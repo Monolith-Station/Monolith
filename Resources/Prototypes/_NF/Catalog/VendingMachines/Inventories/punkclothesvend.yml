@@ -28,3 +28,34 @@
     ClothingOuterCoatAcidRaincoatMagenta: 3
     ClothingOuterCoatAcidRaincoatYellow: 3
     HoloGraffitiProjector: 4
+
+- type: vendingMachineInventory
+  id: VendingMachineClothingPunkInventoryPOI #Mono
+  startingInventory:
+    ClothingEyesPunkGoggles: 4294967295
+    ClothingEyesPunkInfoShades: 4294967295
+    ClothingMaskPunkHalf: 4294967295
+    ClothingUniformRandomPunkCroptop: 4294967295
+    ClothingUniformRandomPunkTanktop: 4294967295
+    ClothingUniformRandomArmlessNoSkirt: 4294967295
+    ClothingOuterCoatBomberRandomized: 4294967295
+    ClothingOuterCoatLettermanRandomized: 4294967295
+    ClothingBeltPunkRandomized: 4294967295
+    NFPouchPunk: 4294967295
+    ClothingShoesBootsPunkRandomized: 4294967295
+    ClothingOuterCoatBomberPunkRed: 4294967295
+    ClothingOuterCoatJacketJamrock: 4294967295
+    ClothingOuterCoatBomberAerostatic: 4294967295
+    ClothingOuterCoatJacketLettermanBlue: 4294967295
+    ClothingOuterCoatJacketLettermanBrown: 4294967295
+    ClothingOuterCoatJacketLettermanRed: 4294967295
+    ClothingOuterCoatJacketLettermanMagenta: 4294967295
+    ClothingOuterCoatBomberPinkSleeves: 4294967295
+    ClothingOuterCoatJacketLeather: 4294967295
+    ClothingOuterCoatJacketBiker: 4294967295
+    ClothingOuterCoatAcidRaincoat: 4294967295
+    ClothingOuterCoatAcidRaincoatBlue: 4294967295
+    ClothingOuterCoatAcidRaincoatGreen: 4294967295
+    ClothingOuterCoatAcidRaincoatMagenta: 4294967295
+    ClothingOuterCoatAcidRaincoatYellow: 4294967295
+    HoloGraffitiProjector: 4294967295

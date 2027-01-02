@@ -53,3 +53,58 @@
     ClothingShoesCult: 6
     BedsheetCult: 4
     ClothingNeckScarfStripedBlack: 3
+
+- type: vendingMachineInventory
+  id: PietyVendInventoryPOI #Mono
+  startingInventory:
+    ClothingUniformJumpsuitChaplain: 4294967295
+    ClothingUniformJumpskirtChaplain: 4294967295
+    ClothingUniformJumpsuitMonasticRobeDark: 4294967295
+    ClothingUniformJumpsuitMonasticRobeLight: 4294967295
+    ClothingOuterHoodieChaplain: 4294967295
+    ClothingOuterHoodieBlack: 4294967295
+    ClothingHeadHatHoodNunHood: 4294967295
+    ClothingOuterNunRobe: 4294967295
+    ClothingHeadHatFez: 4294967295
+    ClothingHeadHatPlaguedoctor: 4294967295
+    ClothingHeadHatWitch: 4294967295
+    ClothingHeadHatWitch1: 4294967295
+    ClothingOuterPlagueSuit: 4294967295
+    ClothingMaskPlague: 4294967295
+    ClothingHeadHatKippah: 4294967295
+    ClothingHeadHatWideBrimmed: 4294967295
+    ClothingHeadHatPilgrim: 4294967295
+    ClothingUniformJumpsuitChaplainPilgrimVest: 4294967295
+    ClothingHeadHatBishopMitre: 4294967295
+    ClothingOuterCoatBishop: 4294967295
+    ClothingHeadHatCardinal: 4294967295
+    ClothingOuterCoatCardinal: 4294967295
+    ClothingHeadHatWitchhunter: 4294967295
+    ClothingOuterCoatWitchHunter: 4294967295
+    ClothingNeckScarfChaplainStole: 4294967295
+    ClothingNeckStoleChaplain: 4294967295
+    ClothingBeltChaplainSash: 4294967295
+    RubberStampChaplain: 4294967295
+    Bible: 4294967295
+    BoxCandle: 4294967295
+    BoxCandleSmall: 4294967295
+    Urn: 4294967295
+    UrnMortuary: 4294967295
+    Censer: 4294967295
+    SilverRing: 4294967295
+    GoldRing: 4294967295
+    ClothingNeckCrucifix: 4294967295
+    ClothingOuterEVASuitChaplain: 4294967295
+  contrabandInventory:
+    # FoodBakedBunHotX: 4294967295
+    DrinkWineBottleFull: 4294967295
+    ToyFigurineChaplain: 4294967295
+  emaggedInventory:
+    WoodenStake: 4294967295
+    ClothingOuterArmorCult: 4294967295
+    ClothingHeadHelmetCult: 4294967295
+    ClothingOuterRobesCult: 4294967295
+    ClothingHeadHatHoodCulthood: 4294967295
+    ClothingShoesCult: 4294967295
+    BedsheetCult: 4294967295
+    ClothingNeckScarfStripedBlack: 4294967295
