@@ -1,60 +1,179 @@
 - type: inventoryTemplate
   id: mothroach
   slots:
-  - name: mask
-    slotTexture: mask
-    slotFlags: MASK
-    uiWindowPos: 1,1
-    strippingWindowPos: 1,1
-    displayName: Mask
-    whitelist:
-      tags:
-        - PetWearable
-        - HamsterWearable
-      components: # Frontier
-        - HamsterWearable # Frontier
-  - name: neck
-    slotTexture: neck
-    slotFlags: NECK
-    uiWindowPos: 0,1
-    strippingWindowPos: 0,1
-    displayName: Neck
-    whitelist:
-      tags:
-        - PetWearable
-        - HamsterWearable
-  - name: eyes
-    slotTexture: glasses
-    slotFlags: EYES
-    stripTime: 3
-    uiWindowPos: 0,2
-    strippingWindowPos: 0,0
-    displayName: Eyes
-    whitelist:
-      tags:
-        - PetWearable
-        - HamsterWearable
-      components: # Frontier
-        - HamsterWearable # Frontier
-  - name: suitstorage
-    slotTexture: suit_storage
-    slotFlags: SUITSTORAGE
-    stripTime: 3
-    uiWindowPos: 1,0
-    strippingWindowPos: 2,5
-    displayName: Suit Storage
-    whitelist:
+    - name: outerClothing
+      slotTexture: suit
+      slotFlags: OUTERCLOTHING
+      stripTime: 6
+      uiWindowPos: 1,2
+      strippingWindowPos: 1,2
+      displayName: Suit
+      whitelist:
       components:
-        - GasTank
-  - name: head
-    slotTexture: head
-    slotFlags: HEAD
-    uiWindowPos: 1,2
-    strippingWindowPos: 1,0
-    displayName: Head
-    whitelist:
+        - CatWearable
       tags:
         - PetWearable
         - HamsterWearable
-      components: # Frontier
-        - HamsterWearable # Frontier
+    - name: neck
+      slotTexture: neck
+      slotFlags: NECK
+      uiWindowPos: 0,3
+      strippingWindowPos: 0,1
+      displayName: Neck
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: misc
+      slotTexture: misc
+      slotFlags: MISC
+      uiWindowPos: 3,4
+      strippingWindowPos: 0,3
+      displayName: Neck2
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: misc2
+      slotTexture: misc
+      slotFlags: MISC
+      uiWindowPos: 3,5
+      strippingWindowPos: 2,3
+      displayName: Neck3
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: mask
+      slotTexture: mask
+      slotFlags: MASK
+      uiWindowPos: 1,3
+      strippingWindowPos: 1,1
+      displayName: Mask
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: eyes
+      slotTexture: glasses
+      slotFlags: EYES
+      stripTime: 3
+      uiWindowPos: 0,4
+      strippingWindowPos: 0,0
+      displayName: Eyes
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: head
+      slotTexture: head
+      slotFlags: HEAD
+      uiWindowPos: 1,4
+      strippingWindowPos: 1,0
+      displayName: Head
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: suitstorage
+      slotTexture: suit_storage
+      slotFlags:   SUITSTORAGE
+      slotGroup: MainHotbar
+      stripTime: 3
+      uiWindowPos: 2,1
+      strippingWindowPos: 2,5
+#      dependsOn: outerClothing #Mono: Disable shoulder slot restrictions
+#      dependsOnComponents:
+#      - type: AllowSuitStorage
+      displayName: Suit Storage
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: id
+      slotTexture: id
+      fullTextureName: template_small
+      slotFlags: IDCARD
+      slotGroup: SecondHotbar
+      stripTime: 30
+      uiWindowPos: 2,2
+      strippingWindowPos: 2,4
+      displayName: ID
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: belt
+      slotTexture: belt
+      fullTextureName: template_small
+      slotFlags: BELT
+      slotGroup: SecondHotbar
+      stripTime: 6
+      uiWindowPos: 3,2
+      strippingWindowPos: 1,5
+      displayName: Belt
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: back
+      slotTexture: back
+      fullTextureName: template_small
+      slotFlags: BACK
+      slotGroup: SecondHotbar
+      stripTime: 6
+      uiWindowPos: 3,1
+      strippingWindowPos: 0,5
+      displayName: Back
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    #Mono slots
+    - name: leftarmband
+      slotTexture: armband_left
+      slotFlags: ARMBANDLEFT
+      stripTime: 6
+      uiWindowPos: 2,2
+      strippingWindowPos: 3,1
+      displayName: Left_armband
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    - name: rightarmband
+      slotTexture: armband_right
+      slotFlags: ARMBANDRIGHT
+      stripTime: 6
+      uiWindowPos: 0,2
+      strippingWindowPos: 3,2
+      displayName: Right_armband
+      whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+    #End Mono

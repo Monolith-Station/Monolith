@@ -84,3 +84,8 @@
   - type: Clothing
     sprite: _NF/Clothing/Belt/nfsd_webbing.rsi
   - type: CatWearable
+
+- type: entity
+  parent: ClothingBeltNfsdWebbing
+  id: ClothingBeltPDVWebbing
+  name: PDV webbing
